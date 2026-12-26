@@ -7,7 +7,7 @@ import { EnergyField } from './LivingFx';
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Calendar, Pin, Egg, ScrollText, Shield } from 'lucide-react';
 import { CheckCircle2, Circle, Compass, Flame, PanelRight, Sparkles, Swords } from './DofusGlyphs';
-import { ActiveGuideFocus, CharacterProfile, DofusRoadmap, DofusWindowInfo } from '../types/dofus';
+import { ActiveGuideFocus, CharacterProfile, CurrentQuest, DofusRoadmap, DofusWindowInfo } from '../types/dofus';
 import { getClassById } from '../data/classes';
 import { DOFUS_ROADMAPS } from '../data/roadmaps';
 import { PROGRESSION_GUIDES } from '../data/progressionGuides';
@@ -18,6 +18,8 @@ import { DOFUS_UI_ICONS, getOfficialQuestCategoryIcon } from '../data/uiIcons';
 import { DailyAlmanax, fetchTodayAlmanax, fetchUpcomingAlmanax } from '../services/dofusdb';
 import { CoordChip } from './CoordChip';
 import { DailiesTracker } from './DailiesTracker';
+import { QuestPicker } from './QuestPicker';
+import { activeQuestOf, recommendQuests } from '../lib/currentQuest';
 import { PortalsWidget } from './PortalsWidget';
 import { addItemsToShoppingList } from '../services/shoppingList';
 
@@ -31,6 +33,7 @@ interface HubViewProps {
   onNavigate: (tab: 'progress' | 'dofus' | 'beginner' | 'dungeons' | 'stuffs' | 'quests' | 'hunt' | 'ocre' | 'wanted' | 'dreams' | 'ai' | 'profiles' | 'settings') => void;
   onSelectRoadmap: (id: string) => void;
   onResumeActiveGuide: () => void;
+  onChooseQuest: (quest: CurrentQuest | null) => void;
   onFollowInHud: (focus: ActiveGuideFocus) => void;
   onOpenLiveQuest: (questId: number) => void;
   onTravel: (x: number, y: number, label?: string) => void;
@@ -46,6 +49,7 @@ export const HubView: React.FC<HubViewProps> = ({
   onNavigate,
   onSelectRoadmap,
   onResumeActiveGuide,
+  onChooseQuest,
   onFollowInHud,
   onOpenLiveQuest,
   onTravel,
@@ -54,6 +58,9 @@ export const HubView: React.FC<HubViewProps> = ({
 }) => {
   const [routineTab, setRoutineTab] = useState<'almanax' | 'dailies' | 'portals' | 'zaaps'>('almanax');
   const [angle, turn] = useState(1);
+  const [picking, setPicking] = useState(false);
+  const currentQuest = activeQuestOf(profile);
+  const advice = currentQuest ? undefined : recommendQuests(profile, 1)[0];
   const look = React.useMemo(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('dodex_player_look_'+profile.id) || 'null');
@@ -65,6 +72,7 @@ export const HubView: React.FC<HubViewProps> = ({
   const doneActive = allActiveQuests.filter((q) => profile.completedQuestIds.includes(q.dofusdbId)).length;
   const pctActive = allActiveQuests.length ? Math.round((doneActive / allActiveQuests.length) * 100) : 0;
   const nextQuest =
+    allActiveQuests.find((q) => q.dofusdbId === currentQuest?.id) ??
     allActiveQuests.find((q) => !profile.completedQuestIds.includes(q.dofusdbId));
   const nextCoord = nextQuest?.steps[0]?.coords?.[0];
 
@@ -155,14 +163,31 @@ export const HubView: React.FC<HubViewProps> = ({
             <small>{cls.name} · Niv. {profile.level} · {profile.server} · Rang {rank}{badgeTitle?' · '+badgeTitle:''}</small>
             <h1 className="font-dofus">Bienvenue, {profile.name}</h1>
             <p>{dofusWindows.length ? 'Dofus ouvert' : 'Dofus hors ligne'} · {profile.pinnedQuestIds.length === 0 ? 'Aucune quête épinglée' : profile.pinnedQuestIds.length === 1 ? '1 quête épinglée' : profile.pinnedQuestIds.length + ' quêtes épinglées'}</p>
-            <button type="button" className="ec-resume" onClick={onResumeActiveGuide}>
-              <span className="ec-resume-kicker">Reprendre ma quête · {activeRoadmap.name}</span>
-              <strong>{guideFocus.kind==='category'?guideFocus.categoryName:nextQuest?.name ?? 'Parcours terminé'}</strong>
-              <span className="dofus-progress-track"><span className="dofus-progress-fill" style={{ width: Math.max(4, pctActive) + '%' }}/></span>
-              <small>{doneActive}/{allActiveQuests.length} quêtes · {pctActive}%</small>
-            </button>
+            {currentQuest ? (
+              <button type="button" className="ec-resume" onClick={onResumeActiveGuide}>
+                <span className="ec-resume-kicker">Reprendre ma quête · {currentQuest.roadmapId ? activeRoadmap.name : currentQuest.categoryName}</span>
+                <strong>{currentQuest.name || 'Quête #' + currentQuest.id}</strong>
+                {currentQuest.roadmapId && <>
+                  <span className="dofus-progress-track"><span className="dofus-progress-fill" style={{ width: Math.max(4, pctActive) + '%' }}/></span>
+                  <small>{doneActive}/{allActiveQuests.length} quêtes · {pctActive}%</small>
+                </>}
+              </button>
+            ) : advice ? (
+              <button type="button" className="ec-resume" onClick={() => onChooseQuest({ id: advice.quest.id, name: advice.quest.name, roadmapId: advice.quest.roadmapId })}>
+                <span className="ec-resume-kicker">Aucune quête en cours · Recommandée</span>
+                <strong>{advice.quest.name}</strong>
+                <small>{advice.why} · Clique pour la commencer</small>
+              </button>
+            ) : (
+              <button type="button" className="ec-resume" onClick={() => setPicking(true)}>
+                <span className="ec-resume-kicker">Aucune quête en cours</span>
+                <strong>Choisir une quête</strong>
+              </button>
+            )}
+            {picking && <QuestPicker profile={profile} onChoose={onChooseQuest} onClose={() => setPicking(false)}/>}
             <div>
               <button className="dofus-btn dofus-btn-primary" onClick={onStudio}><Shield size={14}/> Studio 3D</button>
+              <button className="dofus-btn" onClick={() => setPicking(true)}><ScrollText size={14}/> Choisir ma quête</button>
               <button className="dofus-btn" onClick={onEnterHud}><PanelRight size={14}/> Mode HUD</button>
             </div>
           </div>

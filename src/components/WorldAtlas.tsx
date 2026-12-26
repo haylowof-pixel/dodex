@@ -1,15 +1,17 @@
 import { FilterGroup, SectionNav } from './EclipseNav';
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import { Search, Plus, Minus, Maximize2, Grid3X3, MapPin, Radar, Star, X, Crosshair, Copy, Layers, ArrowRight } from 'lucide-react';
+import { Search, Plus, Minus, Maximize2, Grid3X3, MapPin, Radar, Star, X, Crosshair, Copy, Layers, ArrowRight, ScrollText } from 'lucide-react';
 import { Compass, Navigation } from './DofusGlyphs';
 import {coord,drawMap,key,norm,resources,Spot,tiles,View,XY,zones} from './atlasTerrain';
 import {DOFUS_ZAAPS,findNearestZaap} from '../data/zaaps';
 import {DUNGEON_BOSSES} from '../data/dungeons';
 import {WANTED_MONSTERS} from '../data/wantedAndJobs';
 import {DOFUS_ROADMAPS} from '../data/roadmaps';
-import {PROGRESSION_GUIDES} from '../data/progressionGuides';
 import {fetchOcreMonsters} from '../services/dofusdb';
 import atlas from '../data/atlas.json';
+import {QUEST_PLACES} from '../data/questPlaces';
+import {activeQuestOf,GUIDE_QUESTS,recommendQuests,useQuestPlaces} from '../lib/currentQuest';
+import {QuestPicker} from './QuestPicker';
 import './WorldAtlas.css';
 
 const categories:Record<string,[string,string]>={Zaaps:['✧','#70e7ee'],Donjons:['⚔','#ff9976'],Parcours:['➤','#ffd24a'],Dofus:['◈','#ff9f43'],Quêtes:['!','#ffe28c'],Avis:['◎','#ff86ab'],Archimonstres:['✦','#c49aff'],Repères:['★','#ffc15a']};
@@ -20,33 +22,42 @@ const base:Spot[]=[
    return {...d,type:'Donjons',boss:boss?.id??'live:'+d.id,detail:(boss?boss.name+' · ':'')+'Niv. '+d.level};
  }),
  ...WANTED_MONSTERS.flatMap(w=>[{...w.spawnCoord,type:'Avis',name:w.name,detail:'Zone indicative · '+w.subarea},{...w.questCoord,type:'Quêtes',name:w.questCoord.npc,detail:'Avis · '+w.name}]),
- ...DOFUS_ROADMAPS.flatMap(g=>g.phases.flatMap(p=>p.quests.flatMap(q=>q.steps.flatMap(s=>(s.coords??[]).map(c=>({...c,type:'Dofus',name:s.npcName||c.label||q.name,quest:q.dofusdbId,detail:g.name+' · '+q.name+' · '+s.title})))))),
- ...PROGRESSION_GUIDES.flatMap(g=>g.phases.flatMap(p=>p.quests.flatMap(q=>q.steps.flatMap(s=>(s.coords??[]).map(c=>({...c,type:'Quêtes',name:s.npcName||c.label||q.name,quest:q.dofusdbId,detail:q.name+' · '+s.title})))))),
+ // Départ de chaque quête des guides, d'après les données du jeu.
+ ...GUIDE_QUESTS.filter((q,i,all)=>all.findIndex(o=>o.id===q.id)===i).flatMap(q=>(QUEST_PLACES[q.id]?.places??[]).slice(0,1)
+   .map(p=>({x:p.x,y:p.y,type:'Quêtes',name:q.name,quest:q.id,detail:q.guideName+' · '+p.name}))),
 ];
+type Guide=typeof DOFUS_ROADMAPS[number];
+type Character=import('../types/dofus').CharacterProfile;
+/** Départ de chaque quête restante d'un guide, dans l'ordre. */
+function routeOf(guide:Guide,character:Character):Spot[]{
+ return guide.phases.flatMap(phase=>phase.quests)
+   .filter(q=>!character.completedQuestIds.includes(q.dofusdbId))
+   .flatMap(q=>(QUEST_PLACES[q.dofusdbId]?.places??[]).slice(0,1)
+     .map(p=>({x:p.x,y:p.y,name:QUEST_PLACES[q.dofusdbId]!.name,type:'Parcours',quest:q.dofusdbId,detail:p.name})))
+   .map((p,i)=>({...p,num:i+1}));
+}
 const labels:Spot[]=zones.map(z=>({x:z.x,y:z.y,type:'Zone',name:z.name,zone:z.id,detail:z.region+' · Niv. '+z.level}));
 const dist=(a:XY,b:XY)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const home={x:-6,y:-17,scale:10};
 function read<T,>(key:string,initial:T):T{try{return JSON.parse(localStorage.getItem(key)??'null')??initial}catch{return initial}}
-type Props={character:import('../types/dofus').CharacterProfile;guide:typeof DOFUS_ROADMAPS[number];consume:()=>void;profile:string;target?:Spot;onTravel:(x:number,y:number,n:string)=>void;onBoss:(id:string)=>void;onQuest:(n:number)=>void};
-export default function WorldAtlas({character,guide,consume,profile,target,onTravel,onBoss,onQuest}:Props){
+type Props={character:import('../types/dofus').CharacterProfile;onChooseQuest:(quest:import('../types/dofus').CurrentQuest|null)=>void;consume:()=>void;profile:string;target?:Spot;onTravel:(x:number,y:number,n:string)=>void;onBoss:(id:string)=>void;onQuest:(n:number)=>void};
+export default function WorldAtlas({character,onChooseQuest,consume,profile,target,onTravel,onBoss,onQuest}:Props){
  const store='dodex.atlas.v1.'+profile;
  const [pins,pin]=useState<Spot[]>(()=>read(store+'.pins',[]));
  const [activity,setActivity]=useState('Donjons');
  const [view,move]=useState<View>(()=>read(store+'.view',home));
- const [enabled,enable]=useState<string[]>(()=>read(store+'.layers',['Zaaps','Repères','Parcours']));
- // Le calque « Parcours » (tes prochaines étapes) est ajouté une seule fois pour tout le monde.
- useEffect(()=>{
-   if(read(store+'.parcours',false))return;
-   try{localStorage.setItem(store+'.parcours','true')}catch{/* stockage indisponible */}
-   enable(l=>l.includes('Parcours')?l:[...l,'Parcours']);
- },[]);
+ // « .calques » remplace « .layers » : les calques de progression s'ajoutent une fois à l'ancien réglage.
+ const [enabled,enable]=useState<string[]>(()=>read<string[]|null>(store+'.calques',null)
+   ??Array.from(new Set([...read(store+'.layers',['Zaaps','Repères']),'Parcours','Dofus','Quêtes'])));
+ // Dofus choisi dans l'onglet Quête ; sans choix, la carte montre la quête en cours.
+ const [followed,follow]=useState<string>();
  const [query,search]=useState('');
  const [selected,select]=useState<Spot>();
  const [hover,point]=useState<XY>();
  const [material,setMat]=useState('');
  const [arch,setArch]=useState<Spot[]>([]);
  const [notice,message]=useState('');
- const [panel,setPanel]=useState<'Calques'|'Autour'|'Lieu'>('Autour');
+ const [panel,setPanel]=useState<'Quête'|'Calques'|'Autour'|'Lieu'>('Quête');
  const [grid,toggle]=useState(true);
  const [title,rename]=useState('');
  const [size,resize]=useState({w:0,h:0});
@@ -56,7 +67,7 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
  const {w,h}=size;
  const persist=(k:string,data:unknown)=>{try{localStorage.setItem(store+k,JSON.stringify(data))}catch{message('Stockage local indisponible')}};
  useEffect(()=>persist('.pins',pins),[pins]);
- useEffect(()=>persist('.layers',enabled),[enabled]);
+ useEffect(()=>persist('.calques',enabled),[enabled]);
  useEffect(()=>{const t=setTimeout(()=>persist('.view',view),200);return ()=>clearTimeout(t)},[view]);
  useLayoutEffect(()=>{
    const el=stage.current!;const ro=new ResizeObserver(()=>resize({w:el.clientWidth,h:el.clientHeight}));ro.observe(el);
@@ -77,15 +88,25 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
   }).catch(()=>{if(!stop)message('Bestiaire indisponible')});
   return ()=>{stop=true};
  },[enabled]);
- // Prochaines étapes du guide en cours : repères numérotés reliés par une ligne sur la carte.
- const route=useMemo(()=>guide.phases.flatMap(phase=>phase.quests)
-   .filter(q=>!character.completedQuestIds.includes(q.dofusdbId))
-   .flatMap(q=>q.steps.filter(step=>!character.completedStepIds.includes(step.id))
-     .flatMap(step=>(step.coords??[]).slice(0,1).map(c=>({...c,name:step.npcName||c.label||q.name,type:'Parcours',quest:q.dofusdbId,detail:q.name+' · '+step.title}))))
-   .slice(0,5).map((p,i)=>({...p,num:i+1})),[guide,character.completedQuestIds,character.completedStepIds]);
- const all=useMemo(()=>[...route,...pins,...base,...arch],[route,pins,arch]);
+ const dofusList=useMemo(()=>DOFUS_ROADMAPS.map(g=>{
+   const quests=g.phases.flatMap(p=>p.quests);
+   return {g,total:quests.length,done:quests.filter(q=>character.completedQuestIds.includes(q.dofusdbId)).length,route:routeOf(g,character)};
+ }),[character.completedQuestIds]);
+ const [picking,setPicking]=useState(false);
+ const quest=activeQuestOf(character);
+ const info=useQuestPlaces(quest);
+ const shown=DOFUS_ROADMAPS.find(g=>g.id===followed);
+ const route=useMemo<Spot[]>(()=>shown?routeOf(shown,character):info.places
+   .filter((p,i,list)=>!i||key(p)!==key(list[i-1]))
+   .map((p,i)=>({...p,type:'Parcours',quest:quest?.id,num:i+1})),
+   [shown,info.places.map(p=>key(p)+p.detail).join('|'),quest?.id,character.completedQuestIds]);
+ const advice=useMemo(()=>quest?[]:recommendQuests(character),[quest?.id,character]);
+ // Un repère par Dofus, posé là où se passe sa prochaine étape.
+ const eggs=useMemo<Spot[]>(()=>dofusList.filter(d=>d.g.id!==shown?.id&&d.route[0]).map(({g,route:[next]})=>
+   ({...next,num:undefined,type:'Dofus',name:g.name,dofus:g.id,icon:g.iconUrl,detail:'Prochaine quête · '+next.name})),[dofusList,shown]);
+ const all=useMemo(()=>[...route,...eggs,...pins,...base,...arch],[route,eggs,pins,arch]);
  // Les quêtes déjà terminées ne polluent plus la carte.
- const visible=useMemo(()=>all.filter(p=>enabled.includes(p.type)&&!(p.type!=='Parcours'&&p.quest&&character.completedQuestIds.includes(p.quest))),[all,enabled,character.completedQuestIds]);
+ const visible=useMemo(()=>all.filter(p=>enabled.includes(p.type)&&!(p.quest&&character.completedQuestIds.includes(p.quest))),[all,enabled,character.completedQuestIds]);
  const matches=useMemo(()=>{
    const q=norm(query.trim());if(!q)return [];
    const m=q.match(/^\[?\s*(-?\d{1,3})\s*[,; ]\s*(-?\d{1,3})\s*\]?$/);
@@ -108,6 +129,15 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
   const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
   move({x:(a+b)/2,y:(c+d)/2,scale:Math.max(1.3,Math.min(26,(w-88)/((b-a+2)*1.52),(h-80)/(d-c+2)))});
  }
+ const showRoute=(list:Spot[])=>{
+   select(undefined);setCluster([]);search('');
+   if(!enabled.includes('Parcours'))enable([...enabled,'Parcours']);
+   if(list.length)fit(list);
+ };
+ // Après un choix de quête, la carte se cadre dès que ses lieux sont connus.
+ const [recenter,setRecenter]=useState(false);
+ useEffect(()=>{if(recenter&&!shown&&quest&&!info.loading&&w){setRecenter(false);showRoute(route)}},[recenter,shown,quest?.id,info.loading,route,w]);
+ const followDofus=(id:string)=>{follow(id);setPanel('Quête');showRoute(dofusList.find(d=>d.g.id===id)?.route??[])};
  const project=(p:XY)=>({left:w/2+(p.x-view.x)*view.scale*1.52,top:h/2+(p.y-view.y)*view.scale});
  const cell=(e:React.PointerEvent)=>{
    const r=stage.current!.getBoundingClientRect();
@@ -128,11 +158,6 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
  const here=selected?all.filter(p=>key(p)===key(selected)):[];
  const saved=selected&&pins.some(p=>key(p)===key(selected));
  const anchor=selected??{x:Math.round(view.x),y:Math.round(view.y)};
- const pending=useMemo(()=>guide.phases.flatMap(phase=>phase.quests)
-   .filter(q=>!character.completedQuestIds.includes(q.dofusdbId))
-   .flatMap(q=>q.steps.filter(step=>!character.completedStepIds.includes(step.id))
-     .flatMap(step=>(step.coords??[]).map(c=>({...c,name:q.name,type:'Quêtes',quest:q.dofusdbId,detail:step.title}))))
-   .slice(0,3),[guide,character.completedQuestIds,character.completedStepIds]);
  const nearby=useMemo(()=>{
    const seen=new Set<string>();
    return all.filter(p=>p.type===activity && !(p.quest && character.completedQuestIds.includes(p.quest)))
@@ -151,7 +176,8 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
     {query&&<button onClick={()=>search('')} aria-label="Effacer"><X size={14}/></button>}
     {query&&<div>{matches.length?rows(matches):<p>Aucun lieu trouvé</p>}</div>}
    </div>
-   {route.length>0&&<button className="atlas-route-btn" onClick={()=>{if(route.length>1)fit(route);else focus(route[0]);search('')}}><Navigation size={14}/> Mon parcours</button>}
+   <button className="atlas-route-btn" onClick={()=>{setPanel('Quête');if(!quest)setPicking(true);else if(shown){follow(undefined);setRecenter(true)}else showRoute(route)}}><Navigation size={14}/> {quest?'Ma quête':'Choisir une quête'}</button>
+   {picking&&<QuestPicker profile={character} onClose={()=>setPicking(false)} onChoose={q=>{follow(undefined);onChooseQuest(q);setRecenter(!!q)}}/>}
    <button onClick={()=>{fit([{x:-89,y:-93},{x:44,y:72}]);search('')}}><Maximize2 size={14}/> Vue globale</button>
   </header>
   <div className="atlas-body">
@@ -175,7 +201,8 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
     {groups.map(({p,list,left,top})=><button key={key(p)} data-type={p.type} title={p.name+' '+coord(p)+(list.length>1?' · '+list.length+' lieux':'')}
       className="atlas-dot" style={{left,top,'--tint':categories[p.type][1]} as React.CSSProperties}
       onClick={()=>{if(list.length>1){setCluster(list);setPanel('Lieu')}else{setCluster([]);focus(p,false)}}}>
-      {p.type==='Parcours'?(p as Spot&{num?:number}).num:list.length>1?list.length:categories[p.type][0]}</button>)}
+      {p.num??(p.icon?<img src={p.icon} alt="" draggable={false}/>:categories[p.type][0])}
+      {list.length>1&&<sup>+{list.length-1}</sup>}</button>)}
     {selected&&<div className="atlas-target" style={project(selected)}/>}
     <div className="atlas-tools">
       <button title="Zoom avant" onClick={()=>zoom(1.3)}><Plus/></button><button title="Zoom arrière" onClick={()=>zoom(1/1.3)}><Minus/></button>
@@ -185,8 +212,28 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
     <div className="atlas-north">N<br/>✧</div>
    </div>
    <aside>
-    <SectionNav variant="plain" label="Outils de la carte">{(['Calques','Lieu','Autour'] as const).map((t,i)=><button key={t} aria-pressed={t===panel} onClick={()=>{setPanel(t);setCluster([])}}>{[<Layers size={13}/>,<MapPin size={13}/>,<Radar size={13}/>][i]}{t}</button>)}</SectionNav>
+    <SectionNav variant="plain" label="Outils de la carte">{(['Quête','Lieu','Autour','Calques'] as const).map((t,i)=><button key={t} aria-pressed={t===panel} onClick={()=>{setPanel(t);setCluster([])}}>{[<ScrollText size={13}/>,<MapPin size={13}/>,<Radar size={13}/>,<Layers size={13}/>][i]}{t}</button>)}</SectionNav>
     <div key={panel} className="atlas-pane">
+     {panel==='Quête'&&<>
+      {shown?<button className="atlas-wide atlas-back" onClick={()=>{follow(undefined);if(quest)setRecenter(true)}}><X size={14}/>Fermer le parcours {shown.name}</button>
+       :<button className="atlas-wide atlas-back" onClick={()=>setPicking(true)}><ScrollText size={14}/>{quest?'Changer de quête':'Choisir ma quête en cours'}</button>}
+      {!shown&&!quest?<><h4>Aucune quête en cours</h4>
+       {advice.length?<><p>Recommandées pour ton niveau ({character.level}) :</p>
+        <div className="atlas-eggs">{advice.map(({quest:q,why})=><button key={q.id} onClick={()=>{onChooseQuest({id:q.id,name:q.name,roadmapId:q.roadmapId});setRecenter(true)}}>
+         <img src={q.iconUrl} alt=""/><span>{q.name}<small>{why}</small></span></button>)}</div></>:<p>Aucune recommandation à ta portée.</p>}
+      </>:<div className="atlas-guide"><h4>{shown?'Parcours affiché · '+shown.name:'Quête en cours · '+info.name}</h4>
+       {route.length?<div className="atlas-rows atlas-steps">{route.map(p=><button key={p.num} onClick={()=>focus(p)}><i>{p.num}</i><span>{p.name}<small>{p.detail}</small></span><b>{coord(p)}</b></button>)}</div>
+        :<p>{!shown&&info.loading?'Recherche des lieux…':'Aucun lieu précis connu.'}</p>}
+       {!shown&&quest&&<button className="atlas-wide" onClick={()=>onQuest(quest.id)}>Voir la quête <ArrowRight size={14}/></button>}
+      </div>}
+      <h4>Où se passe chaque Dofus</h4>
+      <div className="atlas-eggs">{dofusList.map(({g,total,done,route:[next]})=>
+       <button key={g.id} aria-pressed={g.id===shown?.id} disabled={!next} title={next?'Afficher le parcours sur la carte':'Aucun lieu restant'} onClick={()=>followDofus(g.id)}>
+        <img src={g.iconUrl} alt="" loading="lazy"/>
+        <span>{g.name}<small>{next?next.name+' '+coord(next):done===total?'Terminé':'Aucun lieu connu'}</small></span>
+        <b>{done}/{total}</b>
+       </button>)}</div>
+     </>}
      {panel==='Calques'&&<>
       <h4>Points d’intérêt</h4>
       {layers.map(t=><button key={t} className="atlas-filter" aria-pressed={enabled.includes(t)} onClick={()=>enable(enabled.includes(t)?enabled.filter(k=>k!==t):[...enabled,t])}>
@@ -205,6 +252,7 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
      {panel==='Lieu'&&(cluster.length?<><h4>{cluster.length} lieux proches</h4>{rows(cluster)}</>:!selected?<p>Clique sur la carte pour choisir un lieu.</p>:<>
        <h4>{selected.type} · {coord(selected)}</h4><h3>{selected.name}</h3>
        <p>{selected.detail}</p><p>{z?z.region+' · '+z.name+' · Niv. '+z.level:'Hors des zones cartographiées'}</p>
+       {selected.dofus&&<button className="atlas-wide" onClick={()=>followDofus(selected.dofus!)}>Afficher tout le parcours <ArrowRight size={14}/></button>}
        {selected.boss&&<button className="atlas-wide" onClick={()=>onBoss(selected.boss!)}>Guide du boss <ArrowRight size={14}/></button>}
        {!!selected.quest&&<button className="atlas-wide" onClick={()=>onQuest(selected.quest!)}>Voir la quête <ArrowRight size={14}/></button>}
        <div className="atlas-actions">
@@ -223,7 +271,6 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
        {z&&z.items.length>0&&<><h4>Ressources de la zone</h4><div className="atlas-tags">{z.items.map(id=><button key={id} onClick={()=>{setMat(String(id));setPanel('Calques')}}>{resources[id]}</button>)}</div></>}
      </>)}
      {panel==='Autour'&&<>
-       {pending.length>0&&<div className="atlas-guide"><h4>Guide en cours · {guide.name}</h4>{rows(pending)}</div>}
        <h4>{selected?'Autour du lieu':'Centre de la carte'} · {coord(anchor)}</h4>
        {selected&&<button className="atlas-wide" onClick={()=>select(undefined)}><Crosshair size={14}/>Suivre le centre de la carte</button>}
        <FilterGroup label="Activités à proximité" className="atlas-activities">{['Donjons','Quêtes','Avis','Zaaps'].map(t=>

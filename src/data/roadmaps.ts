@@ -1,6 +1,7 @@
 import { DofusRoadmap } from '../types/dofus';
+import { withRealCoords } from './questPlaces';
 
-export const DOFUS_ROADMAPS: DofusRoadmap[] = [
+export const DOFUS_ROADMAPS: DofusRoadmap[] = withRealCoords([
   {
     id: 'dofus-vulbis',
     name: 'Dofus Vulbis',
@@ -1443,4 +1444,4 @@ export const DOFUS_ROADMAPS: DofusRoadmap[] = [
       },
     ],
   },
-];
+]);

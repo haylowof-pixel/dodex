@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './EclipsePolish.css';
 import './AliveUi.css';
-import type { ActiveGuideFocus, LiveQuestDetail } from './types/dofus';
+import type { ActiveGuideFocus, CurrentQuest, LiveQuestDetail } from './types/dofus';
+import { activeQuestOf, focusOfQuest, questOfFocus } from './lib/currentQuest';
 import type { AnyNavTarget, TabId } from './app/types';
 import { getAmbientMood, getNavBreadcrumb } from './app/appView';
 import { useAppState } from './hooks/useAppState';
@@ -98,10 +99,27 @@ export function App() {
     activeProfile.activeRoadmapId || 'dofus-vulbis'
   );
   const [activeCategorySeries, setActiveCategorySeries] = useState<{ id: number; name: string } | null>(null);
-  const [guideFocus, setGuideFocus] = useState<ActiveGuideFocus>({
-    kind: 'roadmap',
-    roadmapId: activeProfile.activeRoadmapId || 'dofus-vulbis',
+  const [guideFocus, setGuideFocus] = useState<ActiveGuideFocus>(() => {
+    const quest = activeQuestOf(activeProfile);
+    return (quest && focusOfQuest(quest)) || { kind: 'roadmap', roadmapId: activeProfile.activeRoadmapId || 'dofus-vulbis' };
   });
+  // Quand le guide suivi vise une quête précise (choix dans le HUD, passage à la suivante), elle devient la quête en cours.
+  useEffect(() => {
+    const quest = questOfFocus(guideFocus);
+    if (quest && quest.id !== activeProfile.currentQuest?.id && !activeProfile.completedQuestIds.includes(quest.id)) updateProfile(activeProfile.id, { currentQuest: quest });
+  }, [guideFocus]);
+  const chooseQuest = (quest: CurrentQuest | null) => {
+    const focus: ActiveGuideFocus = (quest && focusOfQuest(quest)) || { kind: 'roadmap', roadmapId: activeProfile.activeRoadmapId || 'dofus-vulbis' };
+    updateProfile(activeProfile.id, { currentQuest: quest, ...(quest?.roadmapId ? { activeRoadmapId: quest.roadmapId } : {}) });
+    setGuideFocus(focus);
+    if (focus.kind === 'roadmap') {
+      setSelectedRoadmapId(focus.roadmapId);
+      setActiveCategorySeries(null);
+    } else if (focus.kind === 'category') {
+      setSelectedRoadmapId(null);
+      setActiveCategorySeries({ id: focus.categoryId, name: focus.categoryName });
+    }
+  };
 
   const navigateTo = useCallback((target: AnyNavTarget) => {
     if (target === 'quests') {
@@ -360,7 +378,8 @@ export function App() {
       if (next?.activeRoadmapId) {
         setSelectedRoadmapId(next.activeRoadmapId);
         setActiveCategorySeries(null);
-        setGuideFocus({ kind: 'roadmap', roadmapId: next.activeRoadmapId });
+        const quest = activeQuestOf(next);
+        setGuideFocus((quest && focusOfQuest(quest)) || { kind: 'roadmap', roadmapId: next.activeRoadmapId });
       }
     },
     [profiles, setActiveProfileId]
@@ -534,6 +553,7 @@ export function App() {
               activeRoadmap={activeRoadmap}
               guideFocus={guideFocus}
               setGuideFocus={setGuideFocus}
+              chooseQuest={chooseQuest}
               guidesSection={guidesSection}
               setGuidesSection={setGuidesSection}
               studioTab={studioTab}

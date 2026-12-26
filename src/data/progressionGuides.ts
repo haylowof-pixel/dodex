@@ -1,6 +1,7 @@
 import { DofusRoadmap } from '../types/dofus';
+import { withRealCoords } from './questPlaces';
 
-export const PROGRESSION_GUIDES: DofusRoadmap[] = [
+export const PROGRESSION_GUIDES: DofusRoadmap[] = withRealCoords([
   {
     id: 'guide-debutant-1-80',
     name: 'Guide Débutant — Premiers Pas (1 → 80)',
@@ -470,4 +471,4 @@ export const PROGRESSION_GUIDES: DofusRoadmap[] = [
       },
     ],
   },
-];
+]);

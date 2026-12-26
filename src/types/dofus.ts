@@ -70,7 +70,17 @@ export interface DofusRoadmap {
   phases: RoadmapPhase[];
 }
 
+/** Quête choisie par le joueur ; elle vient d'un guide de l'app ou d'une série DofusDB. */
+export interface CurrentQuest {
+  id: number;
+  name: string;
+  roadmapId?: string;
+  categoryId?: number;
+  categoryName?: string;
+}
+
 export interface CharacterProfile {
+  currentQuest?: CurrentQuest | null;
   ownedEggs?: string[];
   displayBadge?: string;
   goalBadge?: string;

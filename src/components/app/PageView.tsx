@@ -2,7 +2,7 @@ import React from 'react';
 import type { TabId } from '../../app/types';
 import type { useAppState } from '../../hooks/useAppState';
 import type { useAppUpdates } from '../../hooks/useAppUpdates';
-import type { ActiveGuideFocus, DofusRoadmap, DofusWindowInfo, LiveQuestDetail, OverlayMode } from '../../types/dofus';
+import type { ActiveGuideFocus, CurrentQuest, DofusRoadmap, DofusWindowInfo, LiveQuestDetail, OverlayMode } from '../../types/dofus';
 import type { Spot } from '../atlasTerrain';
 import { HubView } from '../HubView';
 import { GuidesHubView, GuidesSubSection } from '../GuidesHubView';
@@ -33,6 +33,7 @@ export interface PageViewProps {
   activeRoadmap: DofusRoadmap;
   guideFocus: ActiveGuideFocus;
   setGuideFocus: SetState<ActiveGuideFocus>;
+  chooseQuest: (quest: CurrentQuest | null) => void;
   guidesSection: GuidesSubSection;
   setGuidesSection: SetState<GuidesSubSection>;
   studioTab: StudioTab;
@@ -72,6 +73,7 @@ export function PageView({
   activeRoadmap,
   guideFocus,
   setGuideFocus,
+  chooseQuest,
   guidesSection,
   setGuidesSection,
   studioTab,
@@ -140,6 +142,7 @@ export function PageView({
           updateProfile(activeProfile.id, { activeRoadmapId: id });
           setGuidesSection('dofus');
         }}
+        onChooseQuest={chooseQuest}
         onResumeActiveGuide={() => {
           setGuidesSection('active');
           setActiveTab('dofus');
@@ -234,7 +237,7 @@ export function PageView({
        }}/>
     </React.Suspense>}
     {pageId==='atlas'&&<React.Suspense fallback={<p>Ouverture de la carte…</p>}>
-      <WorldAtlas character={activeProfile} guide={activeRoadmap} consume={()=>setMapTarget(undefined)} key={activeProfile.id} profile={activeProfile.id} target={mapTarget} onTravel={handleTravel}
+      <WorldAtlas character={activeProfile} onChooseQuest={chooseQuest} consume={()=>setMapTarget(undefined)} key={activeProfile.id} profile={activeProfile.id} target={mapTarget} onTravel={handleTravel}
         onBoss={id=>{setSelectedBossId(id);setActiveTab('dungeons')}}
         onQuest={id=>setLiveQuestModal({id})}/>
     </React.Suspense>}

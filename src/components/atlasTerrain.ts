@@ -1,7 +1,7 @@
 import data from '../data/atlas.json';
 export type XY={x:number;y:number};
 export type View=XY & {scale:number};
-export type Spot=XY & {name:string;type:string;detail?:string;boss?:string;quest?:number;zone?:number};
+export type Spot=XY & {name:string;type:string;detail?:string;boss?:string;quest?:number;zone?:number;num?:number;dofus?:string;icon?:string};
 export const key=(p:XY)=>p.x+','+p.y;
 export const coord=(p:XY)=>'['+p.x+', '+p.y+']';
 export const norm=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');

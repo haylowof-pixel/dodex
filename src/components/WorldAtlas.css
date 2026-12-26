@@ -82,3 +82,17 @@
 }
 @keyframes atlasRouteFlow{to{stroke-dashoffset:-14}}
 @keyframes atlasNextPulse{0%,100%{box-shadow:0 0 8px #ffc83c66,0 3px 7px #000b}50%{box-shadow:0 0 22px #ffc83cdd,0 3px 7px #000b}}
+
+.atlas .atlas-dot[data-type=Dofus]{width:36px;height:36px;padding:3px;border-width:2px;background:#21150a;z-index:2;box-shadow:0 0 12px #ff9f4366,0 3px 7px #000b}
+.atlas .atlas-dot img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.atlas .atlas-dot sup{position:absolute;top:-6px;right:-8px;padding:1px 4px;border-radius:8px;background:#0e1516;border:1px solid var(--tint);color:var(--tint);font-size:9px;line-height:1.25}
+.atlas-steps i{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffd24a;color:#ffe28c;font-style:normal;font-size:10px;font-weight:800}
+.atlas .atlas-steps span{flex:1}
+.atlas-eggs{display:grid;gap:5px}
+.atlas .atlas-eggs button{width:100%;text-align:left;padding:6px 9px;gap:9px}
+.atlas-eggs img{width:28px;height:28px;object-fit:contain;flex:none}
+.atlas-eggs span{flex:1;min-width:0}
+.atlas-eggs small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atlas-eggs b{font-size:11px;color:var(--gold);font-variant-numeric:tabular-nums}
+.atlas .atlas-back{margin-top:12px}
+.atlas-guide .atlas-wide{margin-top:8px}
