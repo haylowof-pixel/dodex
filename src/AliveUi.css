@@ -178,3 +178,26 @@ html body { transition: opacity .25s ease; }
 
 /* Rappel des quotidiennes dans la barre du HUD */
 .hud-dailies { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 99px; font-size: 9.5px; font-weight: 800; color: var(--kg-highlight); background: color-mix(in srgb, var(--kg-accent) 16%, transparent); border: 1px solid color-mix(in srgb, var(--kg-accent) 40%, transparent); cursor: help; flex-shrink: 0; }
+
+/* En-têtes de pages (Boss, Stuffs, Atlas, Quêtes…) : même ambiance que l'accueil. Accueil et HUD exclus. */
+.dodex-page-header:not(:has(.ec-hero)):not(.dd-hud *) {
+  isolation: isolate; padding: 14px 18px 16px !important; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--kg-accent) 26%, transparent);
+  background:
+    radial-gradient(ellipse 65% 140% at 0% 0%, color-mix(in srgb, var(--kg-accent) 17%, transparent), transparent 72%),
+    radial-gradient(ellipse 45% 120% at 100% 0%, color-mix(in srgb, var(--kg-secondary) 11%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in srgb, var(--kg-bg-elevated) 94%, transparent), color-mix(in srgb, var(--kg-bg-panel) 94%, transparent));
+  box-shadow: 0 10px 28px #0005, inset 0 1px 0 color-mix(in srgb, var(--kg-highlight) 10%, transparent);
+}
+.dodex-page-header:not(:has(.ec-hero)):not(.dd-hud *) > :is(h1, h2):first-child,
+.dodex-page-header:not(:has(.ec-hero)):not(.dd-hud *) :is(h1, h2) { text-shadow: 0 0 18px color-mix(in srgb, var(--kg-accent) 45%, transparent); }
+.dodex-page-header:not(:has(.ec-hero)):not(.dd-hud *)::after { left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--kg-accent) 30%, var(--kg-highlight) 50%, var(--kg-accent) 70%, transparent); background-size: 220px 100%; opacity: .85; filter: drop-shadow(0 0 4px var(--kg-accent)); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ec-lite) .dodex-page-header:not(:has(.ec-hero)):not(.dd-hud *)::after { animation: fxStream 3.2s linear infinite; }
+  html:not(.ec-lite) .dodex-page-header:not(:has(.ec-hero)):not(.dd-hud *)::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(40% 90% at 20% 0%, color-mix(in srgb, var(--kg-highlight) 14%, transparent), transparent 70%), radial-gradient(35% 90% at 85% 100%, color-mix(in srgb, var(--kg-secondary) 14%, transparent), transparent 70%);
+    animation: pageGlow 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes pageGlow { from { opacity: .25; } to { opacity: 1; } }
