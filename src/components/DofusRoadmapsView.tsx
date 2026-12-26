@@ -1,7 +1,7 @@
 import { SectionNav, ChoicePanel } from './EclipseNav';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ChevronUp, Clock, ExternalLink, Info, Layers, Lightbulb, Pin, Plus, Search, Shield, Trophy, Upload } from 'lucide-react';
-import { CheckCircle2, ChevronDown, Circle, Flame, Loader2, PanelRight, ShoppingBag, Sparkles, Swords, Trash2 } from './DofusGlyphs';
+import { CheckCircle2, ChevronDown, Circle, Flame, Loader2, PanelRight, ShoppingBag, Swords, Trash2 } from './DofusGlyphs';
 import { ActiveGuideFocus, CharacterProfile, CustomGuide, DofusCategory, DofusRoadmap, LiveQuestSummary } from '../types/dofus';
 import { DOFUS_ROADMAPS } from '../data/roadmaps';
 import { PROGRESSION_GUIDES } from '../data/progressionGuides';
@@ -31,7 +31,6 @@ interface DofusRoadmapsViewProps {
   onTravel: (x: number, y: number, label?: string) => void;
   onOpenLiveQuest: (questId: number, dplnSlug?: string) => void;
   onFollowInHud?: (focus: ActiveGuideFocus) => void;
-  onAskAi: (prompt: string) => void;
   onOpenExternal: (url: string) => void;
   isHudMode?: boolean;
 }
@@ -53,7 +52,6 @@ export const DofusRoadmapsView: React.FC<DofusRoadmapsViewProps> = ({
   onTravel,
   onOpenLiveQuest,
   onFollowInHud,
-  onAskAi,
   onOpenExternal,
   isHudMode = false,
 }) => {
@@ -383,7 +381,6 @@ export const DofusRoadmapsView: React.FC<DofusRoadmapsViewProps> = ({
                         onTravel={onTravel}
                         onSelectPrerequisiteQuest={(pid) => setExpandedLiveQuestId(pid)}
                         onOpenExternal={onOpenExternal}
-                        onAskAi={onAskAi}
                       />
                     </div>
                   )}
@@ -441,17 +438,6 @@ export const DofusRoadmapsView: React.FC<DofusRoadmapsViewProps> = ({
                 <PanelRight size={13} /> Suivre en HUD Compact
               </button>
             )}
-            <button
-              type="button"
-              className="dofus-btn dofus-btn-primary"
-              onClick={() =>
-                onAskAi(
-                  `Aide-moi à optimiser mon avancée sur le ${selectedRoadmap.name} (${stats.done}/${stats.total} quêtes faites). Quelles étapes puis-je optimiser ou faire en parallèle ?`
-                )
-              }
-            >
-              <Sparkles size={13} /> Optimiser avec l'IA
-            </button>
           </div>
         </div>
 
@@ -798,7 +784,6 @@ export const DofusRoadmapsView: React.FC<DofusRoadmapsViewProps> = ({
                           onTravel={onTravel}
                           onSelectPrerequisiteQuest={(pid) => onOpenLiveQuest(pid)}
                           onOpenExternal={onOpenExternal}
-                          onAskAi={onAskAi}
                         />
                       </div>
                     ) : (

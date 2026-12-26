@@ -20,7 +20,6 @@ import { CoordChip } from './CoordChip';
 import { DailiesTracker } from './DailiesTracker';
 import { QuestPicker } from './QuestPicker';
 import { activeQuestOf, recommendQuests } from '../lib/currentQuest';
-import { PortalsWidget } from './PortalsWidget';
 import { addItemsToShoppingList } from '../services/shoppingList';
 
 interface HubViewProps {
@@ -30,7 +29,7 @@ interface HubViewProps {
   activeRoadmap: DofusRoadmap;
   guideFocus: ActiveGuideFocus;
   dofusWindows: DofusWindowInfo[];
-  onNavigate: (tab: 'progress' | 'dofus' | 'beginner' | 'dungeons' | 'stuffs' | 'quests' | 'hunt' | 'ocre' | 'wanted' | 'ai' | 'profiles' | 'settings') => void;
+  onNavigate: (tab: 'progress' | 'dofus' | 'beginner' | 'dungeons' | 'stuffs' | 'quests' | 'hunt' | 'ocre' | 'wanted' | 'profiles' | 'settings') => void;
   onSelectRoadmap: (id: string) => void;
   onResumeActiveGuide: () => void;
   onChooseQuest: (quest: CurrentQuest | null) => void;
@@ -38,7 +37,6 @@ interface HubViewProps {
   onOpenLiveQuest: (questId: number) => void;
   onTravel: (x: number, y: number, label?: string) => void;
   onEnterHud: () => void;
-  onOpenExternal?: (url: string) => void;
 }
 
 export const HubView: React.FC<HubViewProps> = ({
@@ -54,9 +52,8 @@ export const HubView: React.FC<HubViewProps> = ({
   onOpenLiveQuest,
   onTravel,
   onEnterHud,
-  onOpenExternal,
 }) => {
-  const [routineTab, setRoutineTab] = useState<'almanax' | 'dailies' | 'portals' | 'zaaps'>('almanax');
+  const [routineTab, setRoutineTab] = useState<'almanax' | 'dailies' | 'zaaps'>('almanax');
   const [angle, turn] = useState(1);
   const [picking, setPicking] = useState(false);
   const currentQuest = activeQuestOf(profile);
@@ -202,7 +199,7 @@ export const HubView: React.FC<HubViewProps> = ({
           {[
             { icon: ScrollText, label: 'Quêtes validées', value: `${profile.completedQuestIds.length}`, sub: 'Sur 1 998 quêtes Dofus', color: 'var(--kg-highlight)', onClick: () => onNavigate('quests') },
             { icon: Egg, label: 'Dofus obtenus', value: `${unlockedDofusCount} / ${DOFUS_ROADMAPS.length}`, sub: 'Collection du perso', color: 'var(--kg-ambient-1)', onClick: () => onNavigate('progress') },
-            { icon: Swords, label: 'Succès Boss', value: `${doneAchCount} / ${totalAchCount}`, sub: 'Donjons & Délocks', color: 'var(--kg-secondary)', onClick: () => onNavigate('dungeons') },
+            { icon: Swords, label: 'Succès Boss', value: `${doneAchCount} / ${totalAchCount}`, sub: 'Donjons & Boss', color: 'var(--kg-secondary)', onClick: () => onNavigate('dungeons') },
             { icon: Flame, label: 'Série en cours', value: `${pctActive}%`, sub: `${doneActive}/${allActiveQuests.length} · ${activeRoadmap.name}`, color: 'var(--kg-accent)', onClick: onResumeActiveGuide },
           ].map((kpi) => (
             <button
@@ -380,7 +377,6 @@ export const HubView: React.FC<HubViewProps> = ({
               [
                 { id: 'almanax' as const, label: 'Almanax 7j', icon: DOFUS_UI_ICONS.roseDesSables },
                 { id: 'dailies' as const, label: 'Quotidiennes', icon: DOFUS_UI_ICONS.questsScroll },
-                { id: 'portals' as const, label: 'Portails', icon: DOFUS_UI_ICONS.orichor },
                 { id: 'zaaps' as const, label: 'Zaaps Favoris', icon: DOFUS_UI_ICONS.zaapPortal },
               ] as const
             ).map((t) => (
@@ -549,12 +545,7 @@ export const HubView: React.FC<HubViewProps> = ({
         {/* SUBTAB 2: QUOTIDIENNES */}
         {routineTab === 'dailies' && <DailiesTracker profileId={profile.id} onTravel={onTravel} />}
 
-        {/* SUBTAB 3: PORTAILS DIMENSIONNELS */}
-        {routineTab === 'portals' && (
-          <PortalsWidget server={profile.server} onTravel={onTravel} onOpenExternal={onOpenExternal} />
-        )}
-
-        {/* SUBTAB 4: ZAAPS FAVORIS */}
+        {/* SUBTAB 3: ZAAPS FAVORIS */}
         {routineTab === 'zaaps' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -571,7 +562,7 @@ export const HubView: React.FC<HubViewProps> = ({
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <button type="button" className="dofus-btn" style={{ padding: '4px 9px', fontSize: 10.5 }} onClick={() => onNavigate('wanted')}>
-                <img src={DOFUS_UI_ICONS.doplon} alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Avis & Brisage
+                <img src={DOFUS_UI_ICONS.runeGaPa} alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Brisage
               </button>
               <button type="button" className="dofus-btn" style={{ padding: '4px 9px', fontSize: 10.5 }} onClick={() => onNavigate('hunt')}>
                 <img src={DOFUS_UI_ICONS.treasureChest} alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Chasse au Trésor
@@ -593,7 +584,7 @@ export const HubView: React.FC<HubViewProps> = ({
           },
           {
             title: 'Donjons & Boss',
-            desc: `147 donjons live, délocks, succès & ${DUNGEON_BOSSES.length} strats Pro`,
+            desc: `142 donjons, mécaniques, succès & ${DUNGEON_BOSSES.length} strats Pro`,
             img: DOFUS_UI_ICONS.dungeonKey,
             accent: '#EF4444',
             tab: 'dungeons' as const,
@@ -607,7 +598,7 @@ export const HubView: React.FC<HubViewProps> = ({
           },
           {
             title: 'Farm & Ocre',
-            desc: 'Chasse au Trésor, 286 Archis Ocre, Avis & Brisage',
+            desc: 'Chasse au Trésor, 286 Archis Ocre, Brisage',
             img: DOFUS_UI_ICONS.dofusOcre,
             accent: 'var(--kg-secondary)',
             tab: 'ocre' as const,

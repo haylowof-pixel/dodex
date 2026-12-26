@@ -38,7 +38,7 @@ export function useShellShortcuts({
     return ()=>window.removeEventListener('keydown',cycle);
   },[desk.tabs,desk.panes,activeTab,paletteOpen]);
 
-  // Global keyboard shortcuts: Ctrl+K Command Palette, Alt+1..8 Tabs, Alt+B Sidebar, Alt+S Split-View
+  // Global keyboard shortcuts: Ctrl+K Command Palette, Alt+0..7 Tabs, Alt+B Sidebar, Alt+S Split-View
   useEffect(() => {
     const tabByKey: Record<string, AnyNavTarget> = {
       '0': 'progress',
@@ -49,7 +49,6 @@ export function useShellShortcuts({
       '5': 'quests',
       '6': 'hunt',
       '7': 'ocre',
-      '8': 'ai',
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

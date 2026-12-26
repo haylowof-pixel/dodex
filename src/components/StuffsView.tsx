@@ -44,14 +44,13 @@ import { ForgemagieView } from './ForgemagieView';
 import { StuffCatalogBrowser } from './StuffCatalogBrowser';
 import { exportCharacterShowcasePng } from '../utils/exportShowcaseCard';
 import { resolveBuildUnityPreview } from '../utils/buildUnityPreview';
-import { fetchCloudCommunityBuilds, publishCloudCommunityBuild } from '../services/cloudSync';
+import { canShareBuilds, fetchCloudCommunityBuilds, publishCloudCommunityBuild } from '../services/cloudSync';
 
 interface StuffsViewProps {
   profile: CharacterProfile;
   studioTab: StudioTab;
   setStudioTab: (tab: StudioTab) => void;
   initialStuffId?: string | null;
-  onAskAi: (prompt: string) => void;
   onOpenExternal: (url: string) => void;
 }
 
@@ -84,7 +83,7 @@ const ARMORY_STAT_FILTERS: { id: number | null; label: string }[] = [
   { id: 25, label: 'Puiss' },
 ];
 
-export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab, profile, initialStuffId, onAskAi, onOpenExternal }) => {
+export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab, profile, initialStuffId, onOpenExternal }) => {
 
 
   const loadLookForProfile = (p: CharacterProfile): PersistedPlayerLook | null => {
@@ -164,11 +163,11 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
     undefined,
   ]);
   const [creatorDesc, setCreatorDesc] = useState<string>('');
-  const [creatorVisibility, setCreatorVisibility] = useState<'public' | 'private'>('public');
+  const [creatorVisibility, setCreatorVisibility] = useState<'public' | 'private'>('private');
   const [showPublishBar, setShowPublishBar] = useState<boolean>(false);
   const [publishToast, setPublishToast] = useState<boolean>(false);
 
-  // Community & Personal Builds Store (persisted locally, ready for Supabase Cloud sync)
+  // Community & Personal Builds Store (local, shared only through the user's own Supabase)
   const [communityBuilds, setCommunityBuilds] = useState<CommunityBuild[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_COMMUNITY);
@@ -774,7 +773,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
       communityBuilds.map((b) => ({
         id: `comm:${b.id}`,
         name: `${b.name} (@${b.author})`,
-        group: b.isMine ? 'Mes Builds Sauvegardés' : 'Catalogue Communauté',
+        group: b.isMine ? 'Mes builds' : 'Builds partagés',
         level: b.level,
         items: b.items,
         dofus: b.dofus,
@@ -1041,10 +1040,10 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                 className={`dofus-btn ${showActionsMenu ? 'dofus-btn-primary' : ''}`}
                 style={{ padding: '5px 9px', fontSize: 11 }}
                 onClick={() => setShowActionsMenu((v) => !v)}
-                title="Partager, Publier au Catalogue ou demander conseil à l'Oracle IA"
+                title="Partager ou enregistrer ce build"
               >
                 <MoreHorizontal size={13} />
-                {copiedBuild ? 'Copié !' : publishToast ? 'Publié !' : 'Plus'}
+                {copiedBuild ? 'Copié !' : publishToast ? 'Enregistré !' : 'Plus'}
               </button>
 
               {showActionsMenu && (
@@ -1082,20 +1081,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                       setShowActionsMenu(false);
                     }}
                   >
-                    <Save size={12} style={{ color: '#4ade80' }} /> Publier au Catalogue
-                  </button>
-                  <button
-                    type="button"
-                    className="dofus-picker-option"
-                    style={{ padding: '6px 8px', fontSize: 11.5, color: '#fff', justifyContent: 'flex-start' }}
-                    onClick={() => {
-                      setShowActionsMenu(false);
-                      onAskAi(
-                        `Propose-moi le meilleur stuff méta ATM sur Dofus 3 Unity pour un ${displayCls.name} niveau ${activeLevel} (mode PvM optimisé et variante budget) avec les noms exacts de chaque objet.`
-                      );
-                    }}
-                  >
-                    <Sparkles size={12} style={{ color: 'var(--kg-secondary)' }} /> Conseil Oracle IA
+                    <Save size={12} style={{ color: '#4ade80' }} /> Enregistrer dans Mes builds
                   </button>
                 </div>
               )}
@@ -1353,16 +1339,16 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
               <span style={{ fontSize: 11.5, fontWeight: 700, color: '#fff' }}>
-                Enregistrer / Publier dans le Catalogue DODEX
+                Enregistrer dans Mes builds
               </span>
-              <FilterGroup label="Visibilité du build" style={{ display: 'flex', gap: 5 }}>
+              {canShareBuilds() && <FilterGroup label="Visibilité du build" style={{ display: 'flex', gap: 5 }}>
                 <button
                   type="button"
                   aria-pressed={creatorVisibility === 'public'} className={`dofus-btn ${creatorVisibility === 'public' ? 'dofus-btn-emerald' : ''}`}
                   style={{ padding: '4px 9px', fontSize: 10.5 }}
                   onClick={() => setCreatorVisibility('public')}
                 >
-                  <Globe size={11} /> Public (Catalogue)
+                  <Globe size={11} /> Public (ton Supabase)
                 </button>
                 <button
                   type="button"
@@ -1370,20 +1356,20 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                   style={{ padding: '4px 9px', fontSize: 10.5 }}
                   onClick={() => setCreatorVisibility('private')}
                 >
-                  <Lock size={11} /> Privé (Moi seul)
+                  <Lock size={11} /> Privé (ce PC)
                 </button>
-              </FilterGroup>
+              </FilterGroup>}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8 }}>
               <input
                 type="text"
                 className="dofus-input"
-                placeholder="Petite description (ex: Build solo Songes 12/6, version sans Dofus, tips de combo)…"
+                placeholder="Petite description (ex: version sans Dofus, idées de combo)…"
                 value={creatorDesc}
                 onChange={(e) => setCreatorDesc(e.target.value)}
               />
               <button type="submit" className="dofus-btn dofus-btn-primary">
-                <Save size={12} /> {creatorVisibility === 'public' ? 'Publier en Public' : 'Sauver en Privé'}
+                <Save size={12} /> {creatorVisibility === 'public' ? 'Enregistrer et partager' : 'Enregistrer'}
               </button>
             </div>
           </form>
@@ -1404,7 +1390,6 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
             setMetaDofusOverrides({});
             setStudioTab('meta');
           }}
-          onAskAi={onAskAi}
           playerLevel={profile.level}
           onOpenExternal={onOpenExternal}
         />
@@ -1430,7 +1415,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
         />
       )}
 
-      {/* TAB: CATALOGUE COMMUNAUTAIRE */}
+      {/* TAB: MES BUILDS */}
       {studioTab === 'catalog' && (
         <CommunityCatalog
           builds={communityBuilds}

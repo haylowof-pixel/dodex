@@ -1,7 +1,7 @@
 {
   "name": "dodex",
   "version": "2.12.1",
-  "description": "DODEX — Compagnon & Overlay Ultime pour Dofus 3 Unity (Guides, Boss, Stuffs, Quêtes Live, Auto-Travel & Oracle IA)",
+  "description": "DODEX — Compagnon & Overlay Ultime pour Dofus 3 Unity (Guides, Boss, Stuffs, Quêtes Live & Auto-Travel)",
   "main": "electron/main.cjs",
   "scripts": {
     "dev:vite": "vite",

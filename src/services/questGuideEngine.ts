@@ -165,7 +165,7 @@ function findMatchingBossDelock(text: string, dungeonName?: string): string | un
     const dn = boss.dungeonName.toLowerCase();
     if ((bn.length >= 4 && hay.includes(bn)) || (dn.length >= 5 && hay.includes(dn))) {
       const firstDelock = boss.delockSteps[0];
-      return firstDelock ? `Délock ${boss.name} : ${firstDelock}` : undefined;
+      return firstDelock ? `${boss.name} : ${firstDelock}` : undefined;
     }
   }
   return undefined;

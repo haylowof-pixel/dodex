@@ -1,7 +1,7 @@
 import { FilterGroup, SectionNav } from './EclipseNav';
 import './Companion.css';
 import React, { useState } from 'react';
-import { Bot, Cloud, CloudDownload, CloudUpload, Download, Monitor, Palette, RefreshCw, Rocket, Sliders, Upload } from 'lucide-react';
+import { Cloud, CloudDownload, CloudUpload, Download, Monitor, Palette, RefreshCw, Rocket, Sliders, Upload } from 'lucide-react';
 import { AlertTriangle, CheckCircle2, Loader2, Navigation, Sparkles } from './DofusGlyphs';
 import { AppSettings, CharacterProfile, DofusWindowInfo, UpdateInfo, UpdateProgress } from '../types/dofus';
 import { CloudConfig, loadCloudConfig, pullCloudBackup, pushCloudBackup, saveCloudConfig } from '../services/cloudSync';
@@ -90,7 +90,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setCloudBusy(null);
     if (res.ok) {
       setCloudCfg(loadCloudConfig());
-      setCloudMsg({ ok: true, text: `Sauvegarde Cloud réussie (${profiles.length} perso + Ocre + Avis + Panier HDV).` });
+      setCloudMsg({ ok: true, text: `Sauvegarde Cloud réussie (${profiles.length} perso + Ocre + Panier HDV).` });
     } else {
       setCloudMsg({ ok: false, text: res.error || 'Échec de synchronisation.' });
     }
@@ -143,7 +143,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <h2><Sliders size={19}/> Paramètres</h2>
         <SectionNav variant="plain" label="Catégories de paramètres">
           {[{name:'Interface',Icon:Palette},{name:'Déplacements',Icon:Navigation},
-            {name:'Raccourcis',Icon:Sliders},{name:'Oracle IA',Icon:Bot},{name:'Sauvegardes',Icon:Cloud},{name:'Application',Icon:Monitor}].map(({name,Icon})=>
+            {name:'Raccourcis',Icon:Sliders},{name:'Sauvegardes',Icon:Cloud},{name:'Application',Icon:Monitor}].map(({name,Icon})=>
             <button type="button" key={name} aria-pressed={section===name} onClick={()=>setSection(name)}>
               <Icon size={15}/>{name}
             </button>)}
@@ -484,81 +484,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       </>}
-      {section==='Oracle IA' && <>
-      {/* AI Engine Settings */}
-      <div className="dofus-panel" style={{ padding: 15 }}>
-        <h3 className="font-dofus" style={{ fontSize: 15, color: 'var(--kg-accent)', display: 'flex', alignItems: 'center', gap: 7 }}>
-          <Bot size={16} /> Fournisseur et modèle
-        </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginTop: 11 }}>
-          <div>
-            <label style={{ fontSize: 11, color: 'var(--kg-text-muted)', display: 'block', marginBottom: 4 }}>
-              Fournisseur IA
-            </label>
-            <select
-              className="dofus-select"
-              style={{ width: '100%' }}
-              value={settings.aiProvider}
-              onChange={(e) => {
-                const prov = e.target.value as AppSettings['aiProvider'];
-                const defaultModel =
-                  prov === 'gemini' ? 'gemini-2.5-flash' : prov === 'openai' ? 'gpt-4o-mini' : 'llama3.1';
-                onUpdateSettings({ aiProvider: prov, aiModel: defaultModel });
-              }}
-            >
-              <option value="local">Moteur Krosmoz Local (Gratuit, sans clé)</option>
-              <option value="gemini">Google Gemini API</option>
-              <option value="openai">OpenAI API</option>
-              <option value="ollama">Ollama Local (Hors-ligne)</option>
-            </select>
-          </div>
-
-          {settings.aiProvider !== 'local' && (
-            <div>
-              <label style={{ fontSize: 11, color: 'var(--kg-text-muted)', display: 'block', marginBottom: 4 }}>
-                Modèle
-              </label>
-              <input
-                type="text"
-                className="dofus-input"
-                value={settings.aiModel}
-                onChange={(e) => onUpdateSettings({ aiModel: e.target.value })}
-              />
-            </div>
-          )}
-
-          {(settings.aiProvider === 'gemini' || settings.aiProvider === 'openai') && (
-            <div>
-              <label style={{ fontSize: 11, color: 'var(--kg-text-muted)', display: 'block', marginBottom: 4 }}>
-                Clé API ({settings.aiProvider.toUpperCase()})
-              </label>
-              <input
-                type="password"
-                className="dofus-input"
-                placeholder="Colle ta clé API ici (stockée localement)"
-                value={settings.aiApiKey}
-                onChange={(e) => onUpdateSettings({ aiApiKey: e.target.value })}
-              />
-            </div>
-          )}
-
-          {settings.aiProvider === 'ollama' && (
-            <div>
-              <label style={{ fontSize: 11, color: 'var(--kg-text-muted)', display: 'block', marginBottom: 4 }}>
-                URL Ollama
-              </label>
-              <input
-                type="text"
-                className="dofus-input"
-                value={settings.ollamaUrl}
-                onChange={(e) => onUpdateSettings({ ollamaUrl: e.target.value })}
-              />
-            </div>
-          )}
-        </div>
-      </div>
-
-      </>}
       {section==='Sauvegardes' && <>
       {/* Cloud Sync (Supabase) */}
       <div className="dofus-panel" style={{ padding: 15, display: 'flex', flexDirection: 'column', gap: 11 }}>
@@ -569,7 +494,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               Synchronisation Cloud (Supabase)
             </div>
             <div style={{ fontSize: 11, color: 'var(--kg-text-muted)', marginTop: 2 }}>
-              Sauvegarde et synchronise tes profils, quêtes, 286 Archimonstres, Avis et Panier HDV entre plusieurs PC (schéma dans <code>docs/SUPABASE_SCHEMA.sql</code>).
+              Sauvegarde et synchronise tes profils, quêtes, 286 Archimonstres et Panier HDV entre plusieurs PC (schéma dans <code>docs/SUPABASE_SCHEMA.sql</code>).
             </div>
           </div>
           {cloudCfg.lastSyncedAt && (
@@ -640,7 +565,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div>
           <div style={{ fontSize: 13, fontWeight: 700 }}>Sauvegarde complète (JSON)</div>
           <div style={{ fontSize: 11, color: 'var(--kg-text-muted)' }}>
-            Profils, avancée, guides perso, builds, Ocre, avis, prix… pour changer de PC. Les clés d’API et les identifiants Cloud n’y sont pas.
+            Profils, avancée, guides perso, builds, Ocre, prix… pour changer de PC. Les identifiants Cloud n’y sont pas.
           </div>
           {importStatus && <div style={{ fontSize: 11.5, color: 'var(--kg-secondary)', marginTop: 4 }}>{importStatus}</div>}
         </div>

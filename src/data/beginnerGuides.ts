@@ -320,11 +320,11 @@ export const BEGINNER_LESSONS: BeginnerLesson[] = [
         iconUrl: DOFUS_UI_ICONS.treasureChest,
       },
       {
-        title: 'Avis de Recherche & Brisage',
-        subtitle: 'Les Avis rapportent des Doplons (parchemins de stats revendables), et le Brisage transforme les crafts rentables en runes.',
+        title: 'Brisage',
+        subtitle: 'Le Brisage transforme un objet en runes : rentable si les runes valent plus que l’objet. La page Brisage de DODEX donne une estimation.',
         badge: 'Astuce Pro',
         accent: '#f43f5e',
-        iconUrl: DOFUS_UI_ICONS.doplon,
+        iconUrl: DOFUS_UI_ICONS.runeGaPa
       },
     ],
     goldenRules: [
@@ -593,7 +593,7 @@ export const BEGINNER_ROADMAP_STAGES: BeginnerStage[] = [
       {
         id: 'st7-m2',
         label: 'Découvrir les Dimensions Divines & Dofus des Veilleurs',
-        detail: 'Enutrosor, Srambad, Xélorium et Écaflipus : profite des Portails Dimensionnels sur l’Accueil DODEX.',
+        detail: 'Enutrosor, Srambad, Xélorium et Écaflipus : passe par la Tour des Voyageurs.',
         coord: { x: -22, y: -24, label: 'Tour des Voyageurs' },
       },
     ],

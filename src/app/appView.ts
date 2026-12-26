@@ -19,10 +19,9 @@ export function getNavBreadcrumb(activeTab: TabId, guidesSection: GuidesSubSecti
     stuffs: { group: 'Combat & PvM', label: 'Équipements' },
     hunt: { group: 'Farm & Activités', label: 'Chasse au Trésor' },
     ocre: { group: 'Farm & Activités', label: 'Dofus Ocre' },
-    wanted: { group: 'Farm & Activités', label: 'Avis & Brisage' },
-    ai: { group: 'Assistant & Compte', label: 'Oracle IA' },
-    profiles: { group: 'Assistant & Compte', label: 'Personnages' },
-    settings: { group: 'Assistant & Compte', label: 'Paramètres' },
+    wanted: { group: 'Farm & Activités', label: 'Brisage' },
+    profiles: { group: 'Compte', label: 'Personnages' },
+    settings: { group: 'Compte', label: 'Paramètres' },
   };
   return map[activeTab];
 }
@@ -79,7 +78,7 @@ export function getAmbientMood(
     return {
       primary: '#F59E0B',
       secondary: '#10B981',
-      label: 'Avis & Brisage',
+      label: 'Brisage',
     };
   }
   if (activeTab === 'hub' || activeTab === 'stuffs' || activeTab === 'profiles') {

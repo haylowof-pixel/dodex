@@ -10,6 +10,7 @@ const BASE = 'https://api.dofusdb.fr';
 function loadData() {
   const contents = `
     export * from './data/metaStuffs';
+    export { DUNGEON_BOSSES } from './data/dungeons';
     export { DOFUS_ROADMAPS } from './data/roadmaps';
     export { PROGRESSION_GUIDES } from './data/progressionGuides';
     export { elementNote, computeBuildStats, investFor } from './utils/buildStats';
@@ -78,7 +79,35 @@ async function main() {
     if (!realQuests.has(quest.dofusdbId)) errors.push(`guide ${quest.guide} : quête #${quest.dofusdbId} inexistante`);
   }
 
-  // 3. Avertissements : le stuff existe mais n'est pas jouable ou pas ce qu'il annonce.
+  // 3. Fiches de boss : nom, niveau, position de l'entrée et liste exacte des succès.
+  const bosses = data.DUNGEON_BOSSES;
+  const dungeons = await byIds('dungeons', bosses.map((b) => b.dungeonId), '');
+  const entrances = await byIds('map-positions', [...dungeons.values()].map((d) => d.entranceMapId), '');
+  const worlds = await byIds('worlds', [...entrances.values()].map((m) => m.worldMap).filter((id) => id > 1), '');
+  const achievements = await byIds('achievements', [...dungeons.values()].flatMap((d) => d.achievements), '');
+  for (const boss of bosses) {
+    const real = dungeons.get(boss.dungeonId);
+    if (!real) { errors.push(`boss ${boss.id} : donjon #${boss.dungeonId} inexistant`); continue; }
+    if (clean(real.name.fr) !== clean(boss.dungeonName)) errors.push(`boss ${boss.id} : le donjon s'appelle « ${real.name.fr} »`);
+    if (real.optimalPlayerLevel !== boss.level) errors.push(`boss ${boss.id} : niveau ${boss.level}, en jeu ${real.optimalPlayerLevel}`);
+    const map = entrances.get(real.entranceMapId);
+    const at = boss.inside ?? boss.entrance;
+    if (!map) errors.push(`boss ${boss.id} : carte d'entrée introuvable`);
+    else {
+      if (map.posX !== at.x || map.posY !== at.y) errors.push(`boss ${boss.id} : entrée [${at.x},${at.y}], en jeu [${map.posX},${map.posY}]`);
+      const world = worlds.get(map.worldMap)?.name.fr;
+      if (clean(world) !== clean(boss.inside?.map)) errors.push(`boss ${boss.id} : carte « ${boss.inside?.map ?? 'principale'} », en jeu « ${world ?? 'principale'} »`);
+    }
+    const written = boss.achievements.map((a) => Number(a.id.replace('live-ach-', '')));
+    if ([...written].sort().join() !== [...real.achievements].sort().join()) errors.push(`boss ${boss.id} : la liste des succès diffère de DofusDB`);
+    for (const ach of boss.achievements) {
+      const name = clean(achievements.get(Number(ach.id.replace('live-ach-', '')))?.name.fr);
+      const label = ach.kind === 'Spécial' ? 'spécial' : clean(ach.name).replace(/ !$/, '');
+      if (ach.kind !== 'Victoire' && !name.includes(`(${label})`)) errors.push(`boss ${boss.id} : succès ${ach.id} « ${ach.name} », en jeu « ${name} »`);
+    }
+  }
+
+  // 4. Avertissements : le stuff existe mais n'est pas jouable ou pas ce qu'il annonce.
   const details = await data.fetchItemsBatch(refs.map((r) => r.dofusdbId));
   if (refs.some((r) => !details.has(r.dofusdbId))) warnings.push('certains objets n’ont pas pu être relus : conditions non vérifiées');
   const sets = await data.fetchItemSetsBatch([...details.values()].map((d) => d.itemSetId).filter((id) => id > 0));
@@ -94,7 +123,7 @@ async function main() {
     }
   }
 
-  console.log(`${data.META_STUFFS.length} stuffs, ${refs.length} objets et ${quests.length} quêtes vérifiés.`);
+  console.log(`${data.META_STUFFS.length} stuffs, ${refs.length} objets, ${quests.length} quêtes et ${bosses.length} fiches de boss vérifiés.`);
   warnings.forEach((w) => console.log(`  à corriger : ${w}`));
   errors.forEach((e) => console.error(`  ERREUR : ${e}`));
   if (errors.length) process.exitCode = 1;

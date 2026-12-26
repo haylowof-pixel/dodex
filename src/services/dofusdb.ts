@@ -663,6 +663,8 @@ export interface LiveDungeonAchievement {
 export interface LiveDungeonDetail extends LiveDungeonSummary {
   posX?: number;
   posY?: number;
+  /** Nom de la carte quand l'entrée n'est pas dans le Monde des Douze. */
+  mapName?: string;
   keyItem?: { id: number; name: string; iconUrl: string };
   boss?: LiveBossStats;
   achievements: LiveDungeonAchievement[];
@@ -889,6 +891,9 @@ export async function fetchDungeonLiveDetail(dungeon: LiveDungeonSummary): Promi
     dungeon.keyItemId ? resolveItemInfo(dungeon.keyItemId).catch(() => null) : Promise.resolve(null),
   ]);
 
+  // 1 : Monde des Douze, valeurs négatives : intérieurs, qui gardent la position de l'extérieur.
+  const world = mapRes?.worldMap > 1 ? await fetchJson<any>(`${BASE}/worlds/${mapRes.worldMap}`).catch(() => null) : null;
+
   let boss: LiveBossStats | undefined;
   if (bossRes) {
     const g = Array.isArray(bossRes.grades) && bossRes.grades.length > 0 ? bossRes.grades[bossRes.grades.length - 1] : null;
@@ -944,6 +949,7 @@ export async function fetchDungeonLiveDetail(dungeon: LiveDungeonSummary): Promi
     ...dungeon,
     posX: typeof mapRes?.posX === 'number' ? mapRes.posX : undefined,
     posY: typeof mapRes?.posY === 'number' ? mapRes.posY : undefined,
+    mapName: world?.name?.fr,
     keyItem:
       dungeon.keyItemId && keyRes
         ? { id: dungeon.keyItemId, name: keyRes.name, iconUrl: keyRes.iconUrl || '' }

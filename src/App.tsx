@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './EclipsePolish.css';
 import './AliveUi.css';
-import type { ActiveGuideFocus, CurrentQuest, LiveQuestDetail } from './types/dofus';
+import type { ActiveGuideFocus, CurrentQuest } from './types/dofus';
 import { activeQuestOf, focusOfQuest, questOfFocus } from './lib/currentQuest';
 import type { AnyNavTarget, TabId } from './app/types';
 import { getAmbientMood, getNavBreadcrumb } from './app/appView';
@@ -138,8 +138,6 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [showWindowsMenu, setShowWindowsMenu] = useState(false);
   const [liveQuestModal, setLiveQuestModal] = useState<{ id: number; dplnSlug?: string } | null>(null);
-  const [lastLoadedQuest, setLastLoadedQuest] = useState<LiveQuestDetail | null>(null);
-  const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
   const [splitOpen, setSplitOpen] = useState(false);
   const [splitTool, setSplitTool] = useState<SplitToolTab>('hunt');
   // Petite fenêtre : en arrivant sur les guides ou les équipements, on rend la place au contenu.
@@ -244,9 +242,6 @@ export function App() {
           return;
         } else if (m.type === 'open-guide') {
           void handleOpenInGuidesFromHud(m.focus as ActiveGuideFocus);
-        } else if (m.type === 'ask-ai') {
-          setPendingAiPrompt(m.prompt);
-          setActiveTab('ai');
         }
       }),
     [handleOpenInGuidesFromHud]
@@ -291,19 +286,6 @@ export function App() {
       window.krosmoAPI.openExternal(url);
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
-    }
-  };
-
-  const handleAskAi = (prompt: string) => {
-    if (IS_HUD_WINDOW) {
-      postToOtherWindow({ type: 'ask-ai', prompt });
-      handleModeChange('expanded');
-      return;
-    }
-    setPendingAiPrompt(prompt);
-    setActiveTab('ai');
-    if (overlayMode !== 'expanded') {
-      handleModeChange('expanded');
     }
   };
 
@@ -400,7 +382,6 @@ export function App() {
           onTravel={handleTravel}
           onOpenInGuides={handleOpenInGuidesFromHud}
           onOpenExternal={handleOpenExternal}
-          onAskAi={(prompt) => handleAskAi(prompt)}
           onExpand={(tool,boss) => {
             if(tool==='cart'){setSplitTool('cart');setSplitOpen(true)}
             if(tool==='hunt')setActiveTab('hunt');
@@ -543,9 +524,6 @@ export function App() {
               selectedBossId={selectedBossId}
               setSelectedBossId={setSelectedBossId}
               selectedStuffId={selectedStuffId}
-              lastLoadedQuest={lastLoadedQuest}
-              pendingAiPrompt={pendingAiPrompt}
-              setPendingAiPrompt={setPendingAiPrompt}
               setActiveTab={setActiveTab}
               navigateTo={navigateTo}
               setLiveQuestModal={setLiveQuestModal}
@@ -555,7 +533,6 @@ export function App() {
               handleTravel={handleTravel}
               handleModeChange={handleModeChange}
               handleOpenExternal={handleOpenExternal}
-              handleAskAi={handleAskAi}
             />
           </ErrorBoundary>
         </main>
@@ -641,12 +618,10 @@ export function App() {
           onToggleStep={toggleStepCompleted}
           onSetStepsCompleted={setStepsCompleted}
           onTravel={handleTravel}
-          onAskAi={handleAskAi}
           onOpenExternal={handleOpenExternal}
           onFollowInHud={handleFollowInHud}
           onSelectQuest={(qid) => setLiveQuestModal({ id: qid })}
           onClose={() => setLiveQuestModal(null)}
-          onQuestLoaded={(q) => setLastLoadedQuest(q)}
         />
       )}
 

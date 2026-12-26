@@ -19,7 +19,6 @@ import { DUNGEON_BOSSES } from '../data/dungeons';
 import { META_STUFFS, requiredLevel } from '../data/metaStuffs';
 import { DOFUS_ZAAPS } from '../data/zaaps';
 import { DOFUS_UI_ICONS } from '../data/uiIcons';
-import { WANTED_MONSTERS } from '../data/wantedAndJobs';
 import { LiveQuestSummary } from '../types/dofus';
 import { searchQuests } from '../services/dofusdb';
 
@@ -110,9 +109,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         else if(e.id.startsWith('stuff-'))onSelectStuff(id);
         else if(e.id.startsWith('guide-'))onSelectGuide(id);
         else if(e.id.startsWith('liveq-'))onOpenLiveQuest(+id);
-        else if(e.id.startsWith('wanted-')){
-          const w=WANTED_MONSTERS.find(w=>String(w.id)===id);if(w)onTravel(w.spawnCoord.x,w.spawnCoord.y,w.name);
-        }else if(e.id.startsWith('zaap-')||e.id.startsWith('coord-')){
+        else if(e.id.startsWith('zaap-')||e.id.startsWith('coord-')){
           const m=id.match(/^(-?\d+)-(-?\d+)$/);if(m)onTravel(+m[1],+m[2],e.title);
         }
         else if(e.id.startsWith('tool-')){
@@ -126,7 +123,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if(mode!=='Recherche')return (mode==='Favoris'?desk.favorites:desk.history).filter(matches).map(revive);
     const nav=pages.filter(matches).map(revive);
     if(!q){
-      const safe=(e:Entry)=>!/^(coord|wanted|zaap)-/.test(e.id);
+      const safe=(e:Entry)=>!/^(coord|zaap)-/.test(e.id);
       list.push(...desk.favorites.filter(safe).slice(0,4).map(revive),...desk.history.filter(safe).slice(0,4).map(revive));
     }
     if(q)list.push(...nav);
@@ -188,15 +185,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     if (
       onOpenWanted &&
-      (!q || ['avis', 'recherche', 'brisage', 'rune', 'kamas', 'doplon', 'aviton'].some((kw) => kw.includes(q) || q.includes(kw)))
+      (!q || ['brisage', 'rune', 'kamas', 'concasseur'].some((kw) => kw.includes(q) || q.includes(kw)))
     ) {
       list.push({
         id: 'tool-wanted-jobs',
         group: 'Outils Rapides',
-        title: 'Avis de Recherche & Brisage Runes',
-        subtitle: '32 avis officiels (Doplons & zones de spawn) et calculateur de rentabilité brisage',
-        badge: 'Doplons',
-        iconUrl: DOFUS_UI_ICONS.doplon,
+        title: 'Brisage & Runes',
+        subtitle: 'Estime la rentabilité d’un objet au brisage',
+        badge: 'Runes',
+        iconUrl: DOFUS_UI_ICONS.runeGaPa,
         onSelect: () => {
           onOpenWanted();
           onClose();
@@ -309,29 +306,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           },
         });
       }
-
-      // 4b. Avis de Recherche (Auto-Travel direct vers zone de spawn!)
-      const matchedWanted = WANTED_MONSTERS.filter(
-        (w) =>
-          norm(w.name).includes(q) ||
-          norm(w.region).includes(q) ||
-          norm(w.subarea).includes(q)
-      ).slice(0, 4);
-      for (const w of matchedWanted) {
-        list.push({
-          id: `wanted-${w.id}`,
-          group: 'Avis de Recherche (Auto-Travel)',
-          title: w.name,
-          subtitle: `${w.region} · ${w.subarea} [${w.spawnCoord.x},${w.spawnCoord.y}] • ${w.doplons} doplons`,
-          badge: `Niv. ${w.level}`,
-          isCoord: true,
-          onSelect: () => {
-            onTravel(w.spawnCoord.x, w.spawnCoord.y, w.name);
-            onClose();
-          },
-        });
-      }
-
     }
 
     // 5. Zaaps 1-clic
@@ -444,7 +418,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
         {selected&&<aside>
           <Details key={selected.id} e={selected}/>
-          <button onClick={()=>launch(selected)}>{/^(coord|wanted|zaap)-/.test(selected.id)?'Envoyer /travel':'Ouvrir'}<ArrowRight/></button>
+          <button onClick={()=>launch(selected)}>{/^(coord|zaap)-/.test(selected.id)?'Envoyer /travel':'Ouvrir'}<ArrowRight/></button>
         </aside>}
       </div>
       <footer>{offline?'DofusDB partiellement indisponible · résultats locaux':results.length+' résultat'+(results.length>1?'s':'')}<span>↑ ↓ Parcourir　 Entrée Ouvrir　 Échap Fermer</span></footer>

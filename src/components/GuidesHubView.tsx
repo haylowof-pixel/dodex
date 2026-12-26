@@ -48,7 +48,6 @@ interface GuidesHubViewProps {
   onTravel: (x: number, y: number, label?: string) => void;
   onOpenLiveQuest: (questId: number, dplnSlug?: string) => void;
   onFollowInHud: (focus: ActiveGuideFocus) => void;
-  onAskAi: (prompt: string) => void;
   onOpenExternal: (url: string) => void;
   onOpenStuffs: () => void;
 }
@@ -74,7 +73,6 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
   onTravel,
   onOpenLiveQuest,
   onFollowInHud,
-  onAskAi,
   onOpenExternal,
   onOpenStuffs,
 }) => {
@@ -701,7 +699,6 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
                       hasNextQuestInSeries={activeQuestIndex < activeSeriesData.quests.length - 1}
                       onNextQuestInSeries={() => selectQuestAtIndex(activeQuestIndex + 1)}
                       onOpenExternal={onOpenExternal}
-                      onAskAi={onAskAi}
                     />
                   </>
                 ) : (
@@ -742,7 +739,6 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
           onTravel={onTravel}
           onOpenLiveQuest={onOpenLiveQuest}
           onFollowInHud={onFollowInHud}
-          onAskAi={onAskAi}
           onOpenExternal={onOpenExternal}
         />
       )}

@@ -73,7 +73,7 @@
     filter:drop-shadow(0 3px 5px var(--boss-rim));
   }
   .boss-key:hover svg { transform:rotate(-30deg); }
-  .boss-ai:hover svg, .boss-tactics:hover svg { transform:scale(1.2) rotate(18deg); }
+  .boss-tactics:hover svg { transform:scale(1.2) rotate(18deg); }
   .boss-resist:hover, .boss-drop:hover { transform:translateY(-2px); }
 }
 @media (prefers-reduced-motion:reduce) {

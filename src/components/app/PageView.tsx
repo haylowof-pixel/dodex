@@ -2,17 +2,16 @@ import React from 'react';
 import type { TabId } from '../../app/types';
 import type { useAppState } from '../../hooks/useAppState';
 import type { useAppUpdates } from '../../hooks/useAppUpdates';
-import type { ActiveGuideFocus, CurrentQuest, DofusRoadmap, DofusWindowInfo, LiveQuestDetail, OverlayMode } from '../../types/dofus';
+import type { ActiveGuideFocus, CurrentQuest, DofusRoadmap, DofusWindowInfo, OverlayMode } from '../../types/dofus';
 import { HubView } from '../HubView';
 import { GuidesHubView, GuidesSubSection } from '../GuidesHubView';
 import { DungeonsView } from '../DungeonsView';
 import { StuffsView, type StudioTab } from '../StuffsView';
 import { TreasureHuntView } from '../TreasureHuntView';
 import { OcreTrackerView } from '../OcreTrackerView';
-import { AiAssistantView } from '../AiAssistantView';
 import { ProfilesView } from '../ProfilesView';
 import { SettingsView } from '../SettingsView';
-import { WantedJobsView } from '../WantedJobsView';
+import { BrisageView } from '../BrisageView';
 
 const ProgressView = React.lazy(() => import('../ProgressView'));
 
@@ -42,9 +41,6 @@ export interface PageViewProps {
   selectedBossId: string | null;
   setSelectedBossId: SetState<string | null>;
   selectedStuffId: string | null;
-  lastLoadedQuest: LiveQuestDetail | null;
-  pendingAiPrompt: string | null;
-  setPendingAiPrompt: SetState<string | null>;
   setActiveTab: SetState<TabId>;
   navigateTo: (target: TabId | 'beginner' | 'quests') => void;
   setLiveQuestModal: SetState<{ id: number; dplnSlug?: string } | null>;
@@ -54,10 +50,9 @@ export interface PageViewProps {
   handleTravel: (x: number, y: number, label?: string) => Promise<void>;
   handleModeChange: (mode: OverlayMode) => Promise<void>;
   handleOpenExternal: (url: string) => void;
-  handleAskAi: (prompt: string) => void;
 }
 
-/** Contenu de la page active (une des 11 rubriques). */
+/** Contenu de la page active (une des 10 rubriques). */
 export function PageView({
   pageId,
   app,
@@ -80,9 +75,6 @@ export function PageView({
   selectedBossId,
   setSelectedBossId,
   selectedStuffId,
-  lastLoadedQuest,
-  pendingAiPrompt,
-  setPendingAiPrompt,
   setActiveTab,
   navigateTo,
   setLiveQuestModal,
@@ -92,7 +84,6 @@ export function PageView({
   handleTravel,
   handleModeChange,
   handleOpenExternal,
-  handleAskAi,
 }: PageViewProps) {
   const {
     profiles,
@@ -144,7 +135,6 @@ export function PageView({
         onOpenLiveQuest={(id) => setLiveQuestModal({ id })}
         onTravel={handleTravel}
         onEnterHud={() => handleModeChange('hud')}
-        onOpenExternal={handleOpenExternal}
       />
     )}
 
@@ -193,7 +183,6 @@ export function PageView({
         onTravel={handleTravel}
         onOpenLiveQuest={(id, dplnSlug) => setLiveQuestModal({ id, dplnSlug })}
         onFollowInHud={handleFollowInHud}
-        onAskAi={handleAskAi}
         onOpenExternal={handleOpenExternal}
         onOpenStuffs={() => setActiveTab('stuffs')}
       />
@@ -205,7 +194,6 @@ export function PageView({
         initialBossId={selectedBossId}
         onToggleAchievement={toggleAchievement}
         onTravel={handleTravel}
-        onAskAi={handleAskAi}
         onOpenExternal={handleOpenExternal}
         onOpenLiveQuest={(id) => setLiveQuestModal({ id })}
       />
@@ -216,7 +204,6 @@ export function PageView({
         studioTab={studioTab} setStudioTab={setStudioTab}
         profile={activeProfile}
         initialStuffId={selectedStuffId}
-        onAskAi={handleAskAi}
         onOpenExternal={handleOpenExternal}
       />
     )}
@@ -243,24 +230,7 @@ export function PageView({
       />
     )}
 
-    {pageId === 'wanted' && (
-      <WantedJobsView
-        profile={activeProfile}
-        onTravel={handleTravel}
-      />
-    )}
-
-    {pageId === 'ai' && (
-      <AiAssistantView
-        profile={activeProfile}
-        settings={settings}
-        activeRoadmap={activeRoadmap}
-        activeQuest={lastLoadedQuest}
-        pendingPrompt={pendingAiPrompt}
-        onConsumePendingPrompt={() => setPendingAiPrompt(null)}
-        onTravel={handleTravel}
-      />
-    )}
+    {pageId === 'wanted' && <BrisageView onTravel={handleTravel} />}
 
     {pageId === 'profiles' && (
       <ProfilesView

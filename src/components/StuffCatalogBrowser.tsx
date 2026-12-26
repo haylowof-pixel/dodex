@@ -1,7 +1,7 @@
 import { SectionNav, ChoicePanel } from './EclipseNav';
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, ExternalLink, Filter, RotateCcw, Search, Star } from 'lucide-react';
-import { Coins, Sparkles } from './DofusGlyphs';
+import { Coins } from './DofusGlyphs';
 import { DOFUS_CLASSES, getClassById } from '../data/classes';
 import {
   META_STUFFS,
@@ -16,7 +16,6 @@ interface StuffCatalogBrowserProps {
   selectedClassId: number;
   onSelectClass: (classId: number) => void;
   onOpenBuildInStudio: (stuffId: string, lowCost?: boolean) => void;
-  onAskAi: (prompt: string) => void;
   playerLevel: number;
   onOpenExternal: (url: string) => void;
 }
@@ -68,7 +67,6 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
   selectedClassId,
   onSelectClass,
   onOpenBuildInStudio,
-  onAskAi,
   playerLevel,
   onOpenExternal,
 }) => {
@@ -213,20 +211,6 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="dofus-btn"
-              style={{ padding: '6px 10px', fontSize: 11 }}
-              onClick={() =>
-                onAskAi(
-                  `Conseille-moi le meilleur stuff Dofus 3 Unity pour un ${activeClass.name}${
-                    bracket ? ` niveau ${bracket}` : ''
-                  } ${elementFilter === 'Tous' ? '' : `(élément ${elementFilter}) `}avec les noms exacts des équipements et des Dofus/trophées.`
-                )
-              }
-            >
-              <Sparkles size={12} style={{ color: 'var(--kg-secondary)' }} /> Sur-mesure IA
-            </button>
             <button type="button" className="dofus-btn" style={{ padding: '6px 10px', fontSize: 11 }}
               title="Ouvre huzounet.fr dans ton navigateur, avec ta classe, ton niveau et l'élément choisi"
               onClick={() => onOpenExternal(huzounetUrl(activeClass.name, bracket || playerLevel, elementFilter))}>
@@ -272,19 +256,6 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="dofus-btn dofus-btn-primary" onClick={resetFilters}>
               <RotateCcw size={12} /> Afficher tous les stuffs
-            </button>
-            <button
-              type="button"
-              className="dofus-btn"
-              onClick={() =>
-                onAskAi(
-                  `Propose un stuff précis Dofus 3 Unity pour ${activeClass.name}${
-                    bracket ? ` niveau ${bracket}` : ''
-                  }${elementFilter !== 'Tous' ? ` élément ${elementFilter}` : ''}.`
-                )
-              }
-            >
-              <Sparkles size={12} /> Générer avec l&apos;Oracle IA
             </button>
           </div>
         </div>

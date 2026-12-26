@@ -210,10 +210,6 @@ export interface AppSettings {
   autoTravelSend: boolean;
   autoTravelConfirm: boolean;
   chatOpenKey: ' ' | 'Enter';
-  aiProvider: 'local' | 'gemini' | 'openai' | 'ollama';
-  aiApiKey: string;
-  aiModel: string;
-  ollamaUrl: string;
 }
 
 export interface TravelResult {
@@ -227,14 +223,6 @@ export interface DofusWindowInfo {
   Id: number;
   ProcessName: string;
   MainWindowTitle: string;
-}
-
-export interface ChatMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: number;
-  provider?: string;
 }
 
 export interface CustomGuide {

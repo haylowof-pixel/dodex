@@ -810,17 +810,6 @@ body,
   }
 }
 
-@keyframes iconOracleGlow {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--kg-accent) 45%, transparent));
-  }
-  50% {
-    transform: translateY(-2.5px) scale(1.1);
-    filter: drop-shadow(0 0 11px color-mix(in srgb, var(--kg-secondary) 85%, transparent));
-  }
-}
-
 @keyframes iconGearSpin {
   from {
     transform: rotate(0deg);
@@ -1057,11 +1046,6 @@ body,
 .hud-tab-btn:hover .nav-fx-coin,
 .hud-tab-btn.active .nav-fx-coin {
   animation: iconCoinGlint 2.2s ease-in-out infinite;
-}
-
-.nav-item:hover .nav-fx-oracle,
-.nav-item.active .nav-fx-oracle {
-  animation: iconOracleGlow 2.4s ease-in-out infinite;
 }
 
 .nav-item:hover .nav-fx-users,

@@ -200,7 +200,7 @@ export function Sidebar({
         {[
           { id: 'hunt' as TabId, label: 'Chasse au Trésor', img: DOFUS_UI_ICONS.treasureChest, kbd: 'Alt+6', fx: 'nav-fx-chest' },
           { id: 'ocre' as TabId, label: 'Dofus Ocre', img: DOFUS_UI_ICONS.dofusOcre, kbd: 'Alt+7', fx: 'nav-fx-egg' },
-          { id: 'wanted' as TabId, label: 'Avis & Brisage', img: DOFUS_UI_ICONS.doplon, kbd: '', fx: 'nav-fx-coin' },
+          { id: 'wanted' as TabId, label: 'Brisage', img: DOFUS_UI_ICONS.runeGaPa, kbd: '', fx: 'nav-fx-coin' },
         ].map((item) => {
           const active = activeTab === item.id;
           return (
@@ -225,24 +225,9 @@ export function Sidebar({
         })}
 
         <div className="sidebar-section-title" style={{ marginTop: 6 }}>
-          Assistant & Compte
+          Compte
         </div>
         {(sidebarCollapsed || narrow) && <div className="sidebar-rail-divider" />}
-
-        <button
-          type="button"
-          title="Oracle IA (Alt+8)"
-          aria-current={activeTab === 'ai' ? 'page' : undefined}
-          className={`nav-item ${activeTab === 'ai' ? 'active' : ''}`}
-          {...pageLink('ai')}
-        >
-          {activeTab === 'ai' && <NavRailCrest />}
-          <span className="nav-icon-wrap">
-            <img src={DOFUS_UI_ICONS.oracleMagic} alt="" className="nav-fx-oracle" style={{ width: 18, height: 18, objectFit: 'contain', flexShrink: 0 }} />
-          </span>
-          <span className="sidebar-label">Oracle IA</span>
-          <span className="sidebar-label sidebar-kbd">Alt 8</span>
-        </button>
 
         <button
           type="button"

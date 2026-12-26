@@ -193,10 +193,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoTravelSend: true,
   autoTravelConfirm: true,
   chatOpenKey: ' ',
-  aiProvider: 'local',
-  aiApiKey: '',
-  aiModel: 'gemini-2.5-flash',
-  ollamaUrl: 'http://localhost:11434',
 };
 
 export function getThemePreset(id: ThemePresetId): ThemePreset {

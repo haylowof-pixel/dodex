@@ -9,7 +9,7 @@ export const DOFUS_UI_ICONS = {
   bossCrown: 'https://api.dofusdb.fr/img/monsters/479.png', // Crocabulia / Boss
   equipmentShield: 'https://api.dofusdb.fr/img/items/82255.png', // Forteresse de Guerre
   equipmentHat: 'https://api.dofusdb.fr/img/items/16349.png', // Coiffe de Padgref
-  oracleMagic: 'https://api.dofusdb.fr/img/items/23020.png', // Dofus des Veilleurs (Oracle IA)
+  oracleMagic: 'https://api.dofusdb.fr/img/items/23020.png', // Dofus des Veilleurs (glyphe étincelles)
   zaapPortal: 'https://api.dofusdb.fr/img/items/23023.png', // Dofus Abyssal / Portail
   trophyGold: 'https://api.dofusdb.fr/img/items/151254.png', // Remueur (Trophée)
   kamasBag: 'https://api.dofusdb.fr/img/items/1235.png', // Amulette Strigide
@@ -17,11 +17,11 @@ export const DOFUS_UI_ICONS = {
   treasureCompass: 'https://api.dofusdb.fr/img/items/126014.png', // Boussole de Mériana
   roseDesSables: 'https://api.dofusdb.fr/img/items/50720.png', // Rose des sables
   dofusOcre: 'https://api.dofusdb.fr/img/items/23012.png', // Dofus Ocre (Éternelle Moisson)
-  doplon: 'https://api.dofusdb.fr/img/items/148008.png', // Doplon / Aviton officiel (Avis de Recherche)
+  doplon: 'https://api.dofusdb.fr/img/items/148008.png', // Doplon / Aviton officiel (quêtes d’avis de recherche)
   runeGaPa: 'https://api.dofusdb.fr/img/items/78055.png', // Rune Ga Pa officielle (Forgemagie & Brisage)
   poutchIngball: 'https://api.dofusdb.fr/img/monsters/278.png', // Poutch Ingball officiel (Simulateur DPS)
   hdvBourse: 'https://api.dofusdb.fr/img/items/24243.png', // Bourse de Kamas officielle (Panier HDV & Craft)
-  orichor: 'https://api.dofusdb.fr/img/items/15883.png', // Orichor officiel (Portails Dimensionnels)
+  orichor: 'https://api.dofusdb.fr/img/items/15883.png', // Orichor officiel (quêtes des dimensions)
   dimEnutrosor: 'https://api.dofusdb.fr/img/items/148021.png', // Orichor Enrichi d'Enutrosor
   dimSrambad: 'https://api.dofusdb.fr/img/items/148022.png', // Orichor Enrichi de Srambad
   dimXelorium: 'https://api.dofusdb.fr/img/items/148023.png', // Orichor Enrichi du Xélorium

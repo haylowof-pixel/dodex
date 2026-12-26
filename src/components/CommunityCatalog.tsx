@@ -1,7 +1,7 @@
 import { SectionNav } from './EclipseNav';
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Globe, Heart, Lock, Plus, Scale, Search, User } from 'lucide-react';
-import { Sparkles, Trash2 } from './DofusGlyphs';
+import { Trash2 } from './DofusGlyphs';
 import { DOFUS_CLASSES, getClassById } from '../data/classes';
 import {
   DofusSlotItem,
@@ -10,6 +10,7 @@ import {
   StuffItem,
 } from '../data/metaStuffs';
 import { DofusPicker, PickerOption } from './DofusPicker';
+import { canShareBuilds } from '../services/cloudSync';
 
 export interface CommunityBuild {
   id: string;
@@ -57,7 +58,10 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [classFilter, setClassFilter] = useState<string>('0');
-  const [scope, setScope] = useState<'all' | 'mine'>('all');
+  const [scope, setScope] = useState<'shared' | 'mine'>('mine');
+  // Sans Supabase configuré ni build reçu, il n'y a que les siens : les commandes de partage disparaissent.
+  const canShare = useMemo(canShareBuilds, []);
+  const showShared = canShare || builds.some((b) => !b.isMine);
 
   const classOptions: PickerOption[] = [
     { value: '0', label: 'Toutes les classes', subtitle: '20 classes Dofus 3 Unity' },
@@ -72,8 +76,7 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return builds.filter((b) => {
-      if (scope === 'mine' && !b.isMine) return false;
-      if (scope === 'all' && b.visibility === 'private' && !b.isMine) return false;
+      if (scope === 'mine' || !showShared ? !b.isMine : b.visibility === 'private') return false;
       if (classFilter !== '0' && String(b.classId) !== classFilter) return false;
       if (q) {
         const hay = `${b.name} ${b.author} ${b.description} ${b.element}`.toLowerCase();
@@ -81,7 +84,7 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
       }
       return true;
     });
-  }, [builds, query, classFilter, scope]);
+  }, [builds, query, classFilter, scope, showShared]);
 
   return (
     <div className="anim-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
@@ -90,14 +93,16 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <div>
             <h3 className="font-dofus" style={{ fontSize: 17, fontWeight: 800, color: '#faf9fd', letterSpacing: '-0.02em' }}>
-              Catalogue Communautaire DODEX
+              Mes builds
             </h3>
             <p style={{ fontSize: 11.5, color: 'var(--kg-text-muted)', marginTop: 2 }}>
-              Parcours les stuffs partagés, publie les tiens avec description et bascule Public ou Privé en 1 clic.
+              {canShare
+                ? 'Tes stuffs enregistrés, et ceux partagés sur ton Supabase.'
+                : 'Tes stuffs enregistrés sur ce PC. Pour en partager un : Studio 3D, menu Plus, « Partager code DODEX2 ».'}
             </p>
           </div>
           <button type="button" className="dofus-btn dofus-btn-primary" onClick={onStartCreateNew}>
-            <Plus size={13} /> Publier un Build
+            <Plus size={13} /> Créer un build
           </button>
         </div>
 
@@ -108,7 +113,7 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
               type="text"
               className="dofus-input"
               style={{ paddingLeft: 30 }}
-              placeholder="Rechercher un build, un joueur, une panoplie, un mode…"
+              placeholder="Rechercher un build…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -116,24 +121,24 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
 
           <DofusPicker value={classFilter} options={classOptions} onChange={setClassFilter} />
 
-          <SectionNav label="Publications">
-            <button
-              type="button"
-              className={`studio-seg-tab ${scope === 'all' ? 'active' : ''}`}
-              style={{ padding: '4px 10px', fontSize: 10.5 }}
-              onClick={() => setScope('all')}
-            >
-              <Globe size={11} /> Publics
-            </button>
+          {showShared && <SectionNav label="Builds affichés">
             <button
               type="button"
               className={`studio-seg-tab ${scope === 'mine' ? 'active' : ''}`}
               style={{ padding: '4px 10px', fontSize: 10.5 }}
               onClick={() => setScope('mine')}
             >
-              <User size={11} /> Mes Builds
+              <User size={11} /> Mes builds
             </button>
-          </SectionNav>
+            <button
+              type="button"
+              className={`studio-seg-tab ${scope === 'shared' ? 'active' : ''}`}
+              style={{ padding: '4px 10px', fontSize: 10.5 }}
+              onClick={() => setScope('shared')}
+            >
+              <Globe size={11} /> Partagés
+            </button>
+          </SectionNav>}
         </div>
       </div>
 
@@ -187,7 +192,7 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
                   </div>
 
                   {/* Public / Private Badge */}
-                  {b.isMine ? (
+                  {b.isMine && canShare ? (
                     <button
                       type="button"
                       className={`dofus-badge ${b.visibility === 'public' ? 'dofus-badge-green' : 'dofus-badge-gold'}`}
@@ -259,10 +264,12 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
                       color: b.likedByMe ? '#f472b6' : undefined,
                       borderColor: b.likedByMe ? 'rgba(244,114,182,0.45)' : undefined,
                     }}
+                    title={b.isMine ? 'Coup de cœur' : 'J’aime'}
+                    aria-pressed={Boolean(b.likedByMe)}
                     onClick={() => onToggleLike(b.id)}
                   >
                     <Heart size={11} fill={b.likedByMe ? '#f472b6' : 'none'} />
-                    <span className="tabular-nums">{b.likes}</span>
+                    {!b.isMine && <span className="tabular-nums">{b.likes}</span>}
                   </button>
                   {b.isMine && (
                     <button
@@ -302,31 +309,9 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
 
         {filtered.length === 0 && (
           <div className="dofus-panel" style={{ padding: 24, gridColumn: '1 / -1', textAlign: 'center', color: 'var(--kg-text-muted)', fontSize: 12 }}>
-            {builds.length ? 'Aucun build trouvé pour ces critères.' : 'Pas encore de build ici.'} Crée le tien dans l'onglet <strong>Créateur</strong> et enregistre-le.
+            {builds.length ? 'Aucun build trouvé pour ces critères.' : <>Pas encore de build. Crée le tien dans l'onglet <strong>Créateur</strong> et enregistre-le.</>}
           </div>
         )}
-      </div>
-
-      {/* Cloud Ready Info Bar */}
-      <div
-        className="dofus-panel"
-        style={{
-          padding: '10px 13px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 8,
-          background: 'rgba(168,85,247,0.06)',
-          borderColor: 'rgba(168,85,247,0.22)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11.5, color: 'var(--kg-text-muted)' }}>
-          <Sparkles size={14} style={{ color: '#c084fc', flexShrink: 0 }} />
-          <span>
-            <strong style={{ color: '#fff' }}>Mode Local + Prêt pour le Cloud :</strong> tes builds Publics/Privés sont sauvegardés localement et partageables par code <code style={{ color: 'var(--kg-accent)' }}>DODEX1:</code>. L'architecture est prête pour brancher la base Supabase (comptes joueurs & catalogue live temps réel).
-          </span>
-        </div>
       </div>
     </div>
   );

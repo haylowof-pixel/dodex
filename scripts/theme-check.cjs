@@ -10,13 +10,16 @@ async function audit(i){
  const wc=w.webContents
  wc.session.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_,cb)=>cb({cancel:true}))
  const js=source=>wc.executeJavaScript(source)
- const load=()=>w.loadFile(path.resolve('dist/index.html'))
+ const load=(query={})=>w.loadFile(path.resolve('dist/index.html'),{query})
  try{
  await load()
  await js("localStorage.setItem('dodex_onboarding_completed_v1','1')")
  await load()
- await wc.insertCSS('*{animation:none!important;transition:none!important}')
- await js(`window.q=s=>document.querySelector(s);window.list=s=>[...document.querySelectorAll(s)];window.press=(s,i=0)=>{const el=list(s)[i];if(!el)throw Error(s+' '+i);el.click();return el.innerText};true`)
+ const prepare=async()=>{
+  await wc.insertCSS('*{animation:none!important;transition:none!important}')
+  await js(`window.q=s=>document.querySelector(s);window.list=s=>[...document.querySelectorAll(s)];window.press=(s,i=0)=>{const el=list(s)[i];if(!el)throw Error(s+' '+i);el.click();return el.innerText};true`)
+ }
+ await prepare()
  const click=async(s,n=0)=>{const name=await js('press('+JSON.stringify(s)+','+n+')');await wait(60);return name.split('\n')[0]}
  await click('.nav-item[title="Paramètres"]')
  const theme=await click('.theme-pill-card',i)
@@ -48,12 +51,12 @@ async function audit(i){
   if(row.accent!==accent||!row.buttons||row.overflow)throw Error(label+' '+JSON.stringify(row))
   rows.push({label,...row})
  }
- for(let n=0;n<5;n++)await scan('settings/'+await click('.dd-preferences button',n),'.dd-settings')
- for(let n=0;n<10;n++){
+ for(let n=0;n<4;n++)await scan('settings/'+await click('.dd-preferences button',n),'.dd-settings')
+ for(let n=0;n<9;n++){
   const name=await click('.dodex-sidebar .nav-item',n)
   await wait(55)
-  if([0,7].includes(n)){
-   for(let j=0;j<({0:4,7:2})[n];j++){
+  if(n===0){
+   for(let j=0;j<3;j++){
     const label=await click('.ds-page .studio-seg-tab',j)
     await scan(name+'/'+label,'.ds-page .studio-seg-tab.active')
    }
@@ -79,8 +82,10 @@ async function audit(i){
    }
   }else await scan(name,'.ds-page[data-desk-page]')
  }
- await click('.nav-item[aria-label="Accueil"]')
- await click('[title^="Basculer sur le HUD"]')
+ // Le HUD vit dans sa propre fenêtre.
+ await load({hud:'1'})
+ await prepare()
+ await wait(300)
  for(const [index,width,height] of [[1,300,440],[2,376,575],[0,264,228]]){
    w.setContentSize(width,height)
    const size=await click('.hud-size-btn',index)

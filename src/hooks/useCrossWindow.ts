@@ -3,8 +3,7 @@ const channel: BroadcastChannel | null = typeof BroadcastChannel !== 'undefined'
 
 export type WindowMessage =
   | { type: 'guide-focus'; focus: unknown }
-  | { type: 'open-guide'; focus: unknown }
-  | { type: 'ask-ai'; prompt: string };
+  | { type: 'open-guide'; focus: unknown };
 
 /** Le message part vers les autres fenêtres, jamais vers celle qui l'envoie. */
 export function postToOtherWindow(message: WindowMessage) {

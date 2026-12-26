@@ -29,8 +29,8 @@ const KNOWN_DOFUS_LANDMARKS: LandmarkRule[] = [
   },
   {
     patterns: [/crocabulia/i, /sanctuaire.*croco/i, /reine.*croco/i],
-    coords: [{ x: -81, y: -17, label: 'Sanctuaire Crocabulia' }],
-    tip: 'Depuis le Zaap Crocuzko [-83,-15], avance 2 Est et 2 Nord jusqu’au Sanctuaire de Crocabulia en [-81,-17].',
+    coords: [{ x: -4, y: 24, label: 'Kanojedo (accès Crocabulia)' }],
+    tip: 'Depuis le Zaap Plaine des Scarafeuilles [-1,24], va au Kanojedo en [-4,24] et parle à Ziho : l’Antre de Crocabulia est dans le Sanctuaire des Dragoeufs.',
   },
   {
     patterns: [/crocuzko/i, /archipel des [ée]cailles/i, /crocodaille/i],
@@ -147,8 +147,8 @@ const KNOWN_DOFUS_LANDMARKS: LandmarkRule[] = [
   // Îles : Wabbits, Moon, Frigost, Pandala, Sufokia, Saharach, Nimotopia
   {
     patterns: [/wa wabbit/i, /ch[âa]teau du wa/i, /terrier.*wabbit/i, /cawotte/i],
-    coords: [{ x: 25, y: -4, label: 'Zaap Île Cawotte' }, { x: 24, y: -7, label: 'Château du Wa' }],
-    tip: 'Prends le Zaap Île de la Cawotte [25,-4] (ou bateau depuis [9,-2] avec 3 ailes/objets d’accès) ; Château du Wa en [24,-7].',
+    coords: [{ x: 25, y: -4, label: 'Zaap Île Cawotte' }, { x: 24, y: -13, label: 'Château du Wa' }],
+    tip: 'Prends le Zaap Île de la Cawotte [25,-4] (ou bateau depuis [9,-2] avec 3 ailes/objets d’accès) ; Château du Wa en [24,-13].',
   },
   {
     patterns: [/moon/i, /dokoko/i, /kanniboul/i, /chouque/i, /tortue/i],
@@ -193,7 +193,7 @@ const KNOWN_DOFUS_LANDMARKS: LandmarkRule[] = [
   {
     patterns: [/enutrosor/i, /srambad/i, /x[ée]lorium/i, /[ée]caflipus/i, /dimension divine/i, /portail dimensionnel/i],
     coords: [{ x: -22, y: -24, label: 'Tour des Voyageurs' }],
-    tip: 'Vérifie la position du portail dans l’onglet Accueil › Portails ou passe par la Tour des Voyageurs en [-22,-24].',
+    tip: 'Passe par la Tour des Voyageurs en [-22,-24].',
   },
 ];
 

@@ -1,5 +1,5 @@
 import { AppSettings, CharacterProfile } from '../types/dofus';
-import { collectData } from '../utils/backup';
+import { cleanSettings, collectData } from '../utils/backup';
 
 export interface CloudConfig {
   supabaseUrl: string;
@@ -22,6 +22,12 @@ export function loadCloudConfig(): CloudConfig {
   } catch {
     return { supabaseUrl: '', supabaseAnonKey: '', syncPassphrase: '' };
   }
+}
+
+/** Le partage de builds passe par le Supabase de l'utilisateur : sans lui, tout reste sur le PC. */
+export function canShareBuilds(): boolean {
+  const cfg = loadCloudConfig();
+  return Boolean(cfg.supabaseUrl.trim() && cfg.supabaseAnonKey.trim());
 }
 
 export function saveCloudConfig(cfg: CloudConfig) {
@@ -56,7 +62,7 @@ export async function pushCloudBackup(
       data: {
         version: 2,
         profiles,
-        settings: { ...settings, aiApiKey: '' },
+        settings: cleanSettings(settings),
         extras: collectData(),
       },
     };

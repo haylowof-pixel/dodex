@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { History, Info, RotateCcw, Search, Wrench } from 'lucide-react';
 import { AlertTriangle, CheckCircle2, Flame, Loader2, Sparkles } from './DofusGlyphs';
 import { LiveItemDetail, searchEquipmentItems } from '../services/dofusdb';
-import { RUNE_WEIGHT_MAP } from '../data/wantedAndJobs';
+import { RUNE_WEIGHT_MAP } from '../data/runeWeights';
 import { DOFUS_UI_ICONS } from '../data/uiIcons';
 
 interface FmLogEntry {

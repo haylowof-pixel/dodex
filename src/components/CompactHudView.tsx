@@ -15,7 +15,7 @@ import {
 } from '../types/dofus';
 import { DOFUS_ROADMAPS } from '../data/roadmaps';
 import { PROGRESSION_GUIDES } from '../data/progressionGuides';
-import { DUNGEON_BOSSES } from '../data/dungeons';
+import { DUNGEON_BOSSES, insideNote } from '../data/dungeons';
 import { useStuffStats } from '../utils/useStuffStats';
 import { META_STUFFS, requiredLevel } from '../data/metaStuffs';
 import { DOFUS_UI_ICONS, getOfficialQuestCategoryIcon } from '../data/uiIcons';
@@ -66,7 +66,6 @@ interface CompactHudViewProps {
   onTravel: (x: number, y: number, label?: string) => void;
   onOpenInGuides: (focus: ActiveGuideFocus) => void;
   onOpenExternal: (url: string) => void;
-  onAskAi: (prompt: string) => void;
   onExpand: (tool:HudSubTab, boss?:string) => void;
   onToggleLock: () => void;
   onClose: () => void;
@@ -89,7 +88,6 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
   onTravel,
   onOpenInGuides,
   onOpenExternal,
-  onAskAi,
   onExpand,
   onToggleLock,
   onClose,
@@ -1113,7 +1111,6 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                     hasNextQuestInSeries={activeQuestIndex < seriesMeta.quests.length - 1}
                     onNextQuestInSeries={() => selectQuestAtIndex(activeQuestIndex + 1)}
                     onOpenExternal={onOpenExternal}
-                    onAskAi={onAskAi}
                   />
                 ) : (
                   <div style={{ padding: 14, textAlign: 'center', fontSize: 11, color: 'var(--kg-text-muted)' }}>
@@ -1277,7 +1274,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                 type="text"
                 className="dofus-input"
                 style={{ padding: '5px 8px 5px 27px', fontSize: 11 }}
-                placeholder={`Rechercher parmi ${liveDungeons.length || 147} donjons…`}
+                placeholder={`Rechercher parmi ${liveDungeons.length || 142} donjons…`}
                 value={bossSearch}
                 onChange={(e) => setBossSearch(e.target.value)}
               />
@@ -1289,11 +1286,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                   .filter((d) => d.name.toLowerCase().includes(bossSearch.toLowerCase()))
                   .slice(0, 14)
                   .map((d) => {
-                    const curated = DUNGEON_BOSSES.find(
-                      (b) =>
-                        d.name.toLowerCase().includes(b.name.toLowerCase()) ||
-                        b.dungeonName.toLowerCase().includes(d.name.toLowerCase())
-                    );
+                    const curated = DUNGEON_BOSSES.find((b) => b.dungeonId === d.id);
                     return (
                       <button
                         key={d.id}
@@ -1354,6 +1347,11 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                     <CoordChip x={liveDungeonDetail.posX} y={liveDungeonDetail.posY} label={selectedLiveDungeon.name} onTravel={onTravel} compact />
                   )}
                 </div>
+                {liveDungeonDetail?.mapName && (
+                  <p style={{ fontSize: 10, color: 'var(--kg-text-muted)', lineHeight: 1.4 }}>
+                    Position sur la carte « {liveDungeonDetail.mapName} », séparée du Monde des Douze.
+                  </p>
+                )}
 
                 {loadingHudDungeon ? (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 14, fontSize: 11, color: 'var(--kg-text-muted)' }}>
@@ -1451,10 +1449,13 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                   </div>
                   <CoordChip x={activeBoss.entrance.x} y={activeBoss.entrance.y} label={activeBoss.entrance.label} onTravel={onTravel} compact />
                 </div>
+                <p style={{ fontSize: 10, color: 'var(--kg-text-muted)', lineHeight: 1.4 }}>
+                  {[activeBoss.access, insideNote(activeBoss)].filter(Boolean).join(' ')}
+                </p>
 
                 <div className="dd-tactic" style={{ padding: 8, borderRadius: 8, background: 'color-mix(in srgb,var(--kg-accent) 9%,transparent)', border: '1px solid color-mix(in srgb,var(--kg-accent) 28%,transparent)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10.5, fontWeight: 700, color: 'var(--kg-accent)', marginBottom: 4 }}>
-                    <Unlock size={11} /> Comment le rendre vulnérable
+                    <Unlock size={11} /> Mécanique du boss
                   </div>
                   <ul style={{ paddingLeft: 14, fontSize: 10, color: '#f1f5f9', display: 'flex', flexDirection: 'column', gap: 3, lineHeight: 1.38 }}>
                     {activeBoss.delockSteps.map((d, i) => (
@@ -1483,7 +1484,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                         }}
                       >
                         <span style={{ fontWeight: 700, color: done ? 'var(--kg-secondary)' : '#fff' }}>
-                          {done ? '✓ ' : '○ '}{ach.name} ({ach.difficulty})
+                          {done ? '✓ ' : '○ '}{ach.name}
                         </span>
                         <span style={{ fontSize: 9.5, color: 'var(--kg-text-muted)', marginTop: 1 }}>{ach.tip}</span>
                       </button>

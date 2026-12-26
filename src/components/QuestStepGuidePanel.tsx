@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronUp, ExternalLink, Eye, Image as ImageIcon, Lightbulb, Maximize2, MessageSquare, X } from 'lucide-react';
-import { AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Circle, Compass, Navigation, ShoppingBag, Sparkles, Swords } from './DofusGlyphs';
+import { AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Circle, Compass, Navigation, ShoppingBag, Swords } from './DofusGlyphs';
 import { CharacterProfile, DplnHintImage, DplnQuestGuide, LiveQuestDetail, RoadmapQuest } from '../types/dofus';
 import { buildVerifiedGuideLinks, fetchQuestById } from '../services/dofusdb';
 import { fetchDplnGuide } from '../services/dplnGuide';
@@ -34,7 +34,6 @@ interface QuestStepGuidePanelProps {
   onNextQuestInSeries?: () => void;
   hasNextQuestInSeries?: boolean;
   onOpenExternal?: (url: string) => void;
-  onAskAi?: (prompt: string) => void;
 }
 
 import { StepTitle, TipText } from './StepText';
@@ -54,7 +53,6 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
   onNextQuestInSeries,
   hasNextQuestInSeries = false,
   onOpenExternal,
-  onAskAi,
 }) => {
   const [liveDetail, setLiveDetail] = useState<LiveQuestDetail | null>(null);
   const [dplnGuide, setDplnGuide] = useState<DplnQuestGuide | null>(null);
@@ -1012,19 +1010,6 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
             >
               {sentCart ? <Check size={11} /> : <ShoppingBag size={11} />}
               {sentCart ? 'Ajouté au Panier' : `+ Panier HDV (${walkthrough.prepItems.length})`}
-            </button>
-          )}
-          {onAskAi && (
-            <button
-              type="button"
-              className="dofus-btn"
-              style={{ padding: '4px 9px', fontSize: 10.5 }}
-              onClick={() =>
-                onAskAi(`Guide tactique détaillé et astuces pour la quête "${walkthrough.name}" (#${walkthrough.questId}).`)
-              }
-            >
-              <Sparkles size={11} style={{ color: 'var(--kg-accent)' }} />
-              Astuce IA
             </button>
           )}
           {onOpenExternal &&

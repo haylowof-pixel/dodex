@@ -5,7 +5,7 @@
 # DODEX — Compagnon & Overlay Dofus 3 Unity
 
 **Le compagnon desktop tout-en-un nouvelle génération pour Dofus 3 Unity.**  
-Auto-Travel 1-clic en ~0.3s · Modèles WebGL Dofus 3 Unity en direct · 14 Guides Dofus · 147 Donjons · 1 899 Cosmétiques · Poutch DPS · Chasse au Trésor · Éternelle Moisson.
+Auto-Travel 1-clic en ~0.3s · Modèles WebGL Dofus 3 Unity en direct · 14 Guides Dofus · 142 Donjons · 1 899 Cosmétiques · Poutch DPS · Chasse au Trésor · Éternelle Moisson.
 
 [![Release](https://img.shields.io/badge/Release-v2.12.1-A855F7?style=for-the-badge&logo=github)](https://github.com/haylowof-pixel/dodex/releases/latest)
 [![Site Officiel](https://img.shields.io/badge/Site%20Vitrine-GitHub%20Pages-EC4899?style=for-the-badge&logo=vercel)](https://haylowof-pixel.github.io/dodex/)
@@ -36,14 +36,14 @@ Auto-Travel 1-clic en ~0.3s · Modèles WebGL Dofus 3 Unity en direct · 14 Guid
   - [2. Créateur de personnage Unity & Profils séparés](#2-créateur-de-personnage-unity--profils-séparés)
   - [3. Hub Monocompte, Almanax 7 jours & Auto-Travel 1-clic](#3-hub-monocompte-almanax-7-jours--auto-travel-1-clic)
   - [4. Guides Dofus, Parcours 1→200 & 1 998 Quêtes Live](#4-guides-dofus-parcours-1200--1-998-quêtes-live)
-  - [5. Encyclopédie des 147 Donjons, Stratégies & Quêtes liées](#5-encyclopédie-des-147-donjons-stratégies--quêtes-liées)
+  - [5. Encyclopédie des 142 Donjons, Stratégies & Quêtes liées](#5-encyclopédie-des-142-donjons-stratégies--quêtes-liées)
   - [6. Atelier Équipements, Modèles Unity Live & Carte PNG](#6-atelier-équipements-modèles-unity-live--carte-png)
   - [7. Showroom Cosmétique Dofus 3 Unity (1 899 cosmétiques)](#7-showroom-cosmétique-dofus-3-unity-1-899-cosmétiques)
   - [8. Simulateur Poutch DPS avec les vrais sorts Dofus 3](#8-simulateur-poutch-dps-avec-les-vrais-sorts-dofus-3)
-  - [9. Comparateur visuel de builds & Catalogue communautaire](#9-comparateur-visuel-de-builds--catalogue-communautaire)
+  - [9. Comparateur visuel de builds & Mes builds](#9-comparateur-visuel-de-builds--mes-builds)
   - [10. Assistant Chasse au Trésor & Phorreurs](#10-assistant-chasse-au-trésor--phorreurs)
   - [11. Éternelle Moisson — Suivi des 286 Archimonstres](#11-éternelle-moisson--suivi-des-286-archimonstres)
-  - [12. Avis de Recherche, Brisage & Panier HDV Global](#12-avis-de-recherche-brisage--panier-hdv-global)
+  - [12. Brisage & Panier HDV Global](#12-brisage--panier-hdv-global)
   - [13. Assistant Forgemagie & Calculateur de Puits (Reliquat)](#13-assistant-forgemagie--calculateur-de-puits-reliquat)
 - [Raccourcis Clavier & Mode Overlay](#raccourcis-clavier--mode-overlay)
 - [Développement & Build](#développement--build)
@@ -59,11 +59,11 @@ Fini les 15 onglets ouverts dans le navigateur entre DofusDB, DofusBook, DPLN, l
 | :--- | :--- |
 | **Auto-Travel 1-clic (`~0.3s`)** | Clique n'importe quelle coordonnée `[x, y]` dans un guide, un donjon, l'Almanax ou une chasse → DODEX envoie `/travel x y` directement dans ta fenêtre Dofus Unity. |
 | **Vrais modèles WebGL Dofus 3 Unity** | Les **20 classes officielles** (Forgelance et Bellaphone 3.8 incluses) animées en temps réel, pivotables à 360°, avec tes vraies couleurs et tes cosmétiques. |
-| **Synchronisation DofusDB & Dofusdu Live** | 1 998 quêtes, 147 donjons, jets d'items, sorts officiels, indices de chasse, 286 Archimonstres et Almanax 7 jours à jour en direct. |
+| **Synchronisation DofusDB & Dofusdu Live** | 1 998 quêtes, 142 donjons, jets d'items, sorts officiels, indices de chasse, 286 Archimonstres et Almanax 7 jours à jour en direct. |
 | **Pensé pour le Monocompte & le confort** | Anticipation HDV Almanax sur 7 jours, quêtes liées à chaque donjon avant d'entrer, mode **HUD Overlay** transparent, **Split-View** (`Alt+S`) et recherche globale (`Ctrl+K`). |
 | **Direction Artistique OLED** | 6 thèmes sombres OLED, ambiance lumineuse adaptative par classe/Dofus, 0 surcharge visuelle et progression 100 % séparée par personnage. |
 | **Mises à jour intelligentes** | DODEX propose le patch avec les portraits et les aperçus si le moteur est compatible, ou l’installeur Windows complet dans les autres cas. |
-| **Sync Cloud Supabase (optionnel)** | Synchronise tes profils, quêtes, 286 Archimonstres, Avis de Recherche et Panier HDV entre plusieurs PC avec chiffrement SHA-256 local. |
+| **Sync Cloud Supabase (optionnel)** | Synchronise tes profils, quêtes, 286 Archimonstres et Panier HDV entre plusieurs PC avec chiffrement SHA-256 local. |
 
 ---
 
@@ -109,7 +109,7 @@ Ton tableau de bord quotidien rassemble l'essentiel au démarrage :
 - **Almanax du jour + Anticipation HDV sur 7 jours** : consulte les 6 prochaines offrandes et coche ce que tu as déjà acheté en HDV.
 - **Reprise rapide** de ton Dofus en cours avec coordonnée Auto-Travel directe.
 - **Routine & Quêtes journalières** (Almanax, Chasse au Trésor, Frigost, Pandala, Sufokia, Kolizéum) avec réinitialisation quotidienne automatique.
-- **Accès direct** au mode **HUD In-Game**, à la Chasse, à l'Ocre et à l'Oracle IA.
+- **Accès direct** au mode **HUD In-Game**, à la Chasse et à l'Ocre.
 
 <p align="center">
   <img src="docs/screenshots/02-hub.png" alt="Accueil Hub DODEX et Almanax 7 jours" width="100%" />
@@ -128,14 +128,14 @@ Ton tableau de bord quotidien rassemble l'essentiel au démarrage :
 
 ---
 
-### 5. Encyclopédie des 147 Donjons, Stratégies & Quêtes liées
-- **100 % des 147 donjons officiels** synchronisés en direct : PV, PA, PM, résistances élémentaires, butins et taux de drop.
-- **Guides stratégiques** (invulnérabilités, délocks, placement, dangers, classes recommandées) et suivi des **succès Boss**.
+### 5. Encyclopédie des 142 Donjons, Stratégies & Quêtes liées
+- **100 % des 142 donjons officiels** synchronisés en direct : PV, PA, PM, résistances élémentaires, butins et taux de drop.
+- **Guides stratégiques** (mécaniques, placement, dangers) et suivi des **succès Boss**.
 - **Synergie Donjon ↔ Quêtes** : affiche automatiquement les quêtes officielles DofusDB qui demandent le donjon sélectionné pour ne jamais entrer sans les avoir lancées.
 - **Recette de clé & Craft HDV** intégrés dans une fenêtre superposée, sans quitter l'application.
 
 <p align="center">
-  <img src="docs/screenshots/04-dungeons.png" alt="Encyclopédie des 147 donjons et stratégies Boss" width="100%" />
+  <img src="docs/screenshots/04-dungeons.png" alt="Encyclopédie des 142 donjons et stratégies Boss" width="100%" />
 </p>
 
 ---
@@ -175,8 +175,8 @@ Branché directement sur les statistiques calculées de ton build actif et sur l
 
 ---
 
-### 9. Comparateur visuel de builds & Catalogue communautaire
-Compare n'importe quels deux builds (stuffs calculés, Créateur ou builds sauvegardés) côte à côte grâce à des **barres différentielles centrées (`+` / `-`)** ultra-lisibles, et publie/retrouve tes configurations dans le **Catalogue**.
+### 9. Comparateur visuel de builds & Mes builds
+Compare n'importe quels deux builds (stuffs calculés, Créateur ou builds sauvegardés) côte à côte grâce à des **barres différentielles centrées (`+` / `-`)** ultra-lisibles, et retrouve tes configurations enregistrées dans **Mes builds**.
 
 <p align="center">
   <img src="docs/screenshots/08-comparator.png" alt="Comparateur visuel de builds DODEX" width="100%" />
@@ -205,15 +205,10 @@ Compare n'importe quels deux builds (stuffs calculés, Créateur ou builds sauve
 
 ---
 
-### 12. Avis de Recherche, Brisage & Panier HDV Global
+### 12. Brisage & Panier HDV Global
 La boîte à outils Kamas & progression pensée pour le monocompte :
-- **32 Avis de Recherche officiels** (`Niv. 30 → 200`) : suivi par personnage, compteur de Doplons restants, tag Dofus et Auto-Travel 1-clic vers les milices & zones de spawn.
 - **Panier Ressources HDV Global** (accessible via `Alt+S` Split-View et dans le HUD Compact) : envoie les ressources de n'importe quel craft, clé de donjon ou Almanax 7 jours en 1 clic, fusionne les quantités automatiquement et voyage vers les HDV Bonta / Brâkmar / Astrub.
 - **Simulateur de Brisage / Runes** connecté en direct sur DofusDB (calcul de rentabilité, ROI et coefficient minimum rentable avec ou sans Focus).
-
-<p align="center">
-  <img src="docs/screenshots/13-wanted-cart.png" alt="Avis de Recherche et Panier Ressources HDV Global" width="100%" />
-</p>
 
 <p align="center">
   <img src="docs/screenshots/14-brisage-roi.png" alt="Calculateur de Brisage et Runes DofusDB Live" width="100%" />

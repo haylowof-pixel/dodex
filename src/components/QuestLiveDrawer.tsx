@@ -17,12 +17,10 @@ interface QuestLiveDrawerProps {
   onToggleStep: (stepId: string) => void;
   onSetStepsCompleted?: (stepIds: string[], completed: boolean) => void;
   onTravel: (x: number, y: number, label?: string) => void;
-  onAskAi: (prompt: string) => void;
   onOpenExternal: (url: string) => void;
   onFollowInHud?: (focus: ActiveGuideFocus) => void;
   onSelectQuest?: (questId: number) => void;
   onClose: () => void;
-  onQuestLoaded?: (detail: LiveQuestDetail) => void;
 }
 
 export const QuestLiveDrawer: React.FC<QuestLiveDrawerProps> = ({
@@ -33,12 +31,10 @@ export const QuestLiveDrawer: React.FC<QuestLiveDrawerProps> = ({
   onToggleStep,
   onSetStepsCompleted,
   onTravel,
-  onAskAi,
   onOpenExternal,
   onFollowInHud,
   onSelectQuest,
   onClose,
-  onQuestLoaded,
 }) => {
   const [detail, setDetail] = useState<LiveQuestDetail | null>(null);
   const curatedMatch = findCuratedQuestById(questId);
@@ -49,7 +45,6 @@ export const QuestLiveDrawer: React.FC<QuestLiveDrawerProps> = ({
       .then((res) => {
         if (!mounted) return;
         setDetail(res);
-        onQuestLoaded?.(res);
       })
       .catch(() => {});
     return () => {
@@ -194,10 +189,6 @@ export const QuestLiveDrawer: React.FC<QuestLiveDrawerProps> = ({
             onTravel={onTravel}
             onSelectPrerequisiteQuest={(pid) => onSelectQuest?.(pid)}
             onOpenExternal={onOpenExternal}
-            onAskAi={(prompt) => {
-              onAskAi(prompt);
-              onClose();
-            }}
           />
         </div>
       </div>

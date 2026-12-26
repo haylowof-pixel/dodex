@@ -23,8 +23,15 @@ const parse = <T,>(raw: string | null, fallback: T): T => {
   }
 };
 
-/** Réglages sans la clé d'API de l'Oracle : un fichier de sauvegarde se partage. */
-const withoutSecrets = (settings: Partial<AppSettings>) => ({ ...settings, aiApiKey: '' });
+/**
+ * Retire les réglages de l'ancien Oracle IA. Sa clé d'API peut encore être dans le stockage ou dans
+ * une vieille sauvegarde : elle ne doit pas partir dans un fichier qui se partage.
+ */
+export function cleanSettings(settings: Partial<AppSettings>): Partial<AppSettings> {
+  const rest: Record<string, unknown> = { ...settings };
+  for (const key of ['aiProvider', 'aiApiKey', 'aiModel', 'ollamaUrl']) delete rest[key];
+  return rest;
+}
 
 export function collectData(): Record<string, string> {
   const data: Record<string, string> = {};
@@ -34,7 +41,7 @@ export function collectData(): Record<string, string> {
     const value = localStorage.getItem(key);
     if (value !== null) data[key] = value;
   }
-  if (data[SETTINGS_KEY]) data[SETTINGS_KEY] = JSON.stringify(withoutSecrets(parse(data[SETTINGS_KEY], {})));
+  if (data[SETTINGS_KEY]) data[SETTINGS_KEY] = JSON.stringify(cleanSettings(parse(data[SETTINGS_KEY], {})));
   return data;
 }
 
@@ -66,12 +73,11 @@ export const validProfiles = (profiles: unknown): profiles is CharacterProfile[]
 
 /**
  * Réécrit les données d'une sauvegarde. Recharger la page juste après, sinon l'interface en cours
- * réécrit ses anciennes valeurs. La clé d'API actuelle est conservée.
+ * réécrit ses anciennes valeurs.
  */
 export function restoreData(data: Record<string, unknown>) {
-  const apiKey = parse<Partial<AppSettings>>(localStorage.getItem(SETTINGS_KEY), {}).aiApiKey || '';
   for (const [key, value] of Object.entries(data)) {
     if (typeof value !== 'string' || !OWN_KEY.test(key) || SKIPPED.has(key)) continue;
-    localStorage.setItem(key, key === SETTINGS_KEY ? JSON.stringify({ ...parse(value, {}), aiApiKey: apiKey }) : value);
+    localStorage.setItem(key, key === SETTINGS_KEY ? JSON.stringify(cleanSettings(parse(value, {}))) : value);
   }
 }

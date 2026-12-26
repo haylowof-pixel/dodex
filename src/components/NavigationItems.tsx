@@ -1,4 +1,4 @@
-import { Layers, Wand2, Users, Shirt, Scale, Crosshair, Wrench } from 'lucide-react';
+import { Layers, Wand2, Bookmark, Shirt, Scale, Crosshair, Wrench } from 'lucide-react';
 import { Flame } from './DofusGlyphs';
 import { DOFUS_UI_ICONS as icons } from '../data/uiIcons';
 import type { GuidesSubSection } from './GuidesHubView';
@@ -9,7 +9,7 @@ export const workshop: Choice<StudioTab>[] = [
   { id:'browse', label:'Catalogue', icon:<Layers size={15}/> },
   { id:'meta', label:'Studio 3D', icon:<Flame size={15}/> },
   { id:'creator', label:'Créateur', icon:<Wand2 size={15}/> },
-  { id:'catalog', label:'Communauté', icon:<Users size={15}/> },
+  { id:'catalog', label:'Mes builds', icon:<Bookmark size={15}/> },
   { id:'showroom', label:'Showroom', detail:'Apparences', icon:<Shirt size={18}/> },
   { id:'compare', label:'Comparateur', detail:'Comparer deux builds', icon:<Scale size={18}/> },
   { id:'poutch', label:'Poutch DPS', detail:'Tester les dégâts', icon:<Crosshair size={18}/> },

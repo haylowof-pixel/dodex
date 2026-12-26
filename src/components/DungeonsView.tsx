@@ -2,9 +2,9 @@ import { SectionNav, ChoicePanel } from './EclipseNav';
 import './DungeonsView.css';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Hammer, Package, Search, ShieldAlert } from 'lucide-react';
-import { AlertTriangle, CheckCircle2, Circle, Loader2, Sparkles, Swords } from './DofusGlyphs';
+import { AlertTriangle, CheckCircle2, Circle, Loader2, Swords } from './DofusGlyphs';
 import { CharacterProfile, LiveQuestSummary } from '../types/dofus';
-import { DUNGEON_BOSSES, DungeonBoss } from '../data/dungeons';
+import { DUNGEON_BOSSES, DungeonBoss, insideNote } from '../data/dungeons';
 import { DOFUS_STAT_ICONS, DOFUS_UI_ICONS } from '../data/uiIcons';
 import {
   fetchAllDungeons,
@@ -21,7 +21,6 @@ interface DungeonsViewProps {
   initialBossId?: string | null;
   onToggleAchievement: (achId: string) => void;
   onTravel: (x: number, y: number, label?: string) => void;
-  onAskAi: (prompt: string) => void;
   onOpenExternal: (url: string) => void;
   onOpenLiveQuest?: (questId: number) => void;
 }
@@ -51,7 +50,6 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
   initialBossId,
   onToggleAchievement,
   onTravel,
-  onAskAi,
   onOpenLiveQuest,
 }) => {
   const [search, setSearch] = useState('');
@@ -86,11 +84,7 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
     const matchedLiveIds = new Set<number>();
 
     for (const cb of DUNGEON_BOSSES) {
-      const cbNorm = norm(cb.name);
-      const dgNorm = norm(cb.dungeonName);
-      const liveMatch = allLiveDungeons.find(
-        (ld) => norm(ld.name).includes(cbNorm) || dgNorm.includes(norm(ld.name)) || norm(ld.name).includes(dgNorm)
-      );
+      const liveMatch = allLiveDungeons.find((ld) => ld.id === cb.dungeonId);
       if (liveMatch) matchedLiveIds.add(liveMatch.id);
       items.push({
         key: `cur:${cb.id}`,
@@ -183,6 +177,20 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
     : typeof liveDetail?.posX === 'number' && typeof liveDetail?.posY === 'number'
       ? { x: liveDetail.posX, y: liveDetail.posY, label: liveDetail.name }
       : null;
+
+  // Une position sur une carte séparée ne se rejoint pas depuis le Monde des Douze : on le dit.
+  const curatedBoss = activeItem?.curated;
+  const accessNote = curatedBoss
+    ? [curatedBoss.access, insideNote(curatedBoss)].filter(Boolean).join(' ')
+    : liveDetail?.mapName && `Position sur la carte « ${liveDetail.mapName} », séparée du Monde des Douze.`;
+  const achievements = curatedBoss
+    ? curatedBoss.achievements.map((ach) => {
+        const live = liveDetail?.achievements.find((la) => `live-ach-${la.id}` === ach.id);
+        return { key: ach.id, name: ach.name, badge: live ? `+${live.points} pts` : ach.kind, iconUrl: live?.iconUrl, text: ach.tip };
+      })
+    : (liveDetail?.achievements ?? []).map((la) => ({
+        key: `live-ach-${la.id}`, name: la.name, badge: `+${la.points} pts`, iconUrl: la.iconUrl, text: la.description,
+      }));
 
   const bossArtwork = activeItem?.curated?.imgUrl || liveDetail?.boss?.imgUrl || DOFUS_UI_ICONS.dungeonKey;
   const bossDisplayName = activeItem?.curated?.name || liveDetail?.boss?.name || activeItem?.name || '';
@@ -388,19 +396,10 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
                         <Hammer size={11} /> Fabriquer la clé
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className="dofus-btn dofus-btn-primary boss-ai"
-                      style={{ padding: '4px 9px', fontSize: 11 }}
-                      onClick={() =>
-                        onAskAi(
-                          `Explique-moi le délock exact, la stratégie de combat et les astuces Duo/Succès pour le boss "${bossDisplayName}" (${activeItem.dungeonName}, Niv. ${activeItem.level}) avec ma classe !`
-                        )
-                      }
-                    >
-                      <Sparkles size={11} /> Stratégie IA
-                    </button>
                   </div>
+                  {accessNote && (
+                    <p style={{ fontSize: 11.5, color: 'var(--kg-text-muted)', marginTop: 7, lineHeight: 1.45 }}>{accessNote}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -479,7 +478,7 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
               <>
                 <div className="boss-tactics" style={{ padding: 11, borderRadius: 9, background: 'color-mix(in srgb,var(--kg-accent) 8%,transparent)', border: '1px solid color-mix(in srgb,var(--kg-accent) 30%,transparent)' }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--kg-accent)', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                    <Swords size={14} /> Invulnérabilité & Délock
+                    <Swords size={14} /> Mécanique du boss
                   </div>
                   <ol style={{ paddingLeft: 18, fontSize: 12, color: 'var(--kg-text)', display: 'flex', flexDirection: 'column', gap: 5, lineHeight: 1.45 }}>
                     {activeItem.curated.delockSteps.map((st, i) => (
@@ -498,11 +497,6 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
                         <li key={i}>{s}</li>
                       ))}
                     </ul>
-                    <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                      {activeItem.curated.recommendedClasses.map((c) => (
-                        <span key={c} className="dofus-badge dofus-badge-green">{c}</span>
-                      ))}
-                    </div>
                   </div>
 
                   <div className="dofus-panel" style={{ padding: 11, borderColor: 'rgba(239,68,68,0.3)' }}>
@@ -556,54 +550,18 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
               </div>
             )}
 
-            {/* ACHIEVEMENTS (CURATED TIPS + ALL LIVE DOFUSDB DUNGEON ACHIEVEMENTS!) */}
+            {/* Une seule liste : nos conseils si la fiche existe, sinon les succès DofusDB */}
             <div>
               <div style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <Award size={15} style={{ color: 'var(--kg-accent)' }} /> Succès du Donjon (Suivi sur {profile.name})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {activeItem.curated
-                  ? activeItem.curated.achievements.map((ach) => {
-                      const done = completedAch.includes(ach.id);
-                      return (
-                        <button type="button" className="boss-achievement" aria-pressed={done}
-                          key={ach.id}
-                          onClick={() => onToggleAchievement(ach.id)}
-                          style={{
-                            padding: '8px 10px',
-                            borderRadius: 8,
-                            cursor: 'pointer',
-                            background: done ? 'color-mix(in srgb, var(--kg-secondary) 12%, rgba(0,0,0,0.35))' : 'rgba(0,0,0,0.32)',
-                            border: done ? '1px solid color-mix(in srgb, var(--kg-secondary) 48%, transparent)' : '1px solid rgba(255,255,255,0.07)',
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: 9,
-                          }}
-                        >
-                          <div style={{ color: done ? 'var(--kg-secondary)' : 'var(--kg-text-dim)', marginTop: 1 }}>
-                            {done ? <CheckCircle2 size={15} /> : <Circle size={15} />}
-                          </div>
-                          <div style={{ flex: 1 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                              <strong style={{ fontSize: 12, color: '#fff', textDecoration: done ? 'line-through' : 'none' }}>
-                                {ach.name}
-                              </strong>
-                              <span className="dofus-badge dofus-badge-gold">{ach.difficulty}</span>
-                            </div>
-                            <p style={{ fontSize: 11, color: 'var(--kg-text-muted)', marginTop: 2, lineHeight: 1.4 }}>{ach.tip}</p>
-                          </div>
-                        </button>
-                      );
-                    })
-                  : null}
-
-                {liveDetail?.achievements.map((la) => {
-                  const key = `live-ach-${la.id}`;
-                  const done = completedAch.includes(key);
+                {achievements.map((ach) => {
+                  const done = completedAch.includes(ach.key);
                   return (
                     <button type="button" className="boss-achievement" aria-pressed={done}
-                      key={la.id}
-                      onClick={() => onToggleAchievement(key)}
+                      key={ach.key}
+                      onClick={() => onToggleAchievement(ach.key)}
                       style={{
                         padding: '8px 10px',
                         borderRadius: 8,
@@ -618,18 +576,18 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
                       <div style={{ color: done ? 'var(--kg-secondary)' : 'var(--kg-text-dim)' }}>
                         {done ? <CheckCircle2 size={15} /> : <Circle size={15} />}
                       </div>
-                      {la.iconUrl && (
-                        <img src={la.iconUrl} alt="" style={{ width: 22, height: 22, objectFit: 'contain', flexShrink: 0 }} />
+                      {ach.iconUrl && (
+                        <img src={ach.iconUrl} alt="" style={{ width: 22, height: 22, objectFit: 'contain', flexShrink: 0 }} />
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           <strong style={{ fontSize: 12, color: '#fff', textDecoration: done ? 'line-through' : 'none' }}>
-                            {la.name}
+                            {ach.name}
                           </strong>
-                          <span className="dofus-badge">+{la.points} pts</span>
+                          <span className="dofus-badge">{ach.badge}</span>
                         </div>
-                        {la.description && (
-                          <div style={{ fontSize: 11, color: 'var(--kg-text-muted)', marginTop: 1 }}>{la.description}</div>
+                        {ach.text && (
+                          <div style={{ fontSize: 11, color: 'var(--kg-text-muted)', marginTop: 1 }}>{ach.text}</div>
                         )}
                       </div>
                     </button>

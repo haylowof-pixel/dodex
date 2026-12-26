@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { AppSettings, CharacterProfile, CustomGuide } from '../types/dofus';
 import { DEFAULT_SETTINGS, getThemePreset } from '../data/themes';
+import { cleanSettings } from '../utils/backup';
+import { migrateAchievements } from '../data/dungeons';
 
 const STORAGE_PROFILES = 'krosmoguide_profiles_v1';
 const STORAGE_ACTIVE_PROFILE = 'krosmoguide_active_profile_v1';
@@ -36,6 +38,9 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+const withRealAchievements = (profiles: CharacterProfile[]) =>
+  profiles.map((p) => ({ ...p, completedAchievements: migrateAchievements(p.completedAchievements) }));
+
 export function useAppState() {
   const [needsOnboarding, setNeedsOnboarding] = useState<boolean>(() => {
     if (localStorage.getItem(STORAGE_ONBOARDING) === '1') return false;
@@ -61,7 +66,7 @@ export function useAppState() {
 
   const [profiles, setProfiles] = useState<CharacterProfile[]>(() => {
     const loaded = loadJson<CharacterProfile[]>(STORAGE_PROFILES, DEFAULT_PROFILES);
-    return loaded.length > 0 ? loaded : DEFAULT_PROFILES;
+    return loaded.length > 0 ? withRealAchievements(loaded) : DEFAULT_PROFILES;
   });
 
   const [activeProfileId, setActiveProfileId] = useState<string>(() => {
@@ -70,7 +75,7 @@ export function useAppState() {
   });
 
   const [settings, setSettings] = useState<AppSettings>(() => {
-    const stored = loadJson<Partial<AppSettings>>(STORAGE_SETTINGS, {});
+    const stored = cleanSettings(loadJson<Partial<AppSettings>>(STORAGE_SETTINGS, {}));
     const preset = getThemePreset(stored.themePreset ?? DEFAULT_SETTINGS.themePreset);
     // Previous installations could pair the default blue with the purple preset.
     const mismatch = stored.themePreset === 'unity-gold' &&
@@ -143,11 +148,11 @@ export function useAppState() {
       try {
         if (e.key === STORAGE_PROFILES) {
           const next = JSON.parse(e.newValue) as CharacterProfile[];
-          if (next.length > 0) setProfiles(next);
+          if (next.length > 0) setProfiles(withRealAchievements(next));
         } else if (e.key === STORAGE_ACTIVE_PROFILE) {
           setActiveProfileId(e.newValue);
         } else if (e.key === STORAGE_SETTINGS) {
-          setSettings((prev) => ({ ...prev, ...(JSON.parse(e.newValue!) as Partial<AppSettings>) }));
+          setSettings((prev) => ({ ...prev, ...cleanSettings(JSON.parse(e.newValue!) as Partial<AppSettings>) }));
         } else if (e.key === STORAGE_CUSTOM_GUIDES) {
           setCustomGuides(JSON.parse(e.newValue) as CustomGuide[]);
         }
