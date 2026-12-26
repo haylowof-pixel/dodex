@@ -17,6 +17,7 @@ import {
 import { CoordChip } from './CoordChip';
 import { HintBubbleOverlay } from './HintBubbleOverlay';
 import { FireFx } from './FireFx';
+import { keyHint } from '../lib/keybinds';
 import { EnergyField } from './LivingFx';
 
 interface QuestStepGuidePanelProps {
@@ -397,19 +398,19 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
           {activeObj.coords.map((c,i)=><CoordChip key={i} x={c.x} y={c.y} label={c.label} onTravel={onTravel} compact/>)}
           {zaap && <button type="button" title={'Zaap '+zaap.name+' ['+zaap.x+', '+zaap.y+']'} onClick={()=>onTravel(zaap.x,zaap.y,'Zaap '+zaap.name)}>
             <img src={DOFUS_UI_ICONS.zaapPortal} alt=""/>Zaap</button>}
-          {hints.length>0 && <button type="button" title="Afficher les indices (Alt+I)" onClick={()=>openHintBubbleForObj(activeObj,0)}><Eye size={12}/>Indice</button>}
+          {hints.length>0 && <button type="button" title={`Afficher les indices (${keyHint('hint')})`} onClick={()=>openHintBubbleForObj(activeObj,0)}><Eye size={12}/>Indice</button>}
         </div>}
         <div className="xs-actions">
-          <button type="button" disabled={!safeObjIdx} title="Étape précédente (Alt+←)" onClick={()=>{setMicroDetail(undefined);setFocusedObjIdx(safeObjIdx-1)}}><ChevronLeft size={16}/></button>
+          <button type="button" disabled={!safeObjIdx} title={`Étape précédente (${keyHint('prev')})`} onClick={()=>{setMicroDetail(undefined);setFocusedObjIdx(safeObjIdx-1)}}><ChevronLeft size={16}/></button>
           <span className="fx-fire-host" data-done={activeObjDone && !finish ? '1' : undefined}>
             <EnergyField variant="button" />
-            <button type="button" className="xs-confirm" title="Valider (Alt+V)" aria-pressed={activeObjDone && !finish}
+            <button type="button" className="xs-confirm" title={`Valider (${keyHint('validate')})`} aria-pressed={activeObjDone && !finish}
               onClick={()=>finish?handleValidateWholeQuest():toggleObjective(activeObj,safeObjIdx,true)}>
               <Check size={14}/>{finish?(hasNextQuestInSeries?'Finir et continuer':'Terminer la quête'):activeObjDone?'Décocher l’étape':'Valider l’étape'}
             </button>
             <FireFx />
           </span>
-          <button type="button" disabled={safeObjIdx>=count-1} title="Étape suivante (Alt+→)" onClick={()=>{setMicroDetail(undefined);setFocusedObjIdx(safeObjIdx+1)}}><ChevronRight size={16}/></button>
+          <button type="button" disabled={safeObjIdx>=count-1} title={`Étape suivante (${keyHint('next')})`} onClick={()=>{setMicroDetail(undefined);setFocusedObjIdx(safeObjIdx+1)}}><ChevronRight size={16}/></button>
         </div>
         {mode === 'hud' && (
           <button type="button" className="xs-more" onClick={() => setShowRoute(true)}>
@@ -723,7 +724,7 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
                   }}
                   disabled={safeObjIdx <= 0}
                   onClick={() => setFocusedObjIdx((i) => Math.max(0, i - 1))}
-                  title="Revenir à l'étape précédente (Alt+←)"
+                  title={`Revenir à l'étape précédente (${keyHint('prev')})`}
                 >
                   <ChevronLeft size={14} />
                 </button>
@@ -769,7 +770,7 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
                   }}
                   disabled={safeObjIdx >= walkthrough.objectives.length - 1}
                   onClick={() => setFocusedObjIdx((i) => Math.min(walkthrough.objectives.length - 1, i + 1))}
-                  title="Passer à l'étape suivante sans valider (Alt+→)"
+                  title={`Passer à l'étape suivante sans valider (${keyHint('next')})`}
                 >
                   <ChevronRight size={14} />
                 </button>

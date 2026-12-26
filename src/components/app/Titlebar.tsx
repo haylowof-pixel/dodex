@@ -4,6 +4,7 @@ import type { TabId, ToastState } from '../../app/types';
 import type { AppSettings, CharacterProfile, DofusWindowInfo, UpdateInfo, UpdateProgress, OverlayMode } from '../../types/dofus';
 import { DOFUS_UI_ICONS } from '../../data/uiIcons';
 import { DodexEggLogo } from '../DodexEggLogo';
+import { keyHint } from '../../lib/keybinds';
 import { DofusTooltip } from '../DofusTooltip';
 import type { SplitToolTab } from '../SplitSideDrawer';
 
@@ -299,7 +300,7 @@ export function Titlebar({
               <Columns2 size={13} />
             </button>
           </DofusTooltip>
-          <DofusTooltip position="bottom" content="Mode HUD Compact (Alt+H)">
+          <DofusTooltip position="bottom" content={`Mode HUD Compact (${keyHint('toggleHud')})`}>
             <button type="button" className="dofus-btn-icon" onClick={() => handleModeChange('hud')}>
               <PanelRight size={13} />
             </button>
@@ -317,7 +318,7 @@ export function Titlebar({
               {settings.alwaysOnTop ? <Pin size={12} /> : <PinOff size={12} />}
             </button>
           </DofusTooltip>
-          <DofusTooltip position="bottom" content="Verrouiller clics traversants (Alt+L)">
+          <DofusTooltip position="bottom" content={`Verrouiller clics traversants (${keyHint('clickThrough')})`}>
             <button
               type="button"
               className={`dofus-btn-icon ${isLocked ? 'active' : ''}`}

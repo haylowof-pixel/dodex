@@ -56,3 +56,11 @@ export function eventToAccelerator(e: KeyboardEvent): string | null {
   if (!parts.length && !/^F\d{1,2}$/.test(key)) return null;
   return [...parts, key].join('+');
 }
+
+const PRETTY: Record<string, string> = { Left: '←', Right: '→', Up: '↑', Down: '↓' };
+
+/** Touche d'une action telle qu'elle doit s'afficher dans une infobulle (ex. « Alt+V », « Alt+← »). */
+export function keyHint(id: KeybindId): string {
+  const accel = loadKeybinds()[id];
+  return accel.split('+').map((part) => PRETTY[part] ?? part).join('+');
+}

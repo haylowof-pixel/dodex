@@ -41,9 +41,18 @@ export function useUiPrefs() {
       undim();
     };
   }, []);
+  const [, setKeybindsTick] = useState(0);
   useEffect(() => {
-    // Raccourcis globaux personnalisés : envoyés à Electron au démarrage.
+    // Raccourcis globaux personnalisés : envoyés à Electron au démarrage, et infobulles remises à jour quand on les change.
     void pushKeybinds(loadKeybinds());
+    const bump = () => setKeybindsTick((n) => n + 1);
+    const onStorage = (e: StorageEvent) => { if (e.key === 'dodex_keybinds') bump(); };
+    window.addEventListener('dodex:keybinds', bump);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('dodex:keybinds', bump);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
   useEffect(() => {
     // Par défaut on force les animations, même si Windows a désactivé ses effets.

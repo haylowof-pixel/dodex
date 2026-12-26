@@ -51,6 +51,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const applyBinds = (next: Keybinds) => {
     setBinds(next);
     saveKeybinds(next);
+    window.dispatchEvent(new Event('dodex:keybinds'));
     void pushKeybinds(next).then(setRefused);
   };
 

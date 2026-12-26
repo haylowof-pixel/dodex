@@ -10,6 +10,7 @@ import { useShoppingList } from '../services/shoppingList';
 import { TreasureHuntView } from './TreasureHuntView';
 import { ShoppingListPanel } from './ShoppingListPanel';
 import { QuestStepGuidePanel } from './QuestStepGuidePanel';
+import { keyHint } from '../lib/keybinds';
 
 export type SplitToolTab = 'hunt' | 'quest' | 'cart' | 'zaaps';
 
@@ -155,7 +156,7 @@ export const SplitSideDrawer: React.FC<SplitSideDrawerProps> = ({
             className="dofus-btn-icon"
             style={{ width: 22, height: 22 }}
             onClick={() => onFollowInHud(guideFocus)}
-            title="Détacher en HUD Compact (Alt+H)"
+            title={`Détacher en HUD Compact (${keyHint('toggleHud')})`}
           >
             <PanelRight size={11} />
           </button>

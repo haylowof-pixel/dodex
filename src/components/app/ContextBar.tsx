@@ -1,5 +1,6 @@
 import { Columns2 } from 'lucide-react';
 import { PanelRight } from '../DofusGlyphs';
+import { keyHint } from '../../lib/keybinds';
 
 interface ContextBarProps {
   currentNavBreadcrumb: { group: string; label: string };
@@ -66,7 +67,7 @@ export function ContextBar({
           className="dofus-btn dofus-btn-primary"
           style={{ padding: '3px 8px', fontSize: 10, borderRadius: 7 }}
           onClick={onFollowInHud}
-          title="Basculer sur le HUD Compact par-dessus Dofus (Alt+H)"
+          title={`Basculer sur le HUD Compact par-dessus Dofus (${keyHint('toggleHud')})`}
         >
           <PanelRight size={11} /> HUD
         </button>

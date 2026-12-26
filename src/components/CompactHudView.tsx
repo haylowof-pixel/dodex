@@ -40,6 +40,7 @@ import { ShoppingListPanel } from './ShoppingListPanel';
 import { QuestStepGuidePanel } from './QuestStepGuidePanel';
 import { EnergyField } from './LivingFx';
 import { DailiesChip } from './DailiesChip';
+import { keyHint } from '../lib/keybinds';
 import { useShoppingList } from '../services/shoppingList';
 
 const ALL_HUD_GUIDES = [...DOFUS_ROADMAPS, ...PROGRESSION_GUIDES];
@@ -550,7 +551,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
               className={`dofus-btn-icon ${isLocked ? 'active' : ''}`}
               style={{ width: 20, height: 20 }}
               onClick={onToggleLock}
-              title={isLocked ? 'Déverrouiller clics (Alt+L)' : 'Clic traversant (Alt+L)'}
+              title={`${isLocked ? 'Déverrouiller clics' : 'Clic traversant'} (${keyHint('clickThrough')})`}
             >
               {isLocked ? <Lock size={10} /> : <Unlock size={10} />}
             </button>
