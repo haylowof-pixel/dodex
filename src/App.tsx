@@ -543,8 +543,6 @@ export function App() {
               selectedBossId={selectedBossId}
               setSelectedBossId={setSelectedBossId}
               selectedStuffId={selectedStuffId}
-             
-             
               lastLoadedQuest={lastLoadedQuest}
               pendingAiPrompt={pendingAiPrompt}
               setPendingAiPrompt={setPendingAiPrompt}
