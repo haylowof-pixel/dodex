@@ -82,8 +82,7 @@ export const HubView: React.FC<HubViewProps> = ({
   const totalAchCount = DUNGEON_BOSSES.reduce((acc, b) => acc + b.achievements.length, 0);
 
   const eligible = META_STUFFS.filter(s => requiredLevel(s) <= profile.level);
-  const preferred = eligible.filter(s => s.recommendedClassIds.includes(profile.classId));
-  const recommendedStuff = (preferred.length ? preferred : eligible)
+  const recommendedStuff = eligible
     .sort((a,b) => requiredLevel(b)-requiredLevel(a))[0] ??
     [...META_STUFFS].sort((a,b)=>requiredLevel(a)-requiredLevel(b))[0];
 
@@ -326,7 +325,7 @@ export const HubView: React.FC<HubViewProps> = ({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span className="dofus-badge dofus-badge-green">
-                <Shield size={10} /> {recommendedStuff.levelBracket > profile.level ? 'Prochain palier' : 'Équipement conseillé'}
+                <Shield size={10} /> {recommendedStuff.levelBracket > profile.level ? 'Prochain palier' : 'Stuff calculé pour ton niveau'}
               </span>
               <span className="dofus-badge">
                 {recommendedStats ? `${recommendedStats.pa}/${recommendedStats.pm} • ` : ''}Niv. {requiredLevel(recommendedStuff)}
@@ -362,7 +361,7 @@ export const HubView: React.FC<HubViewProps> = ({
           </div>
 
           <button type="button" className="dofus-btn" onClick={() => onNavigate('stuffs')}>
-            Ouvrir le Catalogue Stuffs (30 → 200) <ArrowRight size={13} />
+            Ouvrir le Catalogue Stuffs (20 → 200) <ArrowRight size={13} />
           </button>
         </div>
       </div>
@@ -604,7 +603,7 @@ export const HubView: React.FC<HubViewProps> = ({
           },
           {
             title: 'Équipements',
-            desc: `Studio Unity 3D, ${META_STUFFS.length} builds meta & Forgemagie`,
+            desc: `Studio Unity 3D, ${META_STUFFS.length} stuffs calculés & Forgemagie`,
             img: DOFUS_UI_ICONS.equipmentShield,
             accent: '#A855F7',
             tab: 'stuffs' as const,

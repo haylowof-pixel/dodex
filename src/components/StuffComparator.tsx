@@ -74,7 +74,7 @@ export const StuffComparator: React.FC<StuffComparatorProps> = ({ creatorBuild, 
     const metas: ComparableBuild[] = META_STUFFS.map((m) => ({
       id: `meta:${m.id}`,
       name: m.name,
-      group: m.levelBracket >= 200 ? 'Builds Méta 200' : 'Paliers Leveling',
+      group: m.levelBracket >= 200 ? 'Stuffs niveau 200' : 'Paliers Leveling',
       level: requiredLevel(m),
       items: Object.fromEntries(m.items.map((it) => [it.slot, it])) as Partial<Record<EquipmentSlot, StuffItem>>,
       dofus: m.dofusSlots,

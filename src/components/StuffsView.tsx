@@ -8,14 +8,15 @@ import { Check, ChevronLeft, ChevronRight, Coins, Flame, Loader2, ShoppingBag, S
 import { CharacterProfile } from '../types/dofus';
 import { DOFUS_CLASSES, getClassById } from '../data/classes';
 import {
-  buildLowCostVariant,
   DofusSlotItem,
   EquipmentSlot,
   EXO_SPECS,
   ExoKey,
   getExoSpec,
   META_STUFFS,
+  noDofusVariant,
   requiredLevel,
+  STUFF_METHOD,
   MetaStuff,
   SLOT_TYPE_IDS,
   StuffItem,
@@ -29,7 +30,7 @@ import {
   resolveDofusBookTextImport,
   searchEquipmentItems,
 } from '../services/dofusdb';
-import { activeBonuses, computeBuildStats } from '../utils/buildStats';
+import { activeBonuses, computeBuildStats, investFor } from '../utils/buildStats';
 import { CharacterColors } from '../services/characterRenderer';
 import { DofusPicker, PickerOption } from './DofusPicker';
 import { DofusTooltip } from './DofusTooltip';
@@ -273,7 +274,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
     localStorage.setItem(STORAGE_LOOK, JSON.stringify(payload));
   };
 
-  // Meta build resolution + Real Low-Cost Alternative Variant
+  // Stuff affiché et sa version sans Dofus
   const filteredStuffs = useMemo(() => {
     const lvlNum = Number(levelFilter);
     return META_STUFFS.filter((s) => {
@@ -287,13 +288,13 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
   const activeMetaStuff: MetaStuff =
     filteredStuffs.find((s) => s.id === selectedId) || filteredStuffs[0] || META_STUFFS[0];
 
-  const lowCostVariant = useMemo(() => buildLowCostVariant(activeMetaStuff), [activeMetaStuff]);
+  const lowCostVariant = useMemo(() => noDofusVariant(activeMetaStuff), [activeMetaStuff]);
 
   const isCreatorMode = studioTab === 'creator';
   const activeLevel = isCreatorMode ? creatorLevel : requiredLevel(activeMetaStuff);
   const activeBuildTitle = isCreatorMode
     ? creatorName || 'Mon Build Perso'
-    : `${activeMetaStuff.name}${lowCostMode ? ' (Low-Cost)' : ''}`;
+    : `${activeMetaStuff.name}${lowCostMode ? ' (Sans Dofus)' : ''}`;
 
   const displayCls = getClassById(classId);
 
@@ -375,6 +376,16 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
     ),
     [allEquippedIds, itemDetailsMap, itemSetsMap, activeLevel, parcho, investElement, isCreatorMode, creatorItems, metaOverrides, lowCostMode, lowCostVariant],
   );
+
+  // Un stuff du catalogue s'ouvre avec les points placés dans son élément ; le joueur peut ensuite changer.
+  const investedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (studioTab !== 'meta') { investedFor.current = null; return; }
+    const shown = lowCostMode ? { ...activeMetaStuff, items: lowCostVariant.items } : activeMetaStuff;
+    if (investedFor.current === shown.id || shown.items.some((it) => !itemDetailsMap.has(it.dofusdbId))) return;
+    investedFor.current = shown.id;
+    setInvestElement(investFor(shown, itemDetailsMap));
+  }, [studioTab, activeMetaStuff, lowCostMode, lowCostVariant, itemDetailsMap]);
 
   // Armurerie : tous les objets équipables de DofusDB, page par page.
   const armoryTypes = inspectedTarget.kind === 'equip' ? SLOT_TYPE_IDS[inspectedTarget.slot] : [23, 151, 217];
@@ -500,7 +511,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
     }
   };
 
-  // Fork current Meta Build (Opti OR Low-Cost!) straight into Creator
+  // Copie le stuff affiché dans le Créateur
   const handleForkMetaToCreator = () => {
     const itemsObj: Partial<Record<EquipmentSlot, StuffItem>> = {};
     for (const sl of ALL_SLOTS) {
@@ -508,11 +519,11 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
       if (it) itemsObj[sl] = { ...it };
     }
     const dofArr = Array.from({ length: 6 }, (_, i) => getDofusItem(i));
-    setCreatorName(`${activeMetaStuff.name.split('—')[0].trim()}${lowCostMode ? ' (Low-Cost)' : ' (Perso)'}`);
+    setCreatorName(`${activeMetaStuff.name.split('—')[0].trim()}${lowCostMode ? ' (Sans Dofus)' : ' (Perso)'}`);
     setCreatorLevel(requiredLevel(activeMetaStuff));
     setCreatorItems(itemsObj);
     setCreatorDofus(dofArr);
-    setCreatorDesc(activeMetaStuff.whyMeta);
+    setCreatorDesc(STUFF_METHOD);
     setStudioTab('creator');
   };
 
@@ -834,11 +845,9 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
     'Eau',
     'Air',
     'Tank',
-    'PvP',
-    'Farm',
   ].map((el) => ({ value: el, label: el === 'Tous' ? 'Tous éléments' : el }));
 
-  const levelOptions: PickerOption[] = [0, 30, 60, 80, 100, 110, 125, 150, 165, 180, 199, 200].map((lvl) => ({
+  const levelOptions: PickerOption[] = [0, ...new Set(META_STUFFS.map((s) => s.levelBracket))].map((lvl) => ({
     value: String(lvl),
     label: lvl === 0 ? 'Tous niveaux' : `Niveau ${lvl}`,
   }));
@@ -861,7 +870,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
               <div style={{ fontSize: 10, color: 'var(--kg-accent)', marginBottom: 4 }}>
                 {slot} • Niv. {item.level}
                 {exoSpec ? ` • ${exoSpec.label}` : ''}
-                {isLowCostSwapped ? ' • Variante Low-Cost' : ''}
+                {isLowCostSwapped ? ' • Version sans Dofus' : ''}
               </div>
               {live?.stats.slice(0, 6).map((st, i) => (
                 <div key={i} style={{ fontSize: 10.5, color: st.startsWith('-') ? '#fca5a5' : '#bbf7d0' }}>
@@ -923,13 +932,13 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
               </span>
             )}
 
-            {/* Subtle Low-Cost Swapped Dot */}
+            {/* Pièce différente dans la version sans Dofus */}
             {isLowCostSwapped && !exoSpec && (
               <span
                 className="exo-tag"
                 style={{ background: '#10b981', color: '#022c22', fontSize: 7.5 }}
               >
-                Eco
+                Autre
               </span>
             )}
 
@@ -1117,9 +1126,9 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
             <DofusPicker value={elementFilter} options={elementOptions} onChange={setElementFilter} />
             <DofusPicker value={levelFilter} options={levelOptions} onChange={setLevelFilter} />
 
-            {/* LIVE OPTI / LOW-COST TOGGLE + EDIT IN CREATOR */}
+            {/* AVEC / SANS DOFUS + ÉDITER DANS LE CRÉATEUR */}
             <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
-              <div
+              {activeMetaStuff.budget === 'Avec Dofus' && <div
                 style={{
                   display: 'inline-flex',
                   padding: 2,
@@ -1138,22 +1147,22 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                     setMetaDofusOverrides({});
                   }}
                 >
-                  Opti
+                  Avec Dofus
                 </button>
                 <button
                   type="button"
                   className={`dofus-btn ${lowCostMode ? 'dofus-btn-accent' : ''}`}
                   style={{ border: 'none', padding: '4px 8px', fontSize: 10.5, whiteSpace: 'nowrap' }}
-                  title="Remplace en direct les items & Dofus chers par leurs équivalents Low-Cost sur le personnage et dans les stats"
+                  title="Équipe le stuff calculé sans Dofus pour le même niveau et le même élément"
                   onClick={() => {
                     setLowCostMode(true);
                     setMetaOverrides({});
                     setMetaDofusOverrides({});
                   }}
                 >
-                  <Coins size={11} /> Low-Cost
+                  <Coins size={11} /> Sans Dofus
                 </button>
-              </div>
+              </div>}
 
               <button
                 type="button"
@@ -1369,7 +1378,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
               <input
                 type="text"
                 className="dofus-input"
-                placeholder="Petite description (ex: Build solo Songes 12/6, variante low-cost, tips de combo)…"
+                placeholder="Petite description (ex: Build solo Songes 12/6, version sans Dofus, tips de combo)…"
                 value={creatorDesc}
                 onChange={(e) => setCreatorDesc(e.target.value)}
               />
@@ -1686,7 +1695,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                         color: '#6ee7b7',
                       }}
                     >
-                      <Coins size={10} /> Version Low-Cost Active
+                      <Coins size={10} /> Version sans Dofus
                     </span>
                   )}
 
@@ -2296,13 +2305,13 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                 </div>
               )}
 
-              {/* Quiet Meta Synergy & Low-Cost Swap Bar */}
+              {/* Méthode de calcul et version sans Dofus */}
               {!isCreatorMode && (
                 <div className="dodex-surface-quiet" style={{ padding: '10px 12px', fontSize: 11, display: 'flex', flexDirection: 'column', gap: 7 }}>
-                  <p style={{ color: 'var(--kg-text-muted)', lineHeight: 1.45 }}>{activeMetaStuff.whyMeta}</p>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <p style={{ color: 'var(--kg-text-muted)', lineHeight: 1.45 }}>{STUFF_METHOD}</p>
+                  {activeMetaStuff.budget === 'Avec Dofus' && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                     <span style={{ color: '#e4e6ee', fontSize: 10.5 }}>
-                      <strong style={{ color: '#6ee7b7' }}>Low-Cost :</strong> {activeMetaStuff.lowCostSwap}
+                      Pas encore ces Dofus ? Une version avec des trophées existe.
                     </span>
                     <button
                       type="button"
@@ -2314,9 +2323,9 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                         setMetaDofusOverrides({});
                       }}
                     >
-                      <Coins size={10} /> {lowCostMode ? 'Voir Opti' : 'Équiper Low-Cost'}
+                      <Coins size={10} /> {lowCostMode ? 'Avec Dofus' : 'Sans Dofus'}
                     </button>
-                  </div>
+                  </div>}
                 </div>
               )}
             </div>

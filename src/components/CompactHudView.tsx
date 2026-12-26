@@ -411,7 +411,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
   const activeBoss = DUNGEON_BOSSES.find((b) => b.id === bossId) || DUNGEON_BOSSES[0];
   const completedAch = profile.completedAchievements || [];
   const recommendedStuff =
-    META_STUFFS.filter((s) => s.recommendedClassIds.includes(profile.classId) && requiredLevel(s) <= profile.level)
+    META_STUFFS.filter((s) => requiredLevel(s) <= profile.level)
       .sort((a, b) => requiredLevel(b) - requiredLevel(a))[0] ||
     META_STUFFS[0];
   const recommendedStats = useStuffStats([recommendedStuff]).stats?.get(recommendedStuff.id);

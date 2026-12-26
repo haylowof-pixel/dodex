@@ -217,7 +217,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         id: 'tool-dreams',
         group: 'Outils Rapides',
         title: 'Assistant Songes Infinis (PvM 200)',
-        subtitle: 'Modificateurs Rêves/Paradoxes/Cauchemars, tier-list Boss et priorités de bonus',
+        subtitle: 'Comparateur de salles, modificateurs, résistances des boss et historique',
         badge: 'Songes',
         iconUrl: DOFUS_UI_ICONS.songesInfinis,
         onSelect: () => {
@@ -356,16 +356,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       }
 
       // 4c. Modificateurs Songes Infinis
-      const matchedDreams = DREAM_MODIFIERS.filter(
-        (m) => norm(m.name).includes(q) || norm(m.effect).includes(q)
-      ).slice(0, 3);
+      const matchedDreams = DREAM_MODIFIERS.filter((m) => norm(m.name).includes(q)).slice(0, 3);
       for (const m of matchedDreams) {
         list.push({
-          id: `dream-${m.id}`,
+          id: `dream-${m.name}`,
           group: 'Songes Infinis',
           title: m.name,
-          subtitle: `${m.effect} — Contre : ${m.counter}`,
-          badge: `${m.tier} · ${m.danger}`,
+          subtitle: m.text ?? m.effects?.join(' · ') ?? 'Effet non décrit dans les données du jeu',
+          badge: m.tier,
           iconUrl: DOFUS_UI_ICONS.songesInfinis,
           onSelect: () => {
             onOpenDreams?.();

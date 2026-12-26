@@ -144,7 +144,7 @@ Ton tableau de bord quotidien rassemble l'essentiel au démarrage :
 ### 6. Atelier Équipements, Modèles Unity Live & Carte PNG
 Un véritable studio de theorycraft Dofus 3 Unity intégré :
 - **Modèle WebGL animé en temps réel** de ta classe et de tes couleurs, au centre de la feuille d'équipement officielle (10 slots + 6 Dofus).
-- **Builds Méta ATM (Niv. 30 → 200)** avec bascule en 1 clic vers une **variante Low-Cost** jouable, **badges d'Exos** (`PA`, `PM`, `%Dist`, `%Sort`, `%Rés`, `Crit`…) et **Créateur from scratch** connecté à l'armurerie DofusDB.
+- **61 stuffs calculés (Niv. 20 → 200)** sur tous les objets du jeu, bonus de panoplie et conditions compris, avec une version **sans Dofus**, **badges d'Exos** (`PA`, `PM`, `%Dist`, `%Sort`, `%Rés`, `Crit`…) et **Créateur from scratch** connecté à l'armurerie DofusDB.
 - **Import universel DofusBook / texte / code DODEX2** en un clic.
 - **Estimateur Craft vs HDV** (saisie des prix ressources mémorisés) et export **« Carte PNG » (`1200×675`)** de ton personnage prêt à partager sur Discord.
 
@@ -177,7 +177,7 @@ Branché directement sur les statistiques calculées de ton build actif et sur l
 ---
 
 ### 9. Comparateur visuel de builds & Catalogue communautaire
-Compare n'importe quels deux builds (Méta, Créateur, Low-Cost ou builds sauvegardés) côte à côte grâce à des **barres différentielles centrées (`+` / `-`)** ultra-lisibles, et publie/retrouve tes configurations dans le **Catalogue**.
+Compare n'importe quels deux builds (stuffs calculés, Créateur ou builds sauvegardés) côte à côte grâce à des **barres différentielles centrées (`+` / `-`)** ultra-lisibles, et publie/retrouve tes configurations dans le **Catalogue**.
 
 <p align="center">
   <img src="docs/screenshots/08-comparator.png" alt="Comparateur visuel de builds DODEX" width="100%" />
@@ -224,12 +224,11 @@ La boîte à outils Kamas & progression pensée pour le monocompte :
 
 ### 13. Assistant Songes Infinis (PvM 200)
 Prépare et sécurise tes runs Songes Infinis :
-- **Suivi d'étage & Reflets Oniriques** par personnage avec indicateur de scaling des monstres.
-- **Encyclopédie des 16 Modificateurs** (`Rêves`, `Paradoxes`, `Cauchemars`) avec niveau de danger (`Sûr`, `Prudence`, `Mortel`) et contre-stratégies.
-- **Tier-List Boss** (`Free Loot`, `Gérable`, `À éviter 300+` avec alertes de duos dangereux) et **Priorités d'achat des Bonus** par archétype (`Distance`, `Mêlée`, `Tank / Panda`).
+- **Comparateur de salles** : boss et modificateur de chaque salle, avec la part de tes dégâts qui passe selon les vraies résistances.
+- **Mémoire de tes combats** : victoires et morts par boss et par modificateur, meilleur étage, historique des runs.
+- **370 modificateurs et 149 boss du jeu**, lus sur DofusDB.
 
-<p align="center">
-  <img src="docs/screenshots/15-dreams-songes.png" alt="Assistant Songes Infinis PvM 200" width="100%" />
+<img src="docs/screenshots/15-dreams-songes.png" alt="Assistant Songes Infinis PvM 200" width="100%" />
 </p>
 
 ---

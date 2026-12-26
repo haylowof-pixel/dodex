@@ -190,11 +190,11 @@ export type BuildStats = ReturnType<typeof computeBuildStats>;
 
 /** Élément dans lequel investir : celui du stuff, sinon la stat la plus présente sur ses objets. */
 export function investFor(stuff: MetaStuff, details: Map<number, LiveItemDetail>): InvestElement {
-  if (stuff.element.includes('Terre')) return 'str';
-  if (stuff.element.includes('Feu')) return 'int';
-  if (stuff.element.includes('Eau')) return 'cha';
-  if (stuff.element.includes('Air')) return 'agi';
-  if (stuff.element.includes('Tank')) return 'vit';
+  if (stuff.element === 'Terre') return 'str';
+  if (stuff.element === 'Feu') return 'int';
+  if (stuff.element === 'Eau') return 'cha';
+  if (stuff.element === 'Air') return 'agi';
+  if (stuff.element === 'Tank') return 'vit';
   const sum = (id: number) => stuff.items.reduce((n, it) => n + (details.get(it.dofusdbId)?.numericStats[id] || 0), 0);
   const ranked: Array<[InvestElement, number]> = [['str', sum(10)], ['int', sum(15)], ['cha', sum(13)], ['agi', sum(14)]];
   return ranked.sort((a, b) => b[1] - a[1])[0][0];

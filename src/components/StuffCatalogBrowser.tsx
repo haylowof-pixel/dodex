@@ -4,10 +4,10 @@ import { ArrowRight, ExternalLink, Filter, RotateCcw, Search, Star } from 'lucid
 import { Coins, Sparkles } from './DofusGlyphs';
 import { DOFUS_CLASSES, getClassById } from '../data/classes';
 import {
-  CLASS_STUFF_PROFILES,
   META_STUFFS,
   MetaStuff,
   requiredLevel,
+  STUFF_METHOD,
 } from '../data/metaStuffs';
 import { DOFUS_STAT_ICONS, DOFUS_UI_ICONS } from '../data/uiIcons';
 import { useStuffStats } from '../utils/useStuffStats';
@@ -21,32 +21,27 @@ interface StuffCatalogBrowserProps {
   onOpenExternal: (url: string) => void;
 }
 
-const LEVEL_BRACKETS: Array<0 | MetaStuff['levelBracket']> = [
-  0, 30, 60, 80, 100, 110, 125, 150, 165, 180, 199, 200,
-];
+const LEVEL_BRACKETS = [0, ...new Set(META_STUFFS.map((s) => s.levelBracket))];
 
 const ELEMENT_CHIPS: Array<{ key: string; label: string; icon?: string; color: string }> = [
   { key: 'Tous', label: 'Tous', color: '#e2e8f0' },
-  { key: 'Multi', label: 'Multi Crit', icon: DOFUS_STAT_ICONS.crit, color: '#f472b6' },
+  { key: 'Multi', label: 'Multi', icon: DOFUS_STAT_ICONS.crit, color: '#f472b6' },
   { key: 'Terre', label: 'Terre', icon: DOFUS_STAT_ICONS.strength, color: '#d97706' },
   { key: 'Feu', label: 'Feu', icon: DOFUS_STAT_ICONS.intelligence, color: '#ef4444' },
   { key: 'Eau', label: 'Eau', icon: DOFUS_STAT_ICONS.chance, color: '#38bdf8' },
   { key: 'Air', label: 'Air', icon: DOFUS_STAT_ICONS.agility, color: '#34d399' },
   { key: 'Tank', label: 'Tank', icon: DOFUS_STAT_ICONS.resNeutral, color: '#94a3b8' },
-  { key: 'PvP', label: 'PvP / Koli', icon: DOFUS_STAT_ICONS.damage, color: '#c084fc' },
-  { key: 'Farm', label: 'Farm / PP', icon: DOFUS_STAT_ICONS.prospecting, color: '#fbbf24' },
 ];
 
-const BUDGET_CHIPS: Array<{ key: 'Tous' | MetaStuff['budget']; label: string; color: string }> = [
-  { key: 'Tous', label: 'Tous budgets', color: '#e2e8f0' },
-  { key: 'Low-Cost', label: 'Low-Cost', color: '#34d399' },
-  { key: 'Opti PvM', label: 'Opti PvM', color: '#60a5fa' },
-  { key: 'God-Tier Endgame', label: 'God-Tier 200', color: '#fbbf24' },
+const BUDGET_CHIPS: Array<{ key: 'Tous' | MetaStuff['budget']; label: string }> = [
+  { key: 'Tous', label: 'Avec ou sans Dofus' },
+  { key: 'Sans Dofus', label: 'Sans Dofus' },
+  { key: 'Avec Dofus', label: 'Avec Dofus' },
 ];
 
 // huzounet.fr ne propose que ces paliers ; on ouvre leur page filtrée sans rien recopier.
 const HUZ_LEVELS = [20, 40, 60, 80, 110, 130, 160, 180, 199, 200];
-const HUZ_TAGS: Record<string, string> = { Multi: 'multi', Terre: 'terre', Feu: 'feu', Eau: 'eau', Air: 'air', Tank: 'tank', Farm: 'pp' };
+const HUZ_TAGS: Record<string, string> = { Multi: 'multi', Terre: 'terre', Feu: 'feu', Eau: 'eau', Air: 'air', Tank: 'tank' };
 
 function huzounetUrl(className: string, level: number, element: string): string {
   const slug = className.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -61,14 +56,11 @@ function getElementStyle(element: MetaStuff['element']): { color: string; bg: st
   if (element.includes('Feu')) return { color: '#f87171', bg: 'rgba(248,113,113,0.12)', icon: DOFUS_STAT_ICONS.intelligence };
   if (element.includes('Eau')) return { color: '#38bdf8', bg: 'rgba(56,189,248,0.12)', icon: DOFUS_STAT_ICONS.chance };
   if (element.includes('Air')) return { color: '#34d399', bg: 'rgba(52,211,153,0.12)', icon: DOFUS_STAT_ICONS.agility };
-  if (element.includes('Tank')) return { color: '#cbd5e1', bg: 'rgba(148,163,184,0.14)', icon: DOFUS_STAT_ICONS.resNeutral };
-  if (element.includes('PvP')) return { color: '#c084fc', bg: 'rgba(192,132,252,0.14)', icon: DOFUS_STAT_ICONS.damage };
-  return { color: '#fbbf24', bg: 'rgba(251,191,36,0.14)', icon: DOFUS_STAT_ICONS.prospecting };
+  return { color: '#cbd5e1', bg: 'rgba(148,163,184,0.14)', icon: DOFUS_STAT_ICONS.resNeutral };
 }
 
 function getBudgetStyle(budget: MetaStuff['budget']): { color: string; bg: string } {
-  if (budget === 'Low-Cost') return { color: '#6ee7b7', bg: 'rgba(16,185,129,0.13)' };
-  if (budget === 'Opti PvM') return { color: '#93c5fd', bg: 'rgba(59,130,246,0.14)' };
+  if (budget === 'Sans Dofus') return { color: '#6ee7b7', bg: 'rgba(16,185,129,0.13)' };
   return { color: '#fcd34d', bg: 'rgba(245,158,11,0.15)' };
 }
 
@@ -80,33 +72,24 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
   playerLevel,
   onOpenExternal,
 }) => {
-  const [bracket, setBracket] = useState<0 | MetaStuff['levelBracket']>(0);
+  const [bracket, setBracket] = useState<number>(0);
   const [elementFilter, setElementFilter] = useState<string>('Tous');
   const [budgetFilter, setBudgetFilter] = useState<'Tous' | MetaStuff['budget']>('Tous');
-  const [onlyRecommended, setOnlyRecommended] = useState<boolean>(false);
   const [query, setQuery] = useState<string>('');
   const [onlyWearable, setOnlyWearable] = useState<boolean>(false);
 
   const activeClass = getClassById(selectedClassId);
-  const classProfile = CLASS_STUFF_PROFILES[selectedClassId] || {
-    classId: selectedClassId,
-    bestLeveling: 'Mono-élément au choix',
-    bestEndgame: 'Multi Do Crit / Élémentaire 200',
-    advice: 'Adapte ton stuff à ton élément principal en leveling puis vise un mode 11/6 ou 12/6 en endgame.',
-  };
 
-  // Count builds per bracket (respecting current recommended toggle so counts stay honest)
   const bracketCounts = useMemo(() => {
     const map = new Map<number, number>();
     let total = 0;
     for (const s of META_STUFFS) {
-      if (onlyRecommended && !s.recommendedClassIds.includes(selectedClassId)) continue;
       map.set(s.levelBracket, (map.get(s.levelBracket) || 0) + 1);
       total++;
     }
     map.set(0, total);
     return map;
-  }, [onlyRecommended, selectedClassId]);
+  }, []);
 
   const filteredBuilds = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -116,14 +99,12 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
         return false;
       }
       if (budgetFilter !== 'Tous' && s.budget !== budgetFilter) return false;
-      if (onlyRecommended && !s.recommendedClassIds.includes(selectedClassId)) return false;
       if (onlyWearable && requiredLevel(s) > playerLevel) return false;
       if (q) {
         const hay = [
           s.name,
           s.tagline,
           s.element,
-          s.whyMeta,
           String(s.levelBracket),
           ...s.items.map((i) => i.name),
           ...s.dofusSlots.map((d) => d.name),
@@ -135,32 +116,20 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
       return true;
     });
 
-    // Sort: class-recommended builds first within each bracket (or by level asc when browsing all brackets)
-    return list.sort((a, b) => {
-      const aRec = a.recommendedClassIds.includes(selectedClassId) ? 1 : 0;
-      const bRec = b.recommendedClassIds.includes(selectedClassId) ? 1 : 0;
-      if (bracket !== 0) {
-        if (bRec !== aRec) return bRec - aRec;
-        return a.name.localeCompare(b.name);
-      }
-      // « Pour mon niveau » : le plus haut équipement portable d'abord.
-      if (onlyWearable && requiredLevel(a) !== requiredLevel(b)) return requiredLevel(b) - requiredLevel(a);
-      if (a.levelBracket !== b.levelBracket) return a.levelBracket - b.levelBracket;
-      if (bRec !== aRec) return bRec - aRec;
-      return a.name.localeCompare(b.name);
-    });
-  }, [bracket, elementFilter, budgetFilter, onlyRecommended, onlyWearable, playerLevel, query, selectedClassId]);
+    // Le plus haut équipement portable d'abord, puis ceux des niveaux à venir.
+    const rank = (s: MetaStuff) => (requiredLevel(s) <= playerLevel ? -s.levelBracket : s.levelBracket);
+    return list.sort((a, b) => rank(a) - rank(b));
+  }, [bracket, elementFilter, budgetFilter, onlyWearable, playerLevel, query]);
 
   const { stats: realStats, failed: statsFailed } = useStuffStats(META_STUFFS);
 
   const hasActiveFilters =
-    bracket !== 0 || elementFilter !== 'Tous' || budgetFilter !== 'Tous' || onlyRecommended || onlyWearable || query.trim().length > 0;
+    bracket !== 0 || elementFilter !== 'Tous' || budgetFilter !== 'Tous' || onlyWearable || query.trim().length > 0;
 
   const resetFilters = () => {
     setBracket(0);
     setElementFilter('Tous');
     setBudgetFilter('Tous');
-    setOnlyRecommended(false);
     setOnlyWearable(false);
     setQuery('');
   };
@@ -174,12 +143,8 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
           options={LEVEL_BRACKETS.map(id => ({id,label:id ? 'Niv. '+id : 'Tous niveaux',badge:bracketCounts.get(id) || 0}))}/>
         <ChoicePanel label="Élément" value={elementFilter} onSelect={setElementFilter} columns={3}
           options={ELEMENT_CHIPS.map(el => ({id:el.key,label:el.label,icon:el.icon && <img src={el.icon} alt=""/>}))}/>
-        <ChoicePanel label="Budget" value={budgetFilter} onSelect={setBudgetFilter}
+        <ChoicePanel label="Dofus" value={budgetFilter} onSelect={setBudgetFilter}
           options={BUDGET_CHIPS.map(b => ({id:b.key,label:b.label}))}/>
-        <button type="button" className="ec-rec" aria-pressed={onlyRecommended} onClick={() => setOnlyRecommended(v => !v)}
-          title={'Limiter aux équipements conseillés pour '+activeClass.name}>
-          <Star size={14} fill={onlyRecommended ? 'currentColor':'none'}/> Conseillés
-        </button>
         <button type="button" className="ec-rec" aria-pressed={onlyWearable} onClick={() => setOnlyWearable(v => !v)}
           title={'Seulement les équipements portables au niveau '+playerLevel}>
           Mon niveau ({playerLevel})
@@ -242,25 +207,12 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
                 ))}
               </div>
               <p style={{ fontSize: 11.5, color: 'var(--kg-text-muted)', marginTop: 3, lineHeight: 1.4 }}>
-                {classProfile.advice}
+                {STUFF_METHOD}
               </p>
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 11 }}>
-              <span style={{ color: 'var(--kg-text-dim)', fontSize: 9.5, textTransform: 'uppercase', fontWeight: 700 }}>
-                Leveling conseillé
-              </span>
-              <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{classProfile.bestLeveling}</span>
-            </div>
-            <div style={{ width: 1, height: 26, background: 'rgba(255,255,255,0.08)' }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: 11 }}>
-              <span style={{ color: 'var(--kg-text-dim)', fontSize: 9.5, textTransform: 'uppercase', fontWeight: 700 }}>
-                Méta Endgame 200
-              </span>
-              <span style={{ color: 'var(--kg-accent)', fontWeight: 700 }}>{classProfile.bestEndgame}</span>
-            </div>
             <button
               type="button"
               className="dofus-btn"
@@ -269,7 +221,7 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
                 onAskAi(
                   `Conseille-moi le meilleur stuff Dofus 3 Unity pour un ${activeClass.name}${
                     bracket ? ` niveau ${bracket}` : ''
-                  } (élément ${elementFilter === 'Tous' ? classProfile.bestEndgame : elementFilter}) avec les noms exacts des équipements, Dofus/Trophées et une alternative Low-Cost.`
+                  } ${elementFilter === 'Tous' ? '' : `(élément ${elementFilter}) `}avec les noms exacts des équipements et des Dofus/trophées.`
                 )
               }
             >
@@ -290,7 +242,7 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
           <span>
             <strong style={{ color: '#fff' }}>{filteredBuilds.length}</strong> stuff{filteredBuilds.length > 1 ? 's' : ''} affiché
             {filteredBuilds.length > 1 ? 's' : ''}
-            {bracket !== 0 ? ` • Palier Niv. ${bracket}` : ' • Toutes tranches (30 → 200)'}
+            {bracket !== 0 ? ` • Palier Niv. ${bracket}` : ' • Tous niveaux (20 → 200)'}
           </span>
         </div>
         <span style={{ fontSize: 11, color: 'var(--kg-text-dim)' }}>
@@ -315,7 +267,7 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
             Aucun stuff ne correspond exactement à ces filtres
           </div>
           <p style={{ fontSize: 11.5, color: 'var(--kg-text-muted)', maxWidth: 420 }}>
-            Essaie de désactiver &laquo; Spécial {activeClass.name} &raquo; ou d&apos;élargir la tranche de niveau — tous les builds du catalogue peuvent aussi être personnalisés librement dans le Studio.
+            Essaie d&apos;élargir la tranche de niveau — tous les builds du catalogue peuvent aussi être personnalisés librement dans le Studio.
           </p>
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="dofus-btn dofus-btn-primary" onClick={resetFilters}>
@@ -346,7 +298,6 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
           }}
         >
           {filteredBuilds.map((stuff) => {
-            const isRecommended = stuff.recommendedClassIds.includes(selectedClassId);
             const elStyle = getElementStyle(stuff.element);
             const budStyle = getBudgetStyle(stuff.budget);
             const st = realStats?.get(stuff.id);
@@ -362,12 +313,7 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   gap: 10,
-                  border: isRecommended
-                    ? `1px solid ${activeClass.color}66`
-                    : '1px solid rgba(255,255,255,0.075)',
-                  background: isRecommended
-                    ? `linear-gradient(160deg, ${activeClass.color}0d 0%, var(--kg-bg-panel) 55%)`
-                    : undefined,
+                  border: '1px solid rgba(255,255,255,0.075)',
                 }}
               >
                 {/* Card Top Badges */}
@@ -417,24 +363,6 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
                       </span>
                     </div>
 
-                    {isRecommended && (
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          fontSize: 10,
-                          fontWeight: 800,
-                          padding: '2px 7px',
-                          borderRadius: 99,
-                          background: `${activeClass.color}24`,
-                          color: activeClass.color,
-                          border: `1px solid ${activeClass.color}55`,
-                        }}
-                      >
-                        <Star size={10} fill={activeClass.color} /> Top {activeClass.name}
-                      </span>
-                    )}
                   </div>
 
                   {/* Title & Tagline */}
@@ -588,48 +516,17 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
                     <p style={{ margin: 0, fontSize: 11, color: '#fbbf24', lineHeight: 1.4 }}>⚠ {st.note}</p>
                   )}
 
-                  {stuff.whyMeta && <details style={{ fontSize: 11, color: 'var(--kg-text-muted)', lineHeight: 1.4 }}>
-                    <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Pourquoi ce stuff</summary>
-                    <p style={{ margin: '5px 0 0' }}>{stuff.whyMeta}</p>
-                  </details>}
                 </div>
 
                 {/* Card Footer: Compatible Classes + Action Buttons */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-                      {stuff.recommendedClassIds.slice(0, 9).map((cid) => {
-                        const cls = getClassById(cid);
-                        const isSel = cid === selectedClassId;
-                        return (
-                          <img
-                            key={cid}
-                            src={cls.symbolUrl}
-                            alt={cls.name}
-                            title={`Recommandé pour ${cls.name}`}
-                            style={{
-                              width: 16,
-                              height: 16,
-                              objectFit: 'contain',
-                              opacity: isSel ? 1 : 0.72,
-                              filter: isSel ? `drop-shadow(0 0 4px ${cls.color})` : 'none',
-                              transform: isSel ? 'scale(1.15)' : 'none',
-                            }}
-                          />
-                        );
-                      })}
-                      {stuff.recommendedClassIds.length > 9 && (
-                        <span style={{ fontSize: 9.5, color: 'var(--kg-text-dim)', fontWeight: 700 }}>
-                          +{stuff.recommendedClassIds.length - 9}
-                        </span>
-                      )}
-                    </div>
                     <span style={{ fontSize: 10, color: 'var(--kg-text-dim)' }}>
                       {st ? `Rés N/T/F/E/A : ${st.resNeutre}/${st.resTerre}/${st.resFeu}/${st.resEau}/${st.resAir} %` : ''}
                     </span>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 6 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: stuff.budget === 'Avec Dofus' ? '1fr auto' : '1fr', gap: 6 }}>
                     <button
                       type="button"
                       className="dofus-btn gear-open"
@@ -645,15 +542,15 @@ export const StuffCatalogBrowser: React.FC<StuffCatalogBrowserProps> = ({
                     >
                       Ouvrir dans le Studio <ArrowRight size={13} />
                     </button>
-                    <button
+                    {stuff.budget === 'Avec Dofus' && <button
                       type="button"
                       className="dofus-btn dofus-btn-accent gear-budget"
                       style={{ padding: '7px 10px', fontSize: 11 }}
-                      title={`Ouvrir la version économique : ${stuff.lowCostSwap}`}
+                      title="Ouvrir le stuff calculé sans Dofus, avec des trophées"
                       onClick={() => onOpenBuildInStudio(stuff.id, true)}
                     >
-                      <Coins size={12} /> Low-Cost
-                    </button>
+                      <Coins size={12} /> Sans Dofus
+                    </button>}
                   </div>
                 </div>
               </div>

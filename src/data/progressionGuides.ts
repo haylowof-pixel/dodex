@@ -96,7 +96,7 @@ export const PROGRESSION_GUIDES: DofusRoadmap[] = withRealCoords([
         id: 'deb-p3',
         title: 'Étape 3 — Cap Niv. 60 : Gelano, Cawotte & Dokoko (Niv. 50 → 80)',
         subtitle: 'Passage en 8/9 PA, +60 Sagesse et régénération PV gratuite',
-        optimizationTip: 'Ouvre l’onglet Équipements DODEX et sélectionne le palier Niveau 60 (mode Low-Cost si budget serré).',
+        optimizationTip: 'Ouvre l’onglet Équipements DODEX et sélectionne le palier Niveau 60.',
         quests: [
           {
             id: 'deb-q3',

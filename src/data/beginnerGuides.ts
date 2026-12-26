@@ -275,8 +275,8 @@ export const BEGINNER_LESSONS: BeginnerLesson[] = [
         text: 'Un build 11 PA / 6 PM avec 2 500 PV est souvent bien plus agréable qu’un build 9 PA qui tape un peu plus fort mais meurt tour 2.',
       },
       {
-        title: 'Utilise le bouton « Low-Cost » dans DODEX',
-        text: 'Dans l’Atelier Équipements, bascule en mode Low-Cost pour voir immédiatement une alternative économique sans Dofus chers ni Exos.',
+        title: 'Utilise le bouton « Sans Dofus » dans DODEX',
+        text: 'Dans l’Atelier Équipements, les stuffs « Avec Dofus » ont un bouton « Sans Dofus » : il montre une version calculée avec des trophées.',
       },
       {
         title: 'Compare toujours le prix de craft vs HDV',

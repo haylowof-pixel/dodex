@@ -1,17 +1,22 @@
 import { SectionNav, ChoicePanel } from './EclipseNav';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Shield } from 'lucide-react';
-import { AlertTriangle, CheckCircle2, Flame, Sparkles, Swords } from './DofusGlyphs';
+import { Sparkles, Swords } from './DofusGlyphs';
 import { CharacterProfile } from '../types/dofus';
 import { DOFUS_UI_ICONS } from '../data/uiIcons';
 import {
   DREAM_BONUS_PRIORITIES,
-  DREAM_BOSS_TIERS,
+  DREAM_BOSSES,
+  DreamElement,
+  isLocked,
   DREAM_MODIFIERS,
   DreamModifier,
 } from '../data/dreamsData';
 import { CoordChip } from './CoordChip';
 import { DreamsRunPanel } from './DreamsRunPanel';
+
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ELEMENTS: DreamElement[] = ['Terre', 'Feu', 'Eau', 'Air', 'Neutre'];
 
 interface DreamsViewProps {
   profile: CharacterProfile;
@@ -38,7 +43,7 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
   });
   const [modSearch, setModSearch] = useState('');
   const [tierFilter, setTierFilter] = useState<'Tous' | DreamModifier['tier']>('Tous');
-  const [bossFilter, setBossFilter] = useState<'Tous' | 'Free Loot' | 'Gérable' | 'À éviter 300+'>('Tous');
+  const [bossSearch, setBossSearch] = useState('');
   const [archetype, setArchetype] = useState<'distance' | 'melee' | 'tank'>('distance');
 
   useEffect(() => {
@@ -46,30 +51,18 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
   }, [stateKey, floor, reflets]);
 
   const filteredModifiers = useMemo(() => {
-    const q = modSearch.trim().toLowerCase();
+    const words = fold(modSearch).split(/\s+/).filter(Boolean);
     return DREAM_MODIFIERS.filter((m) => {
       if (tierFilter !== 'Tous' && m.tier !== tierFilter) return false;
-      if (!q) return true;
-      return (
-        m.name.toLowerCase().includes(q) ||
-        m.effect.toLowerCase().includes(q) ||
-        m.counter.toLowerCase().includes(q)
-      );
+      const text = fold([m.name, m.text, ...(m.effects ?? [])].join(' '));
+      return words.every((w) => text.includes(w));
     });
   }, [modSearch, tierFilter]);
 
-  const filteredBosses = useMemo(
-    () =>
-      DREAM_BOSS_TIERS.filter((b) =>
-        bossFilter === 'Tous' ? true : b.tier === bossFilter
-      ),
-    [bossFilter]
-  );
-
-  // Approximate monster HP/damage scaling indicator for current floor
-  const floorScalePct = Math.round(100 + Math.max(0, floor - 200) * 1.45);
-  const dangerColor = (d: DreamModifier['danger']) =>
-    d === 'Sûr' ? '#34d399' : d === 'Prudence' ? '#fbbf24' : '#fb7185';
+  const filteredBosses = useMemo(() => {
+    const words = fold(bossSearch).split(/\s+/).filter(Boolean);
+    return DREAM_BOSSES.filter((b) => words.every((w) => fold(b.name).includes(w))).sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+  }, [bossSearch]);
 
   return (
     <div className="anim-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingBottom: 24 }}>
@@ -102,7 +95,7 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
             Assistant Songes Infinis (PvM 200)
           </h2>
           <p style={{ fontSize: 12, color: 'var(--kg-text-muted)', marginTop: 2 }}>
-            Modificateurs de salles (Rêves, Paradoxes, Cauchemars), tier-list Boss et priorités d'achat des bonus.
+            Compare les salles proposées, note tes combats, et retrouve les vrais boss et modificateurs du jeu.
           </p>
         </div>
 
@@ -116,12 +109,18 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
             <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--kg-text-dim)', textTransform: 'uppercase' }}>
               Étage actuel ({profile.name})
             </div>
-            <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 800, color: '#fff', marginTop: 2 }}>
-              Étage {floor}
-            </div>
+            <input
+              type="number"
+              min={1}
+              aria-label="Étage actuel"
+              className="dofus-input tabular-nums"
+              style={{ width: 90, padding: '4px 8px', fontSize: 15, fontWeight: 800, marginTop: 4 }}
+              value={floor}
+              onChange={(e) => setFloor(Math.max(1, Math.floor(Number(e.target.value)) || 1))}
+            />
           </div>
           <div style={{ display: 'flex', gap: 4 }}>
-            <button type="button" className="dofus-btn" style={{ padding: '4px 9px' }} onClick={() => setFloor((f) => Math.max(200, f - 1))}>
+            <button type="button" className="dofus-btn" style={{ padding: '4px 9px' }} onClick={() => setFloor((f) => Math.max(1, f - 1))}>
               -1
             </button>
             <button type="button" className="dofus-btn dofus-btn-primary" style={{ padding: '4px 9px' }} onClick={() => setFloor((f) => f + 1)}>
@@ -148,20 +147,9 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
           </div>
         </div>
 
-        <div className="dodex-surface-quiet" style={{ padding: '12px 14px' }}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--kg-text-dim)', textTransform: 'uppercase' }}>
-            Scaling estimé des monstres
-          </div>
-          <div className="tabular-nums" style={{ fontSize: 21, fontWeight: 800, color: floor >= 325 ? '#fb7185' : floor >= 270 ? '#fbbf24' : '#34d399', marginTop: 2 }}>
-            ~{floorScalePct}%
-          </div>
-          <div style={{ fontSize: 10, color: 'var(--kg-text-muted)' }}>
-            {floor < 270 ? 'Zone farm fluide (focus DPS)' : floor < 330 ? 'Pense aux bonus Vita + Rés' : 'Très haute difficulté — évite les Cauchemars mortels'}
-          </div>
-        </div>
       </div>
 
-      <DreamsRunPanel profileId={profile.id} floor={floor} reflets={reflets} style={archetype} />
+      <DreamsRunPanel key={profile.id} profileId={profile.id} floor={floor} setFloor={setFloor} reflets={reflets} setReflets={setReflets} />
 
       {/* Modifiers Encyclopedia */}
       <div className="dodex-surface-quiet" style={{ padding: 15, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -190,45 +178,26 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(295px, 1fr))', gap: 9 }}>
-          {filteredModifiers.map((m) => {
-            const col = dangerColor(m.danger);
-            return (
-              <div
-                key={m.id}
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: 11,
-                  background: 'rgba(255,255,255,0.025)',
-                  border: `1px solid ${m.danger === 'Mortel' ? 'rgba(244,63,94,0.28)' : 'rgba(255,255,255,0.065)'}`,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: '#fff' }}>{m.name}</span>
-                  <span
-                    style={{
-                      fontSize: 9.5,
-                      fontWeight: 800,
-                      padding: '1.5px 7px',
-                      borderRadius: 99,
-                      background: `${col}1d`,
-                      color: col,
-                      border: `1px solid ${col}44`,
-                    }}
-                  >
-                    {m.tier} · {m.danger}
-                  </span>
-                </div>
-                <div style={{ fontSize: 11, color: '#d7d5e2', lineHeight: 1.4 }}>{m.effect}</div>
-                <div style={{ fontSize: 10.5, color: 'var(--kg-text-muted)', lineHeight: 1.4, paddingTop: 4, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                  <strong style={{ color: '#c4b5fd' }}>Contre :</strong> {m.counter}
-                </div>
-              </div>
-            );
-          })}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(295px, 1fr))', gap: 9, maxHeight: 420, overflowY: 'auto' }}>
+          {filteredModifiers.map((m) => (
+            <div
+              key={m.name}
+              style={{
+                padding: '10px 12px',
+                borderRadius: 11,
+                background: 'rgba(255,255,255,0.025)',
+                border: '1px solid rgba(255,255,255,0.065)',
+                fontSize: 11,
+                lineHeight: 1.4,
+                color: '#d7d5e2',
+              }}
+            >
+              <div style={{ fontSize: 13, fontWeight: 800, color: '#fff', marginBottom: 4 }}>{m.name}</div>
+              {m.text ?? (m.effects
+                ? <>{m.effects.join(' · ')} <em style={{ color: 'var(--kg-text-dim)' }}>(cible et déclencheur inconnus)</em></>
+                : <em style={{ color: 'var(--kg-text-dim)' }}>Effet non décrit dans les données du jeu.</em>)}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -239,46 +208,28 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
             <span className="font-dofus" style={{ fontSize: 14.5, fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 7 }}>
               <Swords size={15} style={{ color: 'var(--kg-accent)' }} />
-              Choix des Boss en Songes
+              Boss : PV et résistances de base ({filteredBosses.length})
             </span>
-            <div style={{ display: 'flex', gap: 4 }}>
-              <ChoicePanel label="Difficulté" value={bossFilter} onSelect={setBossFilter}
-                options={(['Tous','Free Loot','Gérable','À éviter 300+'] as const).map(id => ({id,label:id}))}/>
-            </div>
+            <input type="search" className="dofus-input" style={{ width: 170, fontSize: 11.5 }} aria-label="Chercher un boss" placeholder="Chercher un boss…"
+              value={bossSearch} onChange={(e) => setBossSearch(e.target.value)} />
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 330, overflowY: 'auto' }}>
             {filteredBosses.map((b) => {
-              const col = b.tier === 'Free Loot' ? '#34d399' : b.tier === 'Gérable' ? '#fbbf24' : '#fb7185';
+              const weakest = Math.min(...ELEMENTS.map((e) => b.res[e]));
               return (
-                <div
-                  key={b.name}
-                  style={{
-                    padding: '8px 10px',
-                    borderRadius: 9,
-                    background: 'rgba(255,255,255,0.025)',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 800, color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                      {b.tier === 'Free Loot' ? (
-                        <CheckCircle2 size={12} style={{ color: col }} />
-                      ) : b.tier === 'À éviter 300+' ? (
-                        <AlertTriangle size={12} style={{ color: col }} />
-                      ) : (
-                        <Flame size={12} style={{ color: col }} />
-                      )}
-                      {b.name}
-                    </span>
-                    <span style={{ fontSize: 9.5, fontWeight: 800, color: col }}>{b.tier}</span>
-                  </div>
-                  <div style={{ fontSize: 10.5, color: 'var(--kg-text-muted)', marginTop: 3 }}>{b.reason}</div>
-                  {b.dangerWith && b.dangerWith.length > 0 && (
-                    <div style={{ fontSize: 10, color: '#fda4af', marginTop: 3 }}>
-                      Éviter avec : {b.dangerWith.join(' · ')}
+                <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 9, background: 'rgba(255,255,255,0.025)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                  <img src={b.img} alt="" loading="lazy" style={{ width: 34, height: 34, objectFit: 'contain' }} />
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 800, color: '#fff' }}>
+                      {b.name} <small style={{ fontWeight: 600, color: 'var(--kg-text-dim)' }}>niv. {b.level} · {b.hp.toLocaleString('fr-FR')} PV</small>
                     </div>
-                  )}
+                    <div className="tabular-nums" style={{ fontSize: 10.5, color: 'var(--kg-text-muted)', marginTop: 2 }}>
+                      {isLocked(b) ? 'Invulnérable tant que sa mécanique n’est pas faite' : ELEMENTS.map((e, i) => (
+                        <span key={e} style={b.res[e] === weakest ? { color: '#34d399', fontWeight: 800 } : undefined}>{i > 0 && ' · '}{e} {b.res[e]} %</span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -290,7 +241,7 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
             <span className="font-dofus" style={{ fontSize: 14.5, fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: 7 }}>
               <Shield size={15} style={{ color: 'var(--kg-accent)' }} />
-              Priorités d'achat des Bonus
+              Priorités d'achat des bonus (avis général)
             </span>
             <SectionNav variant="studio-seg-track" label="Archétype">
               {(

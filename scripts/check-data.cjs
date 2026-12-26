@@ -46,14 +46,12 @@ async function main() {
   const errors = [];
   const warnings = [];
 
-  // 1. Objets des stuffs, variantes low-cost comprises.
+  // 1. Objets des stuffs calculés.
   const refs = [];
   for (const stuff of data.META_STUFFS) {
     for (const item of stuff.items) refs.push({ ...item, where: stuff.id, types: data.SLOT_TYPE_IDS[item.slot] });
     for (const dofus of stuff.dofusSlots) refs.push({ ...dofus, where: stuff.id, types: [23, 151, 217] });
   }
-  for (const item of Object.values(data.LOW_COST_ITEM_SWAPS)) refs.push({ ...item, where: 'variante low-cost' });
-  for (const dofus of data.LOW_COST_DOFUS_FALLBACKS) refs.push({ ...dofus, where: 'Dofus low-cost', types: [23, 151, 217] });
 
   const items = await byIds('items', refs.map((r) => r.dofusdbId), '&$select[]=id&$select[]=name&$select[]=level&$select[]=typeId');
   for (const ref of refs) {
@@ -86,14 +84,11 @@ async function main() {
   const sets = await data.fetchItemSetsBatch([...details.values()].map((d) => d.itemSetId).filter((id) => id > 0));
   if (!errors.length) {
     for (const stuff of data.META_STUFFS) {
-      const low = data.buildLowCostVariant(stuff);
-      for (const [label, items, dofus] of [['', stuff.items, stuff.dofusSlots], [' (low-cost)', low.items, low.dofusSlots]]) {
-        const stats = data.computeBuildStats(
-          { level: data.requiredLevel(stuff), items, dofus, parcho: true, investElement: data.investFor(stuff, details) },
-          details, sets,
-        );
-        for (const warning of stats.warnings) warnings.push(`${stuff.id}${label} : ${warning}`);
-      }
+      const stats = data.computeBuildStats(
+        { level: data.requiredLevel(stuff), items: stuff.items, dofus: stuff.dofusSlots, parcho: true, investElement: data.investFor(stuff, details) },
+        details, sets,
+      );
+      for (const warning of stats.warnings) errors.push(`${stuff.id} : ${warning} (relancer scripts/build-stuffs.cjs)`);
       const note = data.elementNote(stuff, details);
       if (note) warnings.push(`${stuff.id} : ${note}`);
     }
