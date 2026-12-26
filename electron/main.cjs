@@ -751,7 +751,7 @@ function applyMotionPreference(win) {
 function createWindow() {
   mainWindow = new BrowserWindow({
     title: 'DODEX',
-    icon: path.join(__dirname, '..', 'assets', 'dodex-icon.png'),
+    icon: path.join(__dirname, '..', 'assets', 'dodex-icon.ico'),
     width: savedBounds.expanded.width,
     height: savedBounds.expanded.height,
     minWidth: 244,
@@ -828,7 +828,7 @@ function createHudWindow() {
 
   hudWindow = new BrowserWindow({
     title: 'DODEX HUD',
-    icon: path.join(__dirname, '..', 'assets', 'dodex-icon.png'),
+    icon: path.join(__dirname, '..', 'assets', 'dodex-icon.ico'),
     x,
     y,
     width: w,

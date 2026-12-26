@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 5 54 54" fill="none">
+  <!-- Icône Windows de DODEX : le cristal de DodexEggLogo.tsx seul, sur fond transparent. -->
+  <defs>
+    <radialGradient id="core"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#a855f7"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+    <linearGradient id="edge" x1="15" y1="7" x2="49" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#f3e8ff"/><stop offset=".5" stop-color="#ecc46a"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
+  </defs>
+  <path d="M32 7 L17 22 L32 33 Z" fill="#f2e4ed"/>
+  <path d="M32 7 L47 22 L32 33 Z" fill="#be81f9"/>
+  <path d="M17 22 L15 41 L32 33 Z" fill="#edc980"/>
+  <path d="M47 22 L49 41 L32 33 Z" fill="#a98370"/>
+  <path d="M15 41 L32 57 V33 Z" fill="#8b6673"/>
+  <path d="M49 41 L32 57 V33 Z" fill="#5e3c77"/>
+  <path d="M32 10 L21 22 H28 Z" fill="#fff" fill-opacity=".55"/>
+  <path d="M32 7 V57 M17 22 L32 33 L47 22 M15 41 L32 33 L49 41" stroke="#fff" stroke-opacity=".3" stroke-width=".6"/>
+  <path d="M32 7 L47 22 L49 41 L32 57 L15 41 L17 22 Z" stroke="url(#edge)" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="32" cy="33" r="9" fill="url(#core)"/>
+  <path d="M32 28 L35.5 33 L32 38 L28.5 33 Z" fill="#fff" fill-opacity=".95"/>
+</svg>

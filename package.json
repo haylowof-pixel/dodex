@@ -38,7 +38,7 @@
           ]
         }
       ],
-      "icon": "assets/dodex-icon.png",
+      "icon": "assets/dodex-icon.ico",
       "artifactName": "DODEX-Setup-${version}.exe"
     },
     "nsis": {
