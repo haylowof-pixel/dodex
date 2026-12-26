@@ -1,7 +1,7 @@
 import { NavRailCrest } from './NavRailCrest';
 import {ChoicePanel} from './EclipseNav';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import { House, Map as MapIcon, BookOpen, Shield, Egg, Moon, Users, Settings, Trophy, History, Ellipsis, Minus, PanelsTopLeft, Plus, Star, X, ArrowDownLeft, Maximize2, Minimize2 } from 'lucide-react';
+import { House, BookOpen, Shield, Egg, Users, Settings, Trophy, History, Ellipsis, Minus, PanelsTopLeft, Plus, Star, X, ArrowDownLeft, Maximize2, Minimize2 } from 'lucide-react';
 import { ChevronLeft, ChevronRight, Coins, Compass, Sparkles, Swords } from './DofusGlyphs';
 import {guides,workshop} from './NavigationItems';
 import {fetchQuestById,fetchItemDetail} from '../services/dofusdb';
@@ -11,7 +11,7 @@ import {DOFUS_ROADMAPS} from '../data/roadmaps';
 import {PROGRESSION_GUIDES} from '../data/progressionGuides';
 import './Desk.css';
 
-export const names={hub:'Accueil',progress:'Progression',atlas:'Carte du monde',dofus:'Guides & Quêtes',dungeons:'Donjons & Boss',stuffs:'Équipements',hunt:'Chasse au trésor',ocre:'Dofus Ocre',wanted:'Avis & Brisage',dreams:'Songes 200',ai:'Oracle IA',profiles:'Personnages',settings:'Paramètres'};
+export const names={hub:'Accueil',progress:'Progression',dofus:'Guides & Quêtes',dungeons:'Donjons & Boss',stuffs:'Équipements',hunt:'Chasse au trésor',ocre:'Dofus Ocre',wanted:'Avis & Brisage',ai:'Oracle IA',profiles:'Personnages',settings:'Paramètres'};
 type Page=keyof typeof names;
 export type Entry={id:string;title:string;subtitle:string;group:string;iconUrl?:string;badge?:string;lines?:string[];time?:number};
 export type Mode='Recherche'|'Favoris'|'Historique';
@@ -20,6 +20,12 @@ export const pages=[...Object.entries(names).map(([id,title])=>page(id,title,'Ru
  ...guides.map(g=>page('dofus/'+g.id,g.label,names.dofus)),...workshop.map(g=>page('stuffs/'+g.id,g.label,names.stuffs))];
 function read<T,>(key:string,fallback:T):T{try{return JSON.parse(localStorage.getItem(key) || 'null')??fallback}catch{return fallback}}
 function write(key:string,data:unknown){try{localStorage.setItem(key,JSON.stringify(data))}catch{/* Session only when storage is full. */}}
+// Favoris et historique enregistrés avant le retrait des pages Songes et Carte.
+const retired=(e:Entry)=>/^(atlas-|dream-|tool-dreams$|page-(atlas|dreams)$)/.test(e.id);
+function readBook(key:string){
+ const book=read(key,{favorites:[] as Entry[],history:[] as Entry[]});
+ return {favorites:book.favorites.filter(e=>!retired(e)),history:book.history.filter(e=>!retired(e))};
+}
 type Pane={entry:Entry;mini:boolean;detached?:boolean};
 export function initialPage(profile:string):Page {
  const saved=read<Page>('dodex.desk.1.'+profile+'.current','hub');
@@ -27,7 +33,7 @@ export function initialPage(profile:string):Page {
 }
 export function useDesk(profile:string,current:Page,go:(p:Page)=>void,sub:string){
  const key='dodex.desk.1.'+profile;
- const [book,setBook]=useState(()=>read(key,{favorites:[] as Entry[],history:[] as Entry[]}));
+ const [book,setBook]=useState(()=>readBook(key));
  const scroll=useRef(new Map<string,number>());
  const tabsKey=key+'.tabs';
  const previous=useRef(current);
@@ -37,7 +43,7 @@ export function useDesk(profile:string,current:Page,go:(p:Page)=>void,sub:string
  const [mode,show]=useState<Mode>('Recherche');
  const path=useRef<Page[]>([current]), index=useRef(0);
  const route=pages.find(p=>p.id==='page-'+current+(sub?'/'+sub:''))!;
- useLayoutEffect(()=>{scroll.current.clear();setBook(read(key,{favorites:[],history:[]}));tab(loadTabs());set([]);path.current=[current];index.current=0},[key]);
+ useLayoutEffect(()=>{scroll.current.clear();setBook(readBook(key));tab(loadTabs());set([]);path.current=[current];index.current=0},[key]);
  function visit(entry:Entry){
    setBook(b=>({...b,history:[{...entry,time:Date.now()},...b.history.filter(x=>x.id!==entry.id)].slice(0,100)}));
  }
@@ -90,7 +96,7 @@ export function useDesk(profile:string,current:Page,go:(p:Page)=>void,sub:string
    panes,remove,raise,minimize,floating,mode,show,marked,star,visit,...book,key,clear:()=>setBook(b=>({...b,history:[]}))};
 }
 export type Desk=ReturnType<typeof useDesk>;
-const tabIcons={hub:House,atlas:MapIcon,dofus:BookOpen,dungeons:Swords,stuffs:Shield,hunt:Compass,ocre:Egg,wanted:Coins,dreams:Moon,ai:Sparkles,profiles:Users,settings:Settings,progress:Trophy};
+const tabIcons={hub:House,dofus:BookOpen,dungeons:Swords,stuffs:Shield,hunt:Compass,ocre:Egg,wanted:Coins,ai:Sparkles,profiles:Users,settings:Settings,progress:Trophy};
 export function Strip({d,open}:{d:Desk;open:(m:Mode)=>void}){
  const ref=useRef<HTMLDivElement>(null);
  const [overflow,edges]=useState({left:false,right:false});

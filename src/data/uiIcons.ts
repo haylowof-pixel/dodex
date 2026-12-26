@@ -18,8 +18,6 @@ export const DOFUS_UI_ICONS = {
   roseDesSables: 'https://api.dofusdb.fr/img/items/50720.png', // Rose des sables
   dofusOcre: 'https://api.dofusdb.fr/img/items/23012.png', // Dofus Ocre (Éternelle Moisson)
   doplon: 'https://api.dofusdb.fr/img/items/148008.png', // Doplon / Aviton officiel (Avis de Recherche)
-  songesInfinis: 'https://api.dofusdb.fr/img/items/148013.png', // Pièce Onirique officielle (Songes Infinis)
-  refletOnirique: 'https://api.dofusdb.fr/img/items/164149.png', // Reflet Onirique officiel (Songes Infinis)
   runeGaPa: 'https://api.dofusdb.fr/img/items/78055.png', // Rune Ga Pa officielle (Forgemagie & Brisage)
   poutchIngball: 'https://api.dofusdb.fr/img/monsters/278.png', // Poutch Ingball officiel (Simulateur DPS)
   hdvBourse: 'https://api.dofusdb.fr/img/items/24243.png', // Bourse de Kamas officielle (Panier HDV & Craft)

@@ -624,7 +624,7 @@ export const BEGINNER_ROADMAP_STAGES: BeginnerStage[] = [
       {
         id: 'st8-m3',
         label: 'Finaliser ton Stuff 200 & attaquer les Songes Infinis',
-        detail: 'Utilise le simulateur Poutch DPS, l’Assistant Forgemagie et l’onglet Songes 200 de DODEX !',
+        detail: 'Utilise le simulateur Poutch DPS et l’Assistant Forgemagie de DODEX !',
       },
     ],
   },

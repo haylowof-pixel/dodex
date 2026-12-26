@@ -130,7 +130,6 @@ button.dd-card {cursor:pointer}
 .dd-places>div {display:flex;align-items:flex-start;flex-direction:column;gap:5px;background:#0003;border:1px solid var(--line);border-radius:9px;padding:6px}
 .dd-places strong {font-size:10.5px;color:var(--kg-highlight)}
 .dd-hud .dd-places .coord-chip {padding:3px 4px!important}
-.dd-hud .dd-places .atlas-open {color:var(--sun);border-color:var(--line);background:var(--mist)}
 .dd-zaap .font-mono-coord {white-space:nowrap;padding:4px 6px;border-radius:6px;background:var(--mist)}
 .dd-hud .dd-build {padding:11px!important}
 .dd-build strong {display:block;font-size:13px;margin:7px 0 10px;line-height:1.35}
@@ -211,10 +210,8 @@ button.dd-card {cursor:pointer}
 .xs-links:empty {display:none}
 .xs-links button {height:22px}
 .xs-links>button:not(.coord-chip) {flex:1 0 auto}
-.xs-links .atlas-link {gap:4px}
 .xs-links img {width:12px;height:12px}
 .xs-links .coord-chip {padding:2px 5px!important;border-radius:7px;color:var(--sun)}
-.xs-links .atlas-open {padding:3px!important}
 .xs-actions {gap:5px}
 .xs-actions button {height:29px;width:32px}
 .xs-actions button.xs-confirm {position:relative;overflow:hidden;flex:1;background:var(--kg-fill);color:var(--kg-on-accent);border-color:var(--kg-highlight);font-size:11.5px;font-weight:800;box-shadow:0 2px 10px color-mix(in srgb,var(--kg-accent) 16%,transparent),inset 0 1px #fff9}
@@ -253,7 +250,6 @@ button.dd-card {cursor:pointer}
 .dd-hud .dd-series-head {background:var(--kg-raised)}
 .dd-hud .dd-series-track span {background:linear-gradient(90deg,var(--kg-secondary),var(--kg-accent));position:relative}
 .dd-hud .dd-series-track span:after {content:"";position:absolute;right:-2px;top:-1px;width:4px;height:4px;rotate:45deg;background:var(--kg-highlight);box-shadow:0 0 5px var(--sun)}
-.dd-hud .dd-locations .atlas-open {background:var(--mist);border-color:var(--line);color:var(--sun)}
 .dd-hud .dd-locations .dofus-btn {padding:4px 6px!important}
 .dd-hud .dd-guide-layout .hud-step-focus-card {background:var(--kg-raised)}
 .dd-hud[data-size=compact] .dd-hud-body {padding:6px!important}

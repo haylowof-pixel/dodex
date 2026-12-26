@@ -788,14 +788,6 @@ body,
   }
 }
 
-@keyframes iconDreamOrbit {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translateY(-2.5px) rotate(12deg) scale(1.08);
-  }
-}
 
 @keyframes iconChestBounce {
   0%, 100% {
@@ -1051,11 +1043,6 @@ body,
 .hud-tab-btn:hover .nav-fx-shield,
 .hud-tab-btn.active .nav-fx-shield {
   animation: iconShieldPulse 2.1s ease-in-out infinite;
-}
-
-.nav-item:hover .nav-fx-dream,
-.nav-item.active .nav-fx-dream {
-  animation: iconDreamOrbit 2.6s ease-in-out infinite;
 }
 
 .nav-item:hover .nav-fx-chest,
@@ -2998,7 +2985,7 @@ select:focus-visible {
   .dofus-btn:enabled:active,.ec-option:active,.ec-trigger:active {scale:.98}
 }
 @media (prefers-reduced-motion:reduce) {
-  :is(.dd-hud,.dofus-panel,.ec-popup,.ds-strip,.pg,.atlas,.dd-settings) *,
+  :is(.dd-hud,.dofus-panel,.ec-popup,.ds-strip,.pg,.dd-settings) *,
   .dofus-btn,.dofus-btn::before,.dofus-btn::after,.anim-fade-up {
     animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;
   }

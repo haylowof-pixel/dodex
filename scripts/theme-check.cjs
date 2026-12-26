@@ -49,25 +49,20 @@ async function audit(i){
   rows.push({label,...row})
  }
  for(let n=0;n<5;n++)await scan('settings/'+await click('.dd-preferences button',n),'.dd-settings')
- for(let n=0;n<12;n++){
+ for(let n=0;n<10;n++){
   const name=await click('.dodex-sidebar .nav-item',n)
   await wait(55)
-  if([0,6,9].includes(n)){
-   for(let j=0;j<({0:4,6:3,9:2})[n];j++){
+  if([0,7].includes(n)){
+   for(let j=0;j<({0:4,7:2})[n];j++){
     const label=await click('.ds-page .studio-seg-tab',j)
     await scan(name+'/'+label,'.ds-page .studio-seg-tab.active')
    }
-  }else if(n===3){
-   for(let j=0;j<3;j++){
-    const label=await click('.atlas aside nav button',j)
-    await scan(name+'/'+label,'.atlas aside nav button[aria-pressed=true]')
-   }
-  }else if([1,2,5,8].includes(n)){
-   const count=[0,6,3,0,0,4,0,0,3][n]
+  }else if([1,2,4,6].includes(n)){
+   const count=[0,6,3,0,4,0,3][n]
    for(let j=0;j<count;j++){
     const label=await click('.ec-nav>button',j)
     await scan(name+'/'+label,'.ec-nav>button[aria-pressed=true]')
-    if(n===5&&await js("list('.ds-page button').some(b=>b.innerText==='Inspection')")){
+    if(n===4&&await js("list('.ds-page button').some(b=>b.innerText==='Inspection')")){
       await js("list('.ds-page button').find(b=>b.innerText==='Inspection').click()")
       await wait(90)
       for(let mode=0;mode<3;mode++){

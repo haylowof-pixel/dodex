@@ -30,7 +30,7 @@ interface HubViewProps {
   activeRoadmap: DofusRoadmap;
   guideFocus: ActiveGuideFocus;
   dofusWindows: DofusWindowInfo[];
-  onNavigate: (tab: 'progress' | 'dofus' | 'beginner' | 'dungeons' | 'stuffs' | 'quests' | 'hunt' | 'ocre' | 'wanted' | 'dreams' | 'ai' | 'profiles' | 'settings') => void;
+  onNavigate: (tab: 'progress' | 'dofus' | 'beginner' | 'dungeons' | 'stuffs' | 'quests' | 'hunt' | 'ocre' | 'wanted' | 'ai' | 'profiles' | 'settings') => void;
   onSelectRoadmap: (id: string) => void;
   onResumeActiveGuide: () => void;
   onChooseQuest: (quest: CurrentQuest | null) => void;
@@ -573,9 +573,6 @@ export const HubView: React.FC<HubViewProps> = ({
               <button type="button" className="dofus-btn" style={{ padding: '4px 9px', fontSize: 10.5 }} onClick={() => onNavigate('wanted')}>
                 <img src={DOFUS_UI_ICONS.doplon} alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Avis & Brisage
               </button>
-              <button type="button" className="dofus-btn" style={{ padding: '4px 9px', fontSize: 10.5 }} onClick={() => onNavigate('dreams')}>
-                <img src={DOFUS_UI_ICONS.songesInfinis} alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Songes 200
-              </button>
               <button type="button" className="dofus-btn" style={{ padding: '4px 9px', fontSize: 10.5 }} onClick={() => onNavigate('hunt')}>
                 <img src={DOFUS_UI_ICONS.treasureChest} alt="" style={{ width: 13, height: 13, objectFit: 'contain' }} /> Chasse au Trésor
               </button>
@@ -610,7 +607,7 @@ export const HubView: React.FC<HubViewProps> = ({
           },
           {
             title: 'Farm & Ocre',
-            desc: 'Chasse au Trésor, 286 Archis Ocre, Avis & Songes 200',
+            desc: 'Chasse au Trésor, 286 Archis Ocre, Avis & Brisage',
             img: DOFUS_UI_ICONS.dofusOcre,
             accent: 'var(--kg-secondary)',
             tab: 'ocre' as const,

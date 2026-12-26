@@ -44,8 +44,7 @@ Auto-Travel 1-clic en ~0.3s · Modèles WebGL Dofus 3 Unity en direct · 14 Guid
   - [10. Assistant Chasse au Trésor & Phorreurs](#10-assistant-chasse-au-trésor--phorreurs)
   - [11. Éternelle Moisson — Suivi des 286 Archimonstres](#11-éternelle-moisson--suivi-des-286-archimonstres)
   - [12. Avis de Recherche, Brisage & Panier HDV Global](#12-avis-de-recherche-brisage--panier-hdv-global)
-  - [13. Assistant Songes Infinis (PvM 200)](#13-assistant-songes-infinis-pvm-200)
-  - [14. Assistant Forgemagie & Calculateur de Puits (Reliquat)](#14-assistant-forgemagie--calculateur-de-puits-reliquat)
+  - [13. Assistant Forgemagie & Calculateur de Puits (Reliquat)](#13-assistant-forgemagie--calculateur-de-puits-reliquat)
 - [Raccourcis Clavier & Mode Overlay](#raccourcis-clavier--mode-overlay)
 - [Développement & Build](#développement--build)
 - [Avertissement légal](#avertissement-légal)
@@ -222,18 +221,7 @@ La boîte à outils Kamas & progression pensée pour le monocompte :
 
 ---
 
-### 13. Assistant Songes Infinis (PvM 200)
-Prépare et sécurise tes runs Songes Infinis :
-- **Comparateur de salles** : boss et modificateur de chaque salle, avec la part de tes dégâts qui passe selon les vraies résistances.
-- **Mémoire de tes combats** : victoires et morts par boss et par modificateur, meilleur étage, historique des runs.
-- **370 modificateurs et 149 boss du jeu**, lus sur DofusDB.
-
-<img src="docs/screenshots/15-dreams-songes.png" alt="Assistant Songes Infinis PvM 200" width="100%" />
-</p>
-
----
-
-### 14. Assistant Forgemagie & Calculateur de Puits (Reliquat)
+### 13. Assistant Forgemagie & Calculateur de Puits (Reliquat)
 Un véritable compagnon d'atelier FM intégré dans **Atelier Équipements → Forgemagie** :
 - **Jauge de Puits (Reliquat) en temps réel** avec déclencheurs rapides `+100 PA`, `+90 PM`, `+51 PO`, `+30 Invo` et console de 17 runes cliquables (SN/EC `-poids`, `Shift+Clic` pour SC) + historique annulable.
 - **Inspecteur de poids d'items DofusDB** : consulte le poids unitaire et total de chaque ligne d'un équipement avant de commencer ta FM.

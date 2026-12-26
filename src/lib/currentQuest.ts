@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react';
 import { DOFUS_ROADMAPS } from '../data/roadmaps';
 import { PROGRESSION_GUIDES } from '../data/progressionGuides';
-import { QUEST_PLACES, type QuestPlace } from '../data/questPlaces';
-import { fetchQuestById } from '../services/dofusdb';
+import { QUEST_PLACES } from '../data/questPlaces';
 import type { ActiveGuideFocus, CharacterProfile, CurrentQuest } from '../types/dofus';
 
 export interface GuideQuest extends CurrentQuest {
@@ -66,29 +64,4 @@ export function questOfFocus(focus: ActiveGuideFocus): CurrentQuest | null {
     name: local?.name ?? '',
     ...(focus.kind === 'roadmap' ? { roadmapId: focus.roadmapId } : { categoryId: focus.categoryId, categoryName: focus.categoryName }),
   };
-}
-
-/** Nom et lieux d'une quête, d'après les données du jeu : déjà connus pour les guides, demandés à DofusDB pour les autres. */
-export function useQuestPlaces(quest: CurrentQuest | null) {
-  const id = quest?.id;
-  const known = id === undefined ? undefined : QUEST_PLACES[id];
-  const [live, setLive] = useState<{ id: number; name: string; places: QuestPlace[] }>();
-  useEffect(() => {
-    if (id === undefined || known) return undefined;
-    let stop = false;
-    fetchQuestById(id)
-      .then((q) => {
-        if (stop) return;
-        setLive({
-          id,
-          name: q.name,
-          places: q.steps.flatMap((s) => s.objectives.flatMap((o) =>
-            o.posX === undefined || o.posY === undefined ? [] : [{ x: o.posX, y: o.posY, name: o.text, detail: o.npcName || o.subAreaName || s.name }])),
-        });
-      })
-      .catch(() => { if (!stop) setLive({ id, name: '', places: [] }); });
-    return () => { stop = true; };
-  }, [id, known]);
-  const info = known ?? (live?.id === id ? live : undefined);
-  return { name: quest?.name || info?.name || (id ? `Quête #${id}` : ''), places: info?.places ?? [], loading: id !== undefined && !info };
 }

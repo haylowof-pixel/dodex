@@ -13,12 +13,10 @@ export function getNavBreadcrumb(activeTab: TabId, guidesSection: GuidesSubSecti
   };
   const map: Record<TabId, { group: string; label: string }> = {
     progress: { group: 'Essentiel',label:'Progression' },
-    atlas: { group: 'Essentiel', label:'Monde des Douze' },
     hub: { group: 'Essentiel', label: 'Accueil' },
     dofus: { group: 'Essentiel', label: `Guides & Quêtes › ${guidesSubLabels[guidesSection]}` },
     dungeons: { group: 'Combat & PvM', label: 'Donjons & Boss' },
     stuffs: { group: 'Combat & PvM', label: 'Équipements' },
-    dreams: { group: 'Combat & PvM', label: 'Songes 200' },
     hunt: { group: 'Farm & Activités', label: 'Chasse au Trésor' },
     ocre: { group: 'Farm & Activités', label: 'Dofus Ocre' },
     wanted: { group: 'Farm & Activités', label: 'Avis & Brisage' },
@@ -82,13 +80,6 @@ export function getAmbientMood(
       primary: '#F59E0B',
       secondary: '#10B981',
       label: 'Avis & Brisage',
-    };
-  }
-  if (activeTab === 'dreams') {
-    return {
-      primary: '#C026D3',
-      secondary: '#A855F7',
-      label: 'Songes Infinis',
     };
   }
   if (activeTab === 'hub' || activeTab === 'stuffs' || activeTab === 'profiles') {

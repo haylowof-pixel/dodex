@@ -115,7 +115,6 @@ export function Sidebar({
           { id: 'hub' as TabId, label: 'Accueil', img: '', isEgg: true, kbd: 'Alt+1', fx: 'nav-fx-egg' },
           { id: 'dofus' as TabId, label: 'Guides & Quêtes', img: DOFUS_UI_ICONS.guidesDofus, kbd: 'Alt+2', fx: 'nav-fx-egg' },
           { id: 'progress' as TabId, label: 'Progression', img: DOFUS_UI_ICONS.trophyGold, kbd: 'Alt+0', fx: 'nav-fx-egg' },
-          { id: 'atlas' as TabId, label: 'Carte du monde', img: DOFUS_UI_ICONS.treasureCompass, kbd: 'Alt+9', fx: 'nav-fx-egg' },
         ].map((item) => {
           const active = activeTab === item.id;
           return (
@@ -162,7 +161,6 @@ export function Sidebar({
         {[
           { id: 'dungeons' as TabId, label: 'Donjons & Boss', img: DOFUS_UI_ICONS.dungeonKey, kbd: 'Alt+3', fx: 'nav-fx-key' },
           { id: 'stuffs' as TabId, label: 'Équipements', img: DOFUS_UI_ICONS.equipmentShield, kbd: 'Alt+4', fx: 'nav-fx-shield' },
-          { id: 'dreams' as TabId, label: 'Songes 200', img: DOFUS_UI_ICONS.songesInfinis, kbd: '', fx: 'nav-fx-dream' },
         ].map((item) => {
           const active = activeTab === item.id;
           return (

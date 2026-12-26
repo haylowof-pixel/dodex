@@ -1,4 +1,4 @@
-export type TabId = 'progress' | 'atlas' | 'hub' | 'dofus' | 'dungeons' | 'stuffs' | 'hunt' | 'ocre' | 'wanted' | 'dreams' | 'ai' | 'profiles' | 'settings';
+export type TabId = 'progress' | 'hub' | 'dofus' | 'dungeons' | 'stuffs' | 'hunt' | 'ocre' | 'wanted' | 'ai' | 'profiles' | 'settings';
 export type AnyNavTarget = TabId | 'beginner' | 'quests';
 
 export interface ToastState {
