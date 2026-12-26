@@ -71,3 +71,14 @@
  .atlas-pane .atlas-rows button:hover {transform:translateX(3px)}
  .atlas .atlas-wide:hover svg,.atlas .atlas-activities button:hover {filter:drop-shadow(0 0 5px color-mix(in srgb,var(--kg-accent) 40%,transparent));transform:translateY(-1px)}
 }
+
+.atlas-route{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
+.atlas-route polyline{fill:none;stroke:#ffd24a;stroke-width:2.5;stroke-dasharray:7 7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffb300aa)}
+.atlas .atlas-dot[data-type=Parcours]{width:30px;height:30px;background:#2a2108;border-width:2px;color:#ffe28c;font-size:15px;z-index:3;box-shadow:0 0 14px #ffc83c88,0 3px 7px #000b}
+.atlas-route-btn{color:#ffe28c!important;border-color:#ffd24a88!important}
+@media (prefers-reduced-motion:no-preference){
+ html:not(.ec-lite) .atlas-route polyline{animation:atlasRouteFlow 1.2s linear infinite}
+ html:not(.ec-lite) .atlas .atlas-dot[data-type=Parcours]{animation:atlasNextPulse 1.8s ease-in-out infinite}
+}
+@keyframes atlasRouteFlow{to{stroke-dashoffset:-14}}
+@keyframes atlasNextPulse{0%,100%{box-shadow:0 0 8px #ffc83c66,0 3px 7px #000b}50%{box-shadow:0 0 22px #ffc83cdd,0 3px 7px #000b}}

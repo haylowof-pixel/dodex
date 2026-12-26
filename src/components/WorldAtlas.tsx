@@ -12,7 +12,7 @@ import {fetchOcreMonsters} from '../services/dofusdb';
 import atlas from '../data/atlas.json';
 import './WorldAtlas.css';
 
-const categories:Record<string,[string,string]>={Zaaps:['✧','#70e7ee'],Donjons:['⚔','#ff9976'],Quêtes:['!','#ffe28c'],Avis:['◎','#ff86ab'],Archimonstres:['✦','#c49aff'],Repères:['★','#ffc15a']};
+const categories:Record<string,[string,string]>={Zaaps:['✧','#70e7ee'],Donjons:['⚔','#ff9976'],Parcours:['➤','#ffd24a'],Dofus:['◈','#ff9f43'],Quêtes:['!','#ffe28c'],Avis:['◎','#ff86ab'],Archimonstres:['✦','#c49aff'],Repères:['★','#ffc15a']};
 const base:Spot[]=[
  ...DOFUS_ZAAPS.map(p=>({...p,type:'Zaaps',detail:p.region})),
  ...atlas.dungeons.map(d=>{
@@ -20,7 +20,8 @@ const base:Spot[]=[
    return {...d,type:'Donjons',boss:boss?.id??'live:'+d.id,detail:(boss?boss.name+' · ':'')+'Niv. '+d.level};
  }),
  ...WANTED_MONSTERS.flatMap(w=>[{...w.spawnCoord,type:'Avis',name:w.name,detail:'Zone indicative · '+w.subarea},{...w.questCoord,type:'Quêtes',name:w.questCoord.npc,detail:'Avis · '+w.name}]),
- ...[...DOFUS_ROADMAPS,...PROGRESSION_GUIDES].flatMap(g=>g.phases.flatMap(p=>p.quests.flatMap(q=>q.steps.flatMap(s=>(s.coords??[]).map(c=>({...c,type:'Quêtes',name:s.npcName||c.label||q.name,quest:q.dofusdbId,detail:q.name+' · '+s.title})))))),
+ ...DOFUS_ROADMAPS.flatMap(g=>g.phases.flatMap(p=>p.quests.flatMap(q=>q.steps.flatMap(s=>(s.coords??[]).map(c=>({...c,type:'Dofus',name:s.npcName||c.label||q.name,quest:q.dofusdbId,detail:g.name+' · '+q.name+' · '+s.title})))))),
+ ...PROGRESSION_GUIDES.flatMap(g=>g.phases.flatMap(p=>p.quests.flatMap(q=>q.steps.flatMap(s=>(s.coords??[]).map(c=>({...c,type:'Quêtes',name:s.npcName||c.label||q.name,quest:q.dofusdbId,detail:q.name+' · '+s.title})))))),
 ];
 const labels:Spot[]=zones.map(z=>({x:z.x,y:z.y,type:'Zone',name:z.name,zone:z.id,detail:z.region+' · Niv. '+z.level}));
 const dist=(a:XY,b:XY)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -32,7 +33,13 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
  const [pins,pin]=useState<Spot[]>(()=>read(store+'.pins',[]));
  const [activity,setActivity]=useState('Donjons');
  const [view,move]=useState<View>(()=>read(store+'.view',home));
- const [enabled,enable]=useState<string[]>(()=>read(store+'.layers',['Zaaps','Repères']));
+ const [enabled,enable]=useState<string[]>(()=>read(store+'.layers',['Zaaps','Repères','Parcours']));
+ // Le calque « Parcours » (tes prochaines étapes) est ajouté une seule fois pour tout le monde.
+ useEffect(()=>{
+   if(read(store+'.parcours',false))return;
+   try{localStorage.setItem(store+'.parcours','true')}catch{/* stockage indisponible */}
+   enable(l=>l.includes('Parcours')?l:[...l,'Parcours']);
+ },[]);
  const [query,search]=useState('');
  const [selected,select]=useState<Spot>();
  const [hover,point]=useState<XY>();
@@ -70,8 +77,15 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
   }).catch(()=>{if(!stop)message('Bestiaire indisponible')});
   return ()=>{stop=true};
  },[enabled]);
- const all=useMemo(()=>[...pins,...base,...arch],[pins,arch]);
- const visible=useMemo(()=>all.filter(p=>enabled.includes(p.type)),[all,enabled]);
+ // Prochaines étapes du guide en cours : repères numérotés reliés par une ligne sur la carte.
+ const route=useMemo(()=>guide.phases.flatMap(phase=>phase.quests)
+   .filter(q=>!character.completedQuestIds.includes(q.dofusdbId))
+   .flatMap(q=>q.steps.filter(step=>!character.completedStepIds.includes(step.id))
+     .flatMap(step=>(step.coords??[]).slice(0,1).map(c=>({...c,name:step.npcName||c.label||q.name,type:'Parcours',quest:q.dofusdbId,detail:q.name+' · '+step.title}))))
+   .slice(0,5).map((p,i)=>({...p,num:i+1})),[guide,character.completedQuestIds,character.completedStepIds]);
+ const all=useMemo(()=>[...route,...pins,...base,...arch],[route,pins,arch]);
+ // Les quêtes déjà terminées ne polluent plus la carte.
+ const visible=useMemo(()=>all.filter(p=>enabled.includes(p.type)&&!(p.type!=='Parcours'&&p.quest&&character.completedQuestIds.includes(p.quest))),[all,enabled,character.completedQuestIds]);
  const matches=useMemo(()=>{
    const q=norm(query.trim());if(!q)return [];
    const m=q.match(/^\[?\s*(-?\d{1,3})\s*[,; ]\s*(-?\d{1,3})\s*\]?$/);
@@ -137,6 +151,7 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
     {query&&<button onClick={()=>search('')} aria-label="Effacer"><X size={14}/></button>}
     {query&&<div>{matches.length?rows(matches):<p>Aucun lieu trouvé</p>}</div>}
    </div>
+   {route.length>0&&<button className="atlas-route-btn" onClick={()=>{if(route.length>1)fit(route);else focus(route[0]);search('')}}><Navigation size={14}/> Mon parcours</button>}
    <button onClick={()=>{fit([{x:-89,y:-93},{x:44,y:72}]);search('')}}><Maximize2 size={14}/> Vue globale</button>
   </header>
   <div className="atlas-body">
@@ -154,10 +169,13 @@ export default function WorldAtlas({character,guide,consume,profile,target,onTra
     onPointerLeave={()=>point(undefined)}
     onPointerUp={e=>{if(drag.current&&!drag.current.moved){const p=cell(e);focus({...p,name:tiles.get(key(p))?.name||'Repère',type:'Lieu'},false)}drag.current=undefined}}>
     <canvas ref={canvas}/>
-    {groups.map(({p,list,left,top})=><button key={key(p)} title={p.name+' '+coord(p)+(list.length>1?' · '+list.length+' lieux':'')}
+    {enabled.includes('Parcours')&&route.length>1&&<svg className="atlas-route" width={w} height={h} aria-hidden="true">
+      <polyline points={route.map(p=>{const q=project(p);return q.left+','+q.top}).join(' ')}/>
+    </svg>}
+    {groups.map(({p,list,left,top})=><button key={key(p)} data-type={p.type} title={p.name+' '+coord(p)+(list.length>1?' · '+list.length+' lieux':'')}
       className="atlas-dot" style={{left,top,'--tint':categories[p.type][1]} as React.CSSProperties}
       onClick={()=>{if(list.length>1){setCluster(list);setPanel('Lieu')}else{setCluster([]);focus(p,false)}}}>
-      {list.length>1?list.length:categories[p.type][0]}</button>)}
+      {p.type==='Parcours'?(p as Spot&{num?:number}).num:list.length>1?list.length:categories[p.type][0]}</button>)}
     {selected&&<div className="atlas-target" style={project(selected)}/>}
     <div className="atlas-tools">
       <button title="Zoom avant" onClick={()=>zoom(1.3)}><Plus/></button><button title="Zoom arrière" onClick={()=>zoom(1/1.3)}><Minus/></button>

@@ -11,6 +11,7 @@ import {
   DreamModifier,
 } from '../data/dreamsData';
 import { CoordChip } from './CoordChip';
+import { DreamsRunPanel } from './DreamsRunPanel';
 
 interface DreamsViewProps {
   profile: CharacterProfile;
@@ -159,6 +160,8 @@ export const DreamsView: React.FC<DreamsViewProps> = ({ profile, onTravel }) => 
           </div>
         </div>
       </div>
+
+      <DreamsRunPanel profileId={profile.id} floor={floor} reflets={reflets} style={archetype} />
 
       {/* Modifiers Encyclopedia */}
       <div className="dodex-surface-quiet" style={{ padding: 15, display: 'flex', flexDirection: 'column', gap: 12 }}>
