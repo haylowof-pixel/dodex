@@ -318,9 +318,9 @@ export function Sidebar({
               </button>
             </div>
 
-            {/* Ultra-Clean 5x2 Cohesive Accent Dots */}
+            {/* Compact 6x4 Cohesive Accent Dots (24 Themes) */}
             <FilterGroup mini label="Thème rapide"
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, justifyItems: 'center' }}
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 5, justifyItems: 'center' }}
               onMouseLeave={() => setHoveredThemeName(null)}
             >
               {THEME_PRESETS.map((th) => {
@@ -340,8 +340,8 @@ export function Sidebar({
                       setAdaptiveAmbiance(false);
                     }}
                     style={{
-                      width: 22,
-                      height: 22,
+                      width: 20,
+                      height: 20,
                       borderRadius: 99,
                       background:
                         th.id === 'obsidian-rose'
@@ -349,7 +349,7 @@ export function Sidebar({
                           : `linear-gradient(135deg, ${th.accent} 0%, ${th.secondary} 100%)`,
                       border: isCurrent ? '2px solid #ffffff' : th.id === 'obsidian-rose' ? '1.5px solid rgba(255,255,255,0.5)' : '1px solid rgba(255,255,255,0.22)',
                       cursor: 'pointer',
-                      transform: isCurrent ? 'scale(1.12)' : 'scale(1)',
+                      transform: isCurrent ? 'scale(1.14)' : 'scale(1)',
                       boxShadow: isCurrent ? `0 0 9px ${th.borderGlow}` : 'none',
                       transition: 'transform 0.12s ease, box-shadow 0.14s ease',
                     }}

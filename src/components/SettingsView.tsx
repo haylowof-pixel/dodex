@@ -12,7 +12,7 @@ import { forgetAccountSync } from '../services/accountSync';
 import type { AccountSync } from '../hooks/useAccountSync';
 import { AccountPanel } from './AccountPanel';
 import { OracleSettings } from './OracleSettings';
-import { getThemePreset, THEME_PRESETS } from '../data/themes';
+import { getThemePreset, THEME_CATEGORIES, THEME_PRESETS, type ThemeCategory } from '../data/themes';
 import { DEFAULT_KEYBINDS, eventToAccelerator, KEYBIND_ACTIONS, loadKeybinds, pushKeybinds, saveKeybinds, type Keybinds } from '../lib/keybinds';
 
 interface SettingsViewProps {
@@ -49,6 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onInstallUpdate,
 }) => {
   const [previewThemeId, setPreviewThemeId] = useState<string | null>(null);
+  const [themeCat, setThemeCat] = useState<ThemeCategory | 'all'>('all');
   const [binds, setBinds] = useState<Keybinds>(() => loadKeybinds());
   const [capturing, setCapturing] = useState<string | null>(null);
   const [refused, setRefused] = useState<string[]>([]);
@@ -242,38 +243,90 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               {settings.accentColor.toLowerCase() === getThemePreset(settings.themePreset).accent.toLowerCase() ? getThemePreset(settings.themePreset).name : 'Personnalisé'}
             </span>
           </div>
-          <label
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: 11,
-              fontWeight: 600,
-              cursor: 'pointer',
-              color: 'var(--kg-text-muted)',
-              padding: '3px 8px',
-              borderRadius: 8,
-              background: 'rgba(255,255,255,0.035)',
-              border: '1px solid rgba(255,255,255,0.07)',
-            }}
-            title="Choisir une couleur d'accent libre"
-          >
-            <input
-              type="color"
-              value={settings.accentColor}
-              onChange={(e) =>
-                onUpdateSettings({
-                  accentColor: e.target.value,
-                  secondaryColor: e.target.value,
-                })
-              }
-              style={{ width: 18, height: 18, border: 'none', background: 'transparent', cursor: 'pointer' }}
-            />
-            Perso
-          </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: 11,
+                fontWeight: 600,
+                cursor: 'pointer',
+                color: 'var(--kg-text-muted)',
+                padding: '3px 8px',
+                borderRadius: 8,
+                background: 'rgba(255,255,255,0.035)',
+                border: '1px solid rgba(255,255,255,0.07)',
+              }}
+              title="Choisir une couleur principale libre"
+            >
+              <input
+                type="color"
+                value={settings.accentColor}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    accentColor: e.target.value,
+                  })
+                }
+                style={{ width: 18, height: 18, border: 'none', background: 'transparent', cursor: 'pointer' }}
+              />
+              Accent
+            </label>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: 11,
+                fontWeight: 600,
+                cursor: 'pointer',
+                color: 'var(--kg-text-muted)',
+                padding: '3px 8px',
+                borderRadius: 8,
+                background: 'rgba(255,255,255,0.035)',
+                border: '1px solid rgba(255,255,255,0.07)',
+              }}
+              title="Choisir une couleur secondaire libre (dégradés & halos)"
+            >
+              <input
+                type="color"
+                value={settings.secondaryColor || settings.accentColor}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    secondaryColor: e.target.value,
+                  })
+                }
+                style={{ width: 18, height: 18, border: 'none', background: 'transparent', cursor: 'pointer' }}
+              />
+              Secondaire
+            </label>
+          </div>
         </div>
 
-        {/* Clean 5x2 Tri-Tone Jewel Swatch Grid */}
+        {/* Category filter tabs for 24 curated themes */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={`dofus-btn ${themeCat === 'all' ? 'dofus-btn-primary' : ''}`}
+            style={{ padding: '4px 10px', fontSize: 11 }}
+            onClick={() => setThemeCat('all')}
+          >
+            Tous ({THEME_PRESETS.length})
+          </button>
+          {THEME_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={`dofus-btn ${themeCat === cat.id ? 'dofus-btn-primary' : ''}`}
+              style={{ padding: '4px 10px', fontSize: 11 }}
+              onClick={() => setThemeCat(cat.id)}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Clean Tri-Tone Jewel Swatch Grid */}
         <FilterGroup label="Thème de l’interface"
           style={{
             display: 'grid',
@@ -281,7 +334,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             gap: 7,
           }}
         >
-          {THEME_PRESETS.map((preset) => {
+          {THEME_PRESETS.filter((p) => themeCat === 'all' || p.category === themeCat).map((preset) => {
             const active = settings.themePreset === preset.id && settings.accentColor.toLowerCase() === preset.accent.toLowerCase();
             return (
               <button

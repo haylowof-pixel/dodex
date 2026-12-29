@@ -193,7 +193,20 @@ export type ThemePresetId =
   | 'enutrosor-gold'
   | 'ecaflipus-neon'
   | 'frigost-glacier'
-  | 'midnight-slate';
+  | 'midnight-slate'
+  | 'cuivre-forge'
+  | 'velours-bordeaux'
+  | 'minuit-saphir'
+  | 'dofus-ocre'
+  | 'dofus-turquoise'
+  | 'dofus-ivoire'
+  | 'dofus-ebene'
+  | 'bonta-celeste'
+  | 'sufokia-abysses'
+  | 'sram-ombre'
+  | 'cyber-tokyo'
+  | 'foret-matcha'
+  | 'nuit-nordique';
 
 export type OverlayMode = 'expanded' | 'hud';
 
