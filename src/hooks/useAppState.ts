@@ -124,6 +124,8 @@ export function useAppState() {
     root.style.setProperty('--kg-bg-elevated', preset.bgElevated);
     root.style.setProperty('--kg-surface-alpha', String(settings.surfaceOpacity));
     root.style.setProperty('--kg-scale', String(settings.uiScale));
+    const auroraSaved = localStorage.getItem('dodex_aurora_strength') || '1.15';
+    root.style.setProperty('--kg-aurora-strength', auroraSaved);
 
   }, [settings]);
 

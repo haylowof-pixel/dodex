@@ -50,6 +50,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const [previewThemeId, setPreviewThemeId] = useState<string | null>(null);
   const [themeCat, setThemeCat] = useState<ThemeCategory | 'all'>('all');
+  const [auroraStrength, setAuroraStrength] = useState<string>(() => localStorage.getItem('dodex_aurora_strength') || '1.15');
+  const applyAuroraStrength = (val: string) => {
+    setAuroraStrength(val);
+    localStorage.setItem('dodex_aurora_strength', val);
+    document.documentElement.style.setProperty('--kg-aurora-strength', val);
+  };
   const [binds, setBinds] = useState<Keybinds>(() => loadKeybinds());
   const [capturing, setCapturing] = useState<string | null>(null);
   const [refused, setRefused] = useState<string[]>([]);
@@ -303,27 +309,70 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Category filter tabs for 24 curated themes */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className={`dofus-btn ${themeCat === 'all' ? 'dofus-btn-primary' : ''}`}
-            style={{ padding: '4px 10px', fontSize: 11 }}
-            onClick={() => setThemeCat('all')}
-          >
-            Tous ({THEME_PRESETS.length})
-          </button>
-          {THEME_CATEGORIES.map((cat) => (
+        {/* Category filter tabs + Ambiance Intensity switch */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
             <button
-              key={cat.id}
               type="button"
-              className={`dofus-btn ${themeCat === cat.id ? 'dofus-btn-primary' : ''}`}
+              className={`dofus-btn ${themeCat === 'all' ? 'dofus-btn-primary' : ''}`}
               style={{ padding: '4px 10px', fontSize: 11 }}
-              onClick={() => setThemeCat(cat.id)}
+              onClick={() => setThemeCat('all')}
             >
-              {cat.label}
+              Tous ({THEME_PRESETS.length})
             </button>
-          ))}
+            {THEME_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`dofus-btn ${themeCat === cat.id ? 'dofus-btn-primary' : ''}`}
+                style={{ padding: '4px 10px', fontSize: 11 }}
+                onClick={() => setThemeCat(cat.id)}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 3,
+              padding: 3,
+              borderRadius: 9,
+              background: 'rgba(0,0,0,0.34)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
+            title="Intensité des fonds dégradés et aurores du thème"
+          >
+            <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--kg-text-muted)', padding: '0 6px' }}>Aurore</span>
+            {(
+              [
+                { val: '0.45', label: 'Subtile' },
+                { val: '0.85', label: 'Équilibrée' },
+                { val: '1.15', label: 'Immersive' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.val}
+                type="button"
+                onClick={() => applyAuroraStrength(opt.val)}
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  padding: '3px 8px',
+                  borderRadius: 6,
+                  border: 'none',
+                  cursor: 'pointer',
+                  background: auroraStrength === opt.val ? 'var(--kg-accent)' : 'transparent',
+                  color: auroraStrength === opt.val ? 'var(--kg-on-accent, #08080c)' : 'var(--kg-text-muted)',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Clean Tri-Tone Jewel Swatch Grid */}
