@@ -12,6 +12,7 @@ const { createAccountBridge, registerAccountIpc } = require('./account-bridge.cj
 const { createLocalAi } = require('./local-ai.cjs');
 const { createDiscordRpc } = require('./discordRpc.cjs');
 const localAiCatalog = require('./local-ai-catalog.json');
+const { createHudFocus } = require('./hud-focus.cjs');
 
 const GITHUB_REPO = 'haylowof-pixel/dodex';
 const GITHUB_LATEST_RELEASE_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
@@ -374,6 +375,12 @@ let isQuitting = false;
 let minimizeToTray = false;
 const discordRpc = createDiscordRpc();
 let hudApplyingPreset = false;
+const hudFocus = createHudFocus({
+  windows: () => [hudWindow, hintBubbleWindow],
+  // HUD caché : ses touches (Alt+Gauche…) sont rendues aux autres logiciels.
+  onHide: (w) => { if (w === hudWindow) setHudShortcuts(false); },
+  onShow: (w) => { if (w === hudWindow) setHudShortcuts(true); },
+});
 // Épingle de la grande fenêtre (réglage de l'utilisateur). Le HUD, lui, reste toujours au premier plan.
 let mainPinned = true;
 let lastHudPos = null;
@@ -420,6 +427,7 @@ const HELPER_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
 Add-Type @"
 using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -516,6 +524,35 @@ public static class UnityInputBridge {
     return GetForegroundWindow() == targetHwnd;
   }
 
+  // Signale quelle application passe devant : DODEX, Dofus ou une autre.
+  public static void WatchForeground(uint appPid) {
+    Thread t = new Thread(() => {
+      IntPtr last = IntPtr.Zero;
+      while (true) {
+        IntPtr hwnd = GetForegroundWindow();
+        if (hwnd != IntPtr.Zero && hwnd != last) {
+          last = hwnd;
+          uint pid;
+          GetWindowThreadProcessId(hwnd, out pid);
+          string front = "other";
+          if (pid == appPid) front = "dodex";
+          else {
+            try {
+              using (Process p = Process.GetProcessById((int)pid)) {
+                if (p.ProcessName.StartsWith("Dofus", StringComparison.OrdinalIgnoreCase)) front = "dofus";
+              }
+            } catch { }
+          }
+          Console.Out.WriteLine("FRONT " + front);
+          Console.Out.Flush();
+        }
+        Thread.Sleep(150);
+      }
+    });
+    t.IsBackground = true;
+    t.Start();
+  }
+
   public static void SendKeyRaw(ushort vk, bool keyUp) {
     ushort scan = (ushort)MapVirtualKey(vk, 0);
     INPUT[] inp = new INPUT[1];
@@ -550,6 +587,7 @@ public static class UnityInputBridge {
 
 [Console]::Out.WriteLine("READY")
 [Console]::Out.Flush()
+[UnityInputBridge]::WatchForeground(${process.pid})
 
 while ($true) {
   $line = [Console]::In.ReadLine()
@@ -647,6 +685,10 @@ function startInputHelper() {
       pumpHelperQueue();
       return;
     }
+    if (trimmed.startsWith('FRONT ')) {
+      hudFocus.setFront(trimmed.slice(6));
+      return;
+    }
     if (activeRequest) {
       const req = activeRequest;
       activeRequest = null;
@@ -663,6 +705,7 @@ function startInputHelper() {
   helperProc.on('exit', () => {
     helperProc = null;
     helperReady = false;
+    hudFocus.setFront('unknown');
     if (activeRequest) {
       clearTimeout(activeRequest.timer);
       activeRequest.resolve({ status: 'error', error: 'Helper redémarré' });
@@ -848,7 +891,7 @@ function setupTray() {
     };
     const menu = Menu.buildFromTemplate([
       { label: 'Afficher DODEX', click: showMain },
-      { label: 'Ouvrir / Fermer le HUD', click: () => toggleHudWindow() },
+      { label: 'Ouvrir / Fermer le HUD', click: () => toggleHudWindow(false) },
       { type: 'separator' },
       {
         label: 'Quitter DODEX',
@@ -875,6 +918,8 @@ function setupTray() {
 function createHudWindow() {
   if (hudWindow && !hudWindow.isDestroyed()) {
     if (!hudWindow.isVisible()) hudWindow.show();
+    hudFocus.forget(hudWindow);
+    setHudShortcuts(true);
     hudWindow.focus();
     return hudWindow;
   }
@@ -937,6 +982,7 @@ function createHudWindow() {
   });
   win.webContents.on('did-finish-load', () => applyMotionPreference(win));
   win.on('closed', () => {
+    hudFocus.forget(win);
     if (hudWindow === win) hudWindow = null;
     currentMode = 'expanded';
     isClickThrough = false;
@@ -993,11 +1039,13 @@ function toggleAllWindows() {
   if (!wins.length) return;
   const anyVisible = wins.some((w) => w.isVisible());
   for (const w of wins) {
+    hudFocus.forget(w);
     if (anyVisible) {
       w.hide();
     } else {
       w.show();
       if (w === hudWindow || mainPinned) w.setAlwaysOnTop(true, 'screen-saver');
+      if (w === hudWindow) setHudShortcuts(true);
     }
   }
 }
@@ -1023,7 +1071,7 @@ function applyKeybinds(requested) {
   keybinds = next;
   const failed = [];
   const seen = new Set();
-  const handlers = { toggleAll: toggleAllWindows, toggleHud: toggleHudWindow, clickThrough: toggleClickThrough };
+  const handlers = { toggleAll: toggleAllWindows, toggleHud: () => toggleHudWindow(), clickThrough: toggleClickThrough };
   for (const [id, handler] of Object.entries(handlers)) {
     const keys = keybinds[id];
     if (seen.has(keys.toLowerCase()) || !tryRegister(keys, handler)) failed.push(id);
@@ -1042,8 +1090,9 @@ function registerShortcuts() {
   applyKeybinds(keybinds);
 }
 
-function toggleHudWindow() {
-  if (hudWindow && !hudWindow.isDestroyed()) {
+// Au clavier, un HUD caché parce que Dofus n'est pas devant réapparaît au lieu de se fermer.
+function toggleHudWindow(reveal = true) {
+  if (hudWindow && !hudWindow.isDestroyed() && !(reveal && hudFocus.isHidden(hudWindow))) {
     hudWindow.close();
   } else {
     createHudWindow();
@@ -1139,6 +1188,8 @@ app.whenReady().then(async () => {
     minimizeToTray = Boolean(flag);
     return minimizeToTray;
   });
+
+  ipcMain.handle('window:set-hud-only-dofus', (_e, flag) => hudFocus.setEnabled(flag));
 
   ipcMain.handle('discord:set-enabled', (_e, flag) => {
     return discordRpc.setEnabled(Boolean(flag));

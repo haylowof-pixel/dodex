@@ -136,6 +136,7 @@ export function useAppState() {
       window.krosmoAPI.setAlwaysOnTop(settings.alwaysOnTop);
       window.krosmoAPI.setZoom?.(settings.uiScale);
       window.krosmoAPI.setMinimizeToTray?.(Boolean(settings.minimizeToTray));
+      window.krosmoAPI.setHudOnlyOnDofus?.(settings.hudOnlyOnDofus !== false);
       window.krosmoAPI.setDiscordRpcEnabled?.(Boolean(settings.discordRpcEnabled));
     }
   }, [settings]);

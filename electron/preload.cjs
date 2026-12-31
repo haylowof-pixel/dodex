@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('krosmoAPI', {
   setClickThrough: (flag) => ipcRenderer.invoke('window:set-click-through', flag),
   setRespectReducedMotion: (flag) => ipcRenderer.invoke('window:set-respect-motion', flag),
   setMinimizeToTray: (flag) => ipcRenderer.invoke('window:set-minimize-to-tray', flag),
+  setHudOnlyOnDofus: (flag) => ipcRenderer.invoke('window:set-hud-only-dofus', flag),
   setDiscordRpcEnabled: (flag) => ipcRenderer.invoke('discord:set-enabled', flag),
   setDiscordActivity: (payload) => ipcRenderer.invoke('discord:set-activity', payload),
   getDiscordRpcStatus: () => ipcRenderer.invoke('discord:get-status'),

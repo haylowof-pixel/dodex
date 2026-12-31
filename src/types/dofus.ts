@@ -226,6 +226,7 @@ export interface AppSettings {
   aiModel: string;
   ollamaUrl: string;
   minimizeToTray?: boolean;
+  hudOnlyOnDofus?: boolean;
   discordRpcEnabled?: boolean;
 }
 
@@ -435,6 +436,7 @@ export interface KrosmoAPI {
   setClickThrough: (flag: boolean) => Promise<boolean>;
   setRespectReducedMotion?: (flag: boolean) => Promise<boolean>;
   setMinimizeToTray?: (flag: boolean) => Promise<boolean>;
+  setHudOnlyOnDofus?: (flag: boolean) => Promise<boolean>;
   setDiscordRpcEnabled?: (flag: boolean) => Promise<{ enabled: boolean; connected: boolean }>;
   setDiscordActivity?: (payload: { details: string; state: string } | null) => Promise<boolean>;
   getDiscordRpcStatus?: () => Promise<{ enabled: boolean; connected: boolean }>;

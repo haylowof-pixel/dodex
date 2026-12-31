@@ -409,6 +409,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   aiModel: 'gemini-2.5-flash',
   ollamaUrl: 'http://localhost:11434',
   minimizeToTray: false,
+  hudOnlyOnDofus: true,
   discordRpcEnabled: false,
 };
 

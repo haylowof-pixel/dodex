@@ -507,6 +507,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <label className="dodex-setting-row">
             <input
               type="checkbox"
+              checked={settings.hudOnlyOnDofus !== false}
+              onChange={(e) => onUpdateSettings({ hudOnlyOnDofus: e.target.checked })}
+            />
+            <span><strong>HUD seulement sur Dofus</strong> — le HUD se cache quand tu passes sur une autre fenêtre et revient avec le jeu</span>
+          </label>
+          <label className="dodex-setting-row">
+            <input
+              type="checkbox"
               checked={respectOsMotion}
               onChange={(e) => {
                 setRespectOsMotion(e.target.checked);
