@@ -44,7 +44,7 @@ p { text-wrap: pretty; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 .ouverture .menu-prix, .fin .menu-prix { margin: 22px 0 0; font-size: 15px; color: #b9bdb7; }
 
-.hud { position: absolute; z-index: 3; right: max(7vw, 40px); top: 50%; width: var(--l, 350px); translate: var(--x, 0px) calc(var(--y, 0px) - 50%); user-select: none; -webkit-user-select: none; }
+.hud { position: absolute; z-index: 3; right: max(7vw, 40px); top: 50%; width: var(--l, clamp(350px, 21.5vw, 420px)); translate: var(--x, 0px) calc(var(--y, 0px) - 50%); user-select: none; -webkit-user-select: none; }
 .hud > img { width: 100%; border-radius: 13px; box-shadow: 0 34px 90px #000000c9, 0 0 0 1px #000; user-select: none; -webkit-user-drag: none; }
 .hud .barre { position: absolute; inset: 0 0 auto; height: 8.5%; width: 68%; cursor: grab; touch-action: none; }
 .hud.prise .barre { cursor: grabbing; }
@@ -89,9 +89,9 @@ kbd { font: 600 .86em Inter, sans-serif; padding: 2px 7px; border-radius: 6px; b
 /* La chasse, de nouveau dans le jeu */
 .chasse { min-height: 780px; margin-top: clamp(110px, 13vw, 200px); }
 .chasse .scene { object-position: 0 0; transform: scale(1.34); transform-origin: 100% 12%; }
-.chasse::after { background: linear-gradient(270deg, #000 6%, #000000db 32%, #00000052 56%, transparent 74%), linear-gradient(0deg, #000 0, transparent 22%), linear-gradient(180deg, #000 0, transparent 22%); }
+.chasse::after { background: linear-gradient(270deg, #000 21%, #000000e6 34%, #00000052 57%, transparent 74%), linear-gradient(0deg, #000 0, transparent 22%), linear-gradient(180deg, #000 0, transparent 22%); }
 .chasse .texte { justify-self: end; width: min(520px, 44vw); margin-right: var(--marge); }
-.chasse > .pose { position: absolute; left: clamp(40px, 13vw, 250px); top: 50%; translate: 0 -50%; width: 360px; border-radius: 13px; box-shadow: 0 34px 90px #000000d0; }
+.chasse > .pose { position: absolute; left: clamp(40px, 13vw, 250px); top: 50%; translate: 0 -50%; width: clamp(350px, 20vw, 400px); border-radius: 13px; box-shadow: 0 34px 90px #000000d0; }
 
 .pile { position: relative; margin-top: 66px; padding-bottom: 12%; }
 .pile .cadre:first-child { width: 80%; }
