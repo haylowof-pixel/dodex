@@ -23,6 +23,7 @@ interface DofusPickerProps {
   align?: 'left' | 'right';
   maxMenuHeight?: number;
   width?: number | string;
+  ariaLabel?: string;
 }
 
 export const DofusPicker: React.FC<DofusPickerProps> = ({
@@ -35,9 +36,15 @@ export const DofusPicker: React.FC<DofusPickerProps> = ({
   align = 'left',
   maxMenuHeight = 290,
   width = '100%',
+  ariaLabel,
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
+
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const [computedMaxListH, setComputedMaxListH] = useState<number>(maxMenuHeight);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -85,7 +92,14 @@ export const DofusPicker: React.FC<DofusPickerProps> = ({
       }
     };
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') return close();
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const items = Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('.dofus-picker-option') ?? []);
+      if (!items.length) return;
+      e.preventDefault();
+      const current = items.indexOf(document.activeElement as HTMLButtonElement);
+      const start = current < 0 ? items.findIndex((b) => b.classList.contains('selected')) : current;
+      items[(start + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
     };
     const onScrollOrResize = () => computeMenuPosition();
 
@@ -132,8 +146,12 @@ export const DofusPicker: React.FC<DofusPickerProps> = ({
           setQuery('');
         }}
         className="dofus-picker-trigger"
+        aria-label={ariaLabel ? `${ariaLabel} · ${selected?.label ?? placeholder}` : undefined}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         style={{
           width: '100%',
+          minHeight: compact ? 30 : 34,
           padding: compact ? '4px 8px' : '6px 10px',
           borderColor: open ? 'var(--kg-accent)' : 'var(--kg-border-accent)',
         }}
@@ -252,7 +270,7 @@ export const DofusPicker: React.FC<DofusPickerProps> = ({
                         className={`dofus-picker-option ${isSel ? 'selected' : ''}`}
                         onClick={() => {
                           onChange(opt.value);
-                          setOpen(false);
+                          close();
                         }}
                       >
                         {opt.iconUrl && (

@@ -691,8 +691,8 @@ export const GanymedeLivePlayer: React.FC<GanymedeLivePlayerProps> = ({
             background:
               'radial-gradient(ellipse 80% 50% at 15% 0%, color-mix(in srgb, var(--kg-accent) 9%, transparent), transparent 65%), rgba(255,255,255,0.024)',
             border: '1px solid color-mix(in srgb, var(--kg-accent) 22%, rgba(255,255,255,0.075))',
-            maxHeight: mode === 'micro' ? 130 : 320,
-            overflowY: 'auto',
+            maxHeight: mode === 'micro' ? undefined : 320,
+            overflowY: mode === 'micro' ? undefined : 'auto',
           }}
         >
           <GanymedeRichContent
@@ -739,7 +739,7 @@ export const GanymedeLivePlayer: React.FC<GanymedeLivePlayerProps> = ({
         )}
 
         {/* Sticky HUD Nav Footer */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+        <div className={mode === 'micro' ? 'gany-hud-nav-micro' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <button
             type="button"
             className="dofus-btn"

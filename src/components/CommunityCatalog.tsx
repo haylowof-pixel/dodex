@@ -89,7 +89,7 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
               Catalogue Communautaire DODEX
             </h3>
             <p style={{ fontSize: 11.5, color: 'var(--kg-text-muted)', marginTop: 2 }}>
-              Parcours les stuffs partagés, publie les tiens avec description et bascule Public ou Privé en 1 clic.
+              Range ici tes builds et ceux qu’on t’a envoyés, puis recharge-les en 1 clic.
             </p>
           </div>
           <button type="button" className="dofus-btn dofus-btn-primary" onClick={onStartCreateNew}>
@@ -284,12 +284,12 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
 
         {filtered.length === 0 && (
           <div className="dofus-panel" style={{ padding: 24, gridColumn: '1 / -1', textAlign: 'center', color: 'var(--kg-text-muted)', fontSize: 12 }}>
-            {builds.length ? 'Aucun build trouvé pour ces critères.' : 'Pas encore de build ici.'} Crée le tien dans l'onglet <strong>Créateur</strong> et enregistre-le.
+            {builds.length ? 'Aucun build trouvé pour ces critères.' : 'Pas encore de build ici.'} Clique sur <strong>Publier un Build</strong> pour créer le tien, puis enregistre-le.
           </div>
         )}
       </div>
 
-      {/* Cloud Ready Info Bar */}
+      {/* Comment partager un build */}
       <div
         className="dofus-panel"
         style={{
@@ -299,14 +299,12 @@ export const CommunityCatalog: React.FC<CommunityCatalogProps> = ({
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: 8,
-          background: 'rgba(168,85,247,0.06)',
-          borderColor: 'rgba(168,85,247,0.22)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11.5, color: 'var(--kg-text-muted)' }}>
-          <Sparkles size={14} style={{ color: '#c084fc', flexShrink: 0 }} />
+          <Sparkles size={14} style={{ color: 'var(--kg-accent)', flexShrink: 0 }} />
           <span>
-            <strong style={{ color: '#fff' }}>Mode Local + Prêt pour le Cloud :</strong> tes builds Publics/Privés sont sauvegardés localement et partageables par code <code style={{ color: 'var(--kg-accent)' }}>DODEX1:</code>. L'architecture est prête pour brancher la base Supabase (comptes joueurs & catalogue live temps réel).
+            <strong style={{ color: '#fff' }}>Tes builds restent sur ce PC.</strong> Pour en envoyer un à un ami : Atelier 3D › Plus › « Partager code DODEX2 ». Pour en recevoir un : « Importer un stuff ».
           </span>
         </div>
       </div>

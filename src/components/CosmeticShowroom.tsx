@@ -881,11 +881,11 @@ export const CosmeticShowroom: React.FC<CosmeticShowroomProps> = ({
                 <Bookmark size={11} style={{ color: 'var(--kg-accent)' }} />
                 Garde-robe ({wardrobePresets.length})
               </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 5, flex: 1, maxWidth: 260, justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5, flex: 1, maxWidth: 300, justifyContent: 'flex-end' }}>
                 <input
                   type="text"
                   className="dofus-input"
-                  style={{ padding: '3px 8px', fontSize: 10.5, height: 26 }}
+                  style={{ padding: '3px 8px', fontSize: 10.5, height: 26, minWidth: 0 }}
                   placeholder="Nom de la tenue (ex. PvP Or)…"
                   value={presetNameInput}
                   onChange={(e) => setPresetNameInput(e.target.value)}
@@ -896,7 +896,7 @@ export const CosmeticShowroom: React.FC<CosmeticShowroomProps> = ({
                 <button
                   type="button"
                   className="dofus-btn dofus-btn-primary"
-                  style={{ padding: '3px 8px', fontSize: 10, height: 26, whiteSpace: 'nowrap' }}
+                  style={{ padding: '3px 8px', fontSize: 10, height: 26, whiteSpace: 'nowrap', flexShrink: 0 }}
                   onClick={handleSaveWardrobePreset}
                   title="Enregistrer les couleurs + cosmétiques actuels dans la garde-robe"
                 >

@@ -1,4 +1,5 @@
 import { FilterGroup, SectionNav } from './EclipseNav';
+import { DofusPicker } from './DofusPicker';
 import './Companion.css';
 import React, { useState } from 'react';
 import { Bot, Cloud, CloudDownload, CloudUpload, Database, Download, Monitor, Palette, RefreshCw, Rocket, Sliders, Trash2, Upload } from 'lucide-react';
@@ -613,15 +614,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="dofus-panel" style={{ padding: 10 }}>
             <div style={{ fontSize: 11.5, fontWeight: 700, marginBottom: 4 }}>Touche d'ouverture du chat Dofus</div>
-            <select
-              className="dofus-select"
-              style={{ width: '100%' }}
+            <DofusPicker
+              ariaLabel="Touche d'ouverture du chat Dofus"
               value={settings.chatOpenKey}
-              onChange={(e) => onUpdateSettings({ chatOpenKey: e.target.value as ' ' | 'Enter' })}
-            >
-              <option value=" ">Espace (Défaut Dofus 3 Unity)</option>
-              <option value="Enter">Entrée</option>
-            </select>
+              onChange={(key) => onUpdateSettings({ chatOpenKey: key as ' ' | 'Enter' })}
+              options={[
+                { value: ' ', label: 'Espace (Défaut Dofus 3 Unity)' },
+                { value: 'Enter', label: 'Entrée' },
+              ]}
+            />
           </div>
         </div>
 

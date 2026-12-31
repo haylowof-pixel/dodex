@@ -2,7 +2,8 @@
 export function installImageFallback() {
   const recover = (event: Event) => {
     const img = event.target;
-    if (!(img instanceof HTMLImageElement)) return;
+    // Une image de guide absente l'annonce elle-même (GuideImage) : l'emblème passerait pour son contenu.
+    if (!(img instanceof HTMLImageElement) || img.dataset.guideImage !== undefined) return;
     const source = img.currentSrc || img.src;
     const icon = source.match(/^https:\/\/api\.dofusdb\.fr\/img\/((?:items|monsters|breeds)\/[\w-]+\.png)(?:\?.*)?$/i);
     const stat = source.match(/^https:\/\/dofusdb\.fr\/icons\/(characteristics\/[\w-]+\.png)$/i);

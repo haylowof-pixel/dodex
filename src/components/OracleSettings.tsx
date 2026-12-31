@@ -4,6 +4,7 @@ import { Bot, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { AiModel, AiStatus, AppSettings } from '../types/dofus';
 import { CHATGPT_USAGE_URL, pickModel } from '../services/aiAssistant';
 import { LocalAiCard } from './LocalAiCard';
+import { DofusPicker } from './DofusPicker';
 
 const note: React.CSSProperties = { margin: 0, fontSize: 11.5, color: 'var(--kg-text-muted)', lineHeight: 1.5 };
 const label: React.CSSProperties = { fontSize: 11, color: 'var(--kg-text-muted)', display: 'block', marginBottom: 4 };
@@ -96,18 +97,20 @@ export const OracleSettings: React.FC<OracleSettingsProps> = ({ settings, onUpda
       </h3>
       <div style={{ maxWidth: 360 }}>
         <label style={label}>Fournisseur IA</label>
-        <select
-          className="dofus-select"
-          style={{ width: '100%' }}
+        <DofusPicker
+          ariaLabel="Fournisseur IA"
           value={provider}
-          onChange={(e) => onUpdateSettings({ aiProvider: e.target.value as AppSettings['aiProvider'], aiModel: '' })}
-        >
-          <option value="local">IA locale DODEX (gratuite, sans compte)</option>
-          <option value="chatgpt">ChatGPT (mon abonnement)</option>
-          <option value="openai">OpenAI (clé API)</option>
-          <option value="gemini">Google Gemini (clé API)</option>
-          <option value="ollama">Ollama (sur mon PC)</option>
-        </select>
+          onChange={(id) => {
+            if (id !== provider) onUpdateSettings({ aiProvider: id as AppSettings['aiProvider'], aiModel: '' });
+          }}
+          options={[
+            { value: 'local', label: 'IA locale DODEX (gratuite, sans compte)' },
+            { value: 'chatgpt', label: 'ChatGPT (mon abonnement)' },
+            { value: 'openai', label: 'OpenAI (clé API)' },
+            { value: 'gemini', label: 'Google Gemini (clé API)' },
+            { value: 'ollama', label: 'Ollama (sur mon PC)' },
+          ]}
+        />
       </div>
 
       {provider === 'local' && <LocalAiCard manage />}
@@ -141,21 +144,19 @@ export const OracleSettings: React.FC<OracleSettingsProps> = ({ settings, onUpda
           {chatgpt && chatgpt.accounts.length > 1 && (
             <div style={{ maxWidth: 360 }}>
               <label style={label}>Compte enregistré</label>
-              <select
-                className="dofus-select"
-                style={{ width: '100%' }}
+              <DofusPicker
+                ariaLabel="Compte enregistré"
                 value={account || ''}
-                onChange={async (e) => {
-                  const res = await ai.useAccount(e.target.value);
+                onChange={async (id) => {
+                  if (id === account) return;
+                  const res = await ai.useAccount(id);
                   if (res.ok) setStatus(res.data);
                 }}
-              >
-                {chatgpt.accounts.map((a, i) => (
-                  <option key={a.clientId} value={a.clientId}>
-                    {a.email || `Compte ${i + 1}`}{a.signedIn ? '' : ' (déconnecté)'}
-                  </option>
-                ))}
-              </select>
+                options={chatgpt.accounts.map((a, i) => ({
+                  value: a.clientId,
+                  label: (a.email || `Compte ${i + 1}`) + (a.signedIn ? '' : ' (déconnecté)'),
+                }))}
+              />
             </div>
           )}
           <div style={row}>
@@ -238,11 +239,12 @@ export const OracleSettings: React.FC<OracleSettingsProps> = ({ settings, onUpda
           <label style={label}>Modèle</label>
           <div style={{ display: 'flex', gap: 8 }}>
             {models.length > 0 ? (
-              <select className="dofus-select" style={{ flex: 1 }} value={settings.aiModel} onChange={(e) => onUpdateSettings({ aiModel: e.target.value })}>
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>{m.label}</option>
-                ))}
-              </select>
+              <DofusPicker
+                ariaLabel="Modèle"
+                value={settings.aiModel}
+                onChange={(id) => onUpdateSettings({ aiModel: id })}
+                options={models.map((m) => ({ value: m.id, label: m.label }))}
+              />
             ) : (
               <input
                 type="text"

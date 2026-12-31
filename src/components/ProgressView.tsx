@@ -1,8 +1,8 @@
 import React,{useState} from 'react';
-import { Award, BookOpen, Crown, Egg, Lock, Medal, Shield, Star, Trophy } from 'lucide-react';
-import { Check, ChevronRight, Swords } from './DofusGlyphs';
+import { Award, BookOpen, Crown, Egg, Lock, Medal, Shield, Star, Swords, Trophy } from 'lucide-react';
+import { Check, ChevronRight } from './DofusGlyphs';
 import type {CharacterProfile} from '../types/dofus';
-import { FilterGroup, SectionNav } from './EclipseNav';
+import { ChoicePanel, FilterGroup, SectionNav } from './EclipseNav';
 import { CinematicBackdrop } from './CinematicMedia';
 import {challenges,challengeKinds,progress} from './progress';
 import './ProgressView.css';
@@ -79,7 +79,7 @@ export default function ProgressView({onWanted,profile,update,guide,boss,toggle}
   </div>}
   {section==='Succès'&&<>
     <div className="pg-tools"><input value={query} onChange={e=>search(e.target.value)} placeholder="Rechercher un boss ou un succès…" aria-label="Filtrer les succès"/>
-     <select value={category} aria-label="Type de défi" onChange={e=>setCategory(e.target.value)}>{['Tous',...challengeKinds].map(c=><option key={c}>{c}</option>)}</select></div>
+     <ChoicePanel label="Type de défi" value={category} onSelect={setCategory} options={['Tous',...challengeKinds].map(c=>({id:c,label:c}))}/></div>
     <p>{list.length} succès de donjon · Ceux validés dans Donjons comptent aussi ici.</p>
     <div className="pg-cards">{list.slice(0,shown).map(a=>{
      const done=p.wins.has(a.id);

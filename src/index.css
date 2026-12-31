@@ -58,6 +58,14 @@ body,
   user-select: none;
 }
 
+/* Sans cette règle, Windows affiche les boutons et les champs en Arial. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 /* Custom OLED Scrollbars — Transparent corner eliminates white bottom-right artifact! */
 ::-webkit-scrollbar {
   width: 6px;
@@ -608,21 +616,6 @@ body,
   box-shadow:
     0 0 0 2.5px color-mix(in srgb, var(--kg-accent) 20%, transparent),
     inset 0 1px 3px rgba(0, 0, 0, 0.6);
-}
-
-.dofus-select {
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  background: var(--kg-bg-elevated);
-  color: var(--kg-text);
-  font-size: 12px;
-  outline: none;
-  cursor: pointer;
-}
-
-.dofus-select:focus {
-  border-color: var(--kg-accent);
 }
 
 /* Progress Bar (Dofus XP / Quest style) */
@@ -1783,7 +1776,7 @@ body,
 
 .stuffs-meta-bar {
   display: grid;
-  grid-template-columns: minmax(0, 165px) minmax(0, 1fr) minmax(0, 128px) minmax(0, 118px) auto;
+  grid-template-columns: minmax(0, 165px) minmax(0, 1fr) minmax(0, 132px) minmax(0, 132px) auto;
   gap: 7px;
   margin-top: 10px;
   align-items: center;

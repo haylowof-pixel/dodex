@@ -149,6 +149,8 @@ button.dd-card {cursor:pointer}
 .dd-gear .dd-card {padding-block:5px!important;min-height:45px}
 @media(max-width:335px) {
  .dd-hud-body[data-tool=cart] .dd-places>div {flex-direction:row;align-items:center;justify-content:space-between}
+ .dd-hud-body[data-tool=cart] .dd-places .coord-chip {flex:none;gap:3px}
+ .dd-hud-body[data-tool=cart] .dd-places .coord-dot {display:none}
  .dd-hud-body[data-tool=zaaps] .dd-places {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:no-preference) {

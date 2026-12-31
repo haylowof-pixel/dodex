@@ -981,8 +981,8 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
       {/* OPEN EDITORIAL STUDIO HEADER WITH LIVING OBSIDIAN FORGE SCENE */}
       <div className="dodex-page-header dodex-living-banner" style={{ gap: 10, padding: '14px 16px' }}>
         <CinematicBackdrop scene="banner-stuffs" fallbackImage="banner-stuffs" className="scene-stuffs" embers={18} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', maxWidth: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', maxWidth: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexShrink: 0 }}>
               <img src={DOFUS_UI_ICONS.equipmentShield} alt="" style={{ width: 28, height: 28, objectFit: 'contain' }} />
               <h2 className="font-dofus" style={{ fontSize: 19, fontWeight: 800, color: '#faf9fd', whiteSpace: 'nowrap', letterSpacing: '-0.025em' }}>
@@ -1008,7 +1008,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
               <button
                 type="button"
                 className="dofus-btn"
-                style={{ padding: '5px 9px', fontSize: 11 }}
+                style={{ padding: '5px 7px', fontSize: 11 }}
                 onClick={() =>
                   setCraftModal({
                     mode: 'full-build',
@@ -1022,7 +1022,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
               <button
                 type="button"
                 className={`dofus-btn ${showImportBar ? 'dofus-btn-primary' : ''}`}
-                style={{ padding: '5px 9px', fontSize: 11 }}
+                style={{ padding: '5px 7px', fontSize: 11 }}
                 onClick={() => {
                   setShowImportBar((v) => !v);
                   setShowActionsMenu(false);
@@ -1033,7 +1033,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
               <button
                 type="button"
                 className={`dofus-btn ${showActionsMenu ? 'dofus-btn-primary' : ''}`}
-                style={{ padding: '5px 9px', fontSize: 11 }}
+                style={{ padding: '5px 7px', fontSize: 11 }}
                 onClick={() => setShowActionsMenu((v) => !v)}
                 title="Partager, Publier au Catalogue ou demander conseil à l'Oracle IA"
               >

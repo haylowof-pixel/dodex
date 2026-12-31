@@ -197,7 +197,7 @@ export const DungeonsView: React.FC<DungeonsViewProps> = ({
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                    <span style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', overflowWrap: 'anywhere', lineHeight: 1.32 }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', letterSpacing: '-0.02em', overflowWrap: 'anywhere', lineHeight: 1.32 }}>
                       {item.name}
                     </span>
                     <span style={{ flexShrink: 0 }} className="dofus-badge dofus-badge-gold">Niv. {item.level}</span>

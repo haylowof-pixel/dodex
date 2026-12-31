@@ -190,7 +190,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
     <div className="anim-fade-up" style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', gap: 12 }}>
       <CinematicBackdrop scene="banner-oracle" fallbackImage="banner-oracle" className="scene-oracle" embers={20} />
       {/* Open Editorial Oracle Header */}
-      <div className="dodex-page-header" style={{ position: 'relative', zIndex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '4px 4px 12px' }}>
+      <div className="dodex-page-header" style={{ position: 'relative', zIndex: 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '14px 14px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <OracleOrbFx busy={busy} iconUrl={DOFUS_UI_ICONS.oracleMagic} />
           <div>
@@ -218,7 +218,7 @@ export const AiAssistantView: React.FC<AiAssistantViewProps> = ({
       </div>
 
       {/* Quick Prompts */}
-      <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 6, padding: '0 14px' }}>
         {QUICK_PROMPTS.map((qp) => (
           <button
             key={qp}

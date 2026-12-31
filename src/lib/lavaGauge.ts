@@ -40,7 +40,7 @@ void main(){
   float trackD = sdCapsule(px, vec2(x0 + r, cy), vec2(x1 - r, cy), r);
   float tm = 1.0 - smoothstep(-aa, aa, trackD);
   float ny = (px.y - cy) / r;
-  vec3 col = mix(vec3(0.010, 0.012, 0.028), vec3(0.035, 0.040, 0.080), smoothstep(1.0, -1.0, ny));
+  vec3 col = mix(uDark * 0.4, uDark + uC1 * 0.03, smoothstep(1.0, -1.0, ny));
   col += (1.0 - smoothstep(0.0, 1.3, abs(trackD + 0.6))) * 0.10;
   float a = tm * 0.94;
 

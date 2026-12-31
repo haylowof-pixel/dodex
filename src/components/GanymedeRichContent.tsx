@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Check, Compass } from './DofusGlyphs';
+import { GuideImage } from './GuideImage';
 import { RichInlineText } from './StepText';
 import './GanymedeGuide.css';
 
@@ -214,17 +215,7 @@ export const GanymedeRichContent: React.FC<GanymedeRichContentProps> = ({
       if (!src) return null;
       const alt = el.getAttribute('alt') || 'Illustration étape';
       return (
-        <img
-          key={key}
-          src={src}
-          alt={alt}
-          loading="lazy"
-          className="gany-embed-img"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenImage?.(src, alt);
-          }}
-        />
+        <GuideImage key={`${key}:${src}`} src={src} alt={alt} onOpen={() => onOpenImage?.(src, alt)} />
       );
     }
 

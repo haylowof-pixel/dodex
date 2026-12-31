@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, ExternalLink, RefreshCw, Rocket, X } from 'lucide-react';
+import { ChevronUp, Download, ExternalLink, RefreshCw, Rocket, X } from 'lucide-react';
 import { CheckCircle2, Loader2, Sparkles } from './DofusGlyphs';
 import { UpdateInfo, UpdateProgress } from '../types/dofus';
 
@@ -29,6 +29,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   onOpenReleasePage,
   onDismiss,
 }) => {
+  const [showNotes, setShowNotes] = React.useState(false);
   const isDownloading = progress.status === 'downloading';
   const isReady = progress.status === 'ready';
   const isInstalling = progress.status === 'installing';
@@ -123,7 +124,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       </div>
 
       {/* Release highlights */}
-      {summaryLines.length > 0 && !isDownloading && !isReady && (
+      {showNotes && summaryLines.length > 0 && !isDownloading && !isReady && (
         <div
           style={{
             padding: '9px 11px',
@@ -214,14 +215,25 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
       {/* Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <button
-          type="button"
-          className="dofus-btn"
-          style={{ padding: '6px 10px', fontSize: 11 }}
-          onClick={onOpenReleasePage}
-        >
-          <ExternalLink size={12} /> Notes
-        </button>
+        {summaryLines.length > 0 && !showNotes && !isDownloading && !isReady ? (
+          <button
+            type="button"
+            className="dofus-btn"
+            style={{ padding: '6px 10px', fontSize: 11 }}
+            onClick={() => setShowNotes(true)}
+          >
+            <ChevronUp size={12} /> Nouveautés
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="dofus-btn"
+            style={{ padding: '6px 10px', fontSize: 11 }}
+            onClick={onOpenReleasePage}
+          >
+            <ExternalLink size={12} /> Notes
+          </button>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           {isInstalling ? (
