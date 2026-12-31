@@ -30,7 +30,7 @@ function theme(id) {
   if (image.dataset.id === id) return;
   image.dataset.id = id;
   const suivante = new Image();
-  suivante.onload = () => { if (image.dataset.id !== id) return; image.style.opacity = 0.25; setTimeout(() => { image.src = suivante.src; image.alt = `L'accueil de DODEX avec le thème ${nom}`; image.style.opacity = 1; }, 160); };
+  suivante.onload = () => { if (image.dataset.id !== id) return; image.parentNode.style.opacity = 0.25; setTimeout(() => { image.src = suivante.src; image.alt = `L'accueil de DODEX avec le thème ${nom}`; image.parentNode.style.opacity = 1; }, 160); };
   suivante.src = `img/theme-${id}.webp`;
 }
 for (const id in THEMES) {
@@ -100,7 +100,7 @@ const taille = (l) => {
 suit(hud.querySelector('.coin'), (d) => { const l0 = hud.offsetWidth; return (e) => taille(l0 + Math.max(e.clientX - d.clientX, (e.clientY - d.clientY) * 0.7)); });
 hud.querySelector('.coin').addEventListener('keydown', (e) => { const s = { ArrowRight: 20, ArrowDown: 20, ArrowLeft: -20, ArrowUp: -20 }[e.key]; if (s) { e.preventDefault(); taille(hud.offsetWidth + s); } });
 
-// Le vortex de l'accueil de l'application (src/components/UiMicroFx.tsx), dégagé au centre pour laisser voir le jeu
+// Le vortex de l'accueil de l'application (src/components/UiMicroFx.tsx), dans l'aperçu des thèmes
 const FRAG = `
 precision mediump float;
 uniform vec2 size;
@@ -140,13 +140,13 @@ void main(){
   float n2 = fbm(p * 2.4 - vec2(time * 0.3, time * 0.2) + n1 * 1.6);
 
   float corona = exp(-pow((r - 0.84) * 7.5, 2.0)) * (0.72 + boost * 0.45 + 0.55 * sin(ang * 3.0 - time * 1.4 + n1 * 4.0));
-  float innerRing = exp(-pow((r - 0.56) * 11.0, 2.0)) * (0.1 + 0.35 * n2);
-  float nebula = smoothstep(0.42, 0.9, r) * smoothstep(0.28, 0.88, n2) * (0.58 + boost * 0.22);
-  float sparks = pow(max(0.0, noise(vec2(ang * 6.0, r * 9.0 - time * 1.8))), 12.0) * smoothstep(0.45, 0.95, r) * (1.4 + boost * 0.9);
+  float innerRing = exp(-pow((r - 0.56) * 11.0, 2.0)) * (0.4 + 0.6 * n2);
+  float nebula = smoothstep(0.18, 0.92, r) * smoothstep(0.28, 0.88, n2) * (0.58 + boost * 0.22);
+  float sparks = pow(max(0.0, noise(vec2(ang * 6.0, r * 9.0 - time * 1.8))), 12.0) * smoothstep(0.2, 0.95, r) * (1.4 + boost * 0.9);
 
   vec3 col = mix(c2, c1, smoothstep(0.2, 0.82, n1));
   vec3 rgb = col * (nebula + innerRing * 0.55)
-    + mix(c1, c3, 0.3) * corona * (0.95 + boost * 0.32)
+    + mix(c1, c3, 0.58) * corona * (0.95 + boost * 0.32)
     + c3 * sparks;
 
   float edgeFade = 1.0 - smoothstep(0.88, 1.0, r);
@@ -173,16 +173,16 @@ void main(){
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = true, dernier = 0, t = 6, force = 0, cible = 0;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(toile);
-  document.querySelectorAll('.jeu .bouton').forEach((b) => { b.onmouseenter = () => { cible = 1; }; b.onmouseleave = () => { cible = 0; }; });
+  const apercu = $('.apercu'); apercu.onmouseenter = () => { cible = 1; }; apercu.onmouseleave = () => { cible = 0; };
   const dessine = (n) => {
     requestAnimationFrame(dessine);
     if (n - dernier < 32 || !visible || document.hidden) return;
     const pas = Math.min(0.1, (n - dernier) / 1000); dernier = n;
-    const cote = Math.min(720, Math.round(toile.clientWidth * 0.75));
+    const cote = Math.max(96, Math.min(320, Math.round(toile.clientWidth * devicePixelRatio)));
     if (toile.width !== cote) { toile.width = toile.height = cote; gl.viewport(0, 0, cote, cote); gl.uniform2f(taille, cote, cote); }
     ['--accent', '--or', '--clair'].forEach((nom, i) => { const h = racine.style.getPropertyValue(nom); gl.uniform3f(teintes[i], ...[1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); });
     force += (cible - force) * 0.1;
-    if (!calme.matches) t = (t + pas * (0.75 + force * 1.2)) % 3600;
+    if (!calme.matches) t = (t + pas * (1 + force * 1.45)) % 3600;
     gl.uniform1f(temps, t); gl.uniform1f(elan, force);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };

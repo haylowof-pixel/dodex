@@ -31,10 +31,7 @@
 
 <main id="haut">
   <section class="jeu">
-    <div class="portail">
-      <div class="disque"><img class="scene" src="img/jeu.webp" width="2560" height="1340" alt="Le Village des Dragœufs, dans Dofus 3" fetchpriority="high"></div>
-      <canvas class="vortex" aria-hidden="true"></canvas>
-    </div>
+    <img class="scene" src="img/jeu.webp" width="2560" height="1340" alt="Le Village des Dragœufs, dans Dofus 3" fetchpriority="high">
     <div class="ouverture">
       <h1>Fini l’Alt+Tab.</h1>
       <p>DODEX pose tes guides, tes indices de chasse et tes fiches de boss par-dessus Dofus 3. Tu lis l’étape, tu cliques la position, tu continues ta quête.</p>
@@ -117,7 +114,7 @@
     <h2>À ta couleur.</h2>
     <p>Six thèmes, ou le tien : choisis trois couleurs, garde ou non les cadres, et envoie le code à tes potes. Clique, cette page change aussi.</p>
     <div class="teintes" role="group" aria-label="Thèmes"></div>
-    <div class="cadre"><img id="theme-image" data-id="noir-dofus" src="img/theme-noir-dofus.webp" width="2000" height="1250" alt="L’accueil de DODEX avec le thème Noir Dofus" loading="lazy"></div>
+    <div class="cadre"><div class="apercu"><img id="theme-image" data-id="noir-dofus" src="img/theme-noir-dofus.webp" width="2000" height="1250" alt="L’accueil de DODEX avec le thème Noir Dofus" loading="lazy"><div class="portail" aria-hidden="true"><canvas class="vortex"></canvas></div><i class="perso" aria-hidden="true"></i></div></div>
   </section>
 
   <section class="bloc" id="reste">
