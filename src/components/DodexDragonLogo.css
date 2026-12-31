@@ -34,4 +34,4 @@
 @keyframes dd-tete { 0%, 100% { transform: none; } 25% { transform: translateY(-0.8px) rotate(-2deg); } 75% { transform: translateY(-0.8px) rotate(2deg); } }
 @keyframes dd-queue { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-5deg); } }
 @keyframes dd-cligne { 0%, 92%, 97%, 100% { transform: none; } 94.500% { transform: scaleY(0.08); } }
-@keyframes dd-reflet { 0%, 66%, 100% { fill: color-mix(in srgb, var(--cr) 42%, #fff); } 80% { fill: #fff; } }
+@keyframes dd-reflet { 0%, 66%, 100% { fill: color-mix(in srgb, var(--cr) 42%, #fff); } 80% { fill: color-mix(in srgb, #fff, #fff); } }

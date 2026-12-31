@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './CinematicMedia.css';
+import { DodexDragonLogo } from './DodexDragonLogo';
 import {
   type CinematicSceneId,
   getCinematicImageUrl,
@@ -347,11 +348,9 @@ export const CinematicBackdrop: React.FC<CinematicBackdropProps> = ({
   );
 };
 
-const SPLASH_SESSION_KEY = 'dodex_splash_seen_v213';
+const SPLASH_SESSION_KEY = 'dodex_splash_seen_v215';
 
-/**
- * Écran d'intro cinématique vivant : Dofus d'obsidienne Éclipse Dorée + anneaux astraux rotatifs + braises live.
- */
+/** Lancement : le dragon sort du noir, ses cristaux s'allument, puis l'application apparaît. */
 export const CinematicSplash: React.FC = () => {
   const [open, setOpen] = useState<boolean>(() => {
     if (isMotionPaused()) return false;
@@ -364,89 +363,34 @@ export const CinematicSplash: React.FC = () => {
     }
   });
   const [exiting, setExiting] = useState(false);
-  const [sourceIndex, setSourceIndex] = useState(0);
-  const [videoReady, setVideoReady] = useState(false);
-  const [noVideo, setNoVideo] = useState(false);
-
-  const sources = getCinematicVideoUrls('splash-dofus');
-  const activeSrc = sources[sourceIndex];
-
-  const dismiss = () => {
-    setExiting(true);
-    window.setTimeout(() => {
-      setOpen(false);
-      setExiting(false);
-    }, 440);
-  };
 
   useEffect(() => {
     if (!open) return;
+    const leave = () => setExiting(true);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') dismiss();
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') leave();
     };
     window.addEventListener('keydown', onKey);
-    const maxTimer = window.setTimeout(dismiss, videoReady ? 3800 : 2100);
+    const timer = window.setTimeout(leave, 2100);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.clearTimeout(maxTimer);
+      window.clearTimeout(timer);
     };
-  }, [open, videoReady]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!exiting) return;
+    const timer = window.setTimeout(() => setOpen(false), 420);
+    return () => window.clearTimeout(timer);
+  }, [exiting]);
 
   if (!open) return null;
 
   return (
-    <div
-      className={`dodex-splash-overlay ${exiting ? 'exiting' : ''}`}
-      onClick={dismiss}
-      role="presentation"
-    >
-      <img
-        src={getCinematicImageUrl('splash-dofus')}
-        alt=""
-        className="dodex-splash-art"
-        aria-hidden="true"
-      />
-      {!noVideo && activeSrc && (
-        <video
-          key={activeSrc}
-          src={activeSrc}
-          className={`dodex-splash-video ${videoReady ? 'ready' : ''}`}
-          autoPlay
-          muted
-          playsInline
-          onCanPlay={() => setVideoReady(true)}
-          onEnded={dismiss}
-          onError={() => {
-            if (sourceIndex + 1 < sources.length) setSourceIndex((i) => i + 1);
-            else setNoVideo(true);
-          }}
-        />
-      )}
-
-      <div className="dodex-splash-orbit outer" aria-hidden="true" />
-      <div className="dodex-splash-orbit inner" aria-hidden="true" />
-      <div className="dodex-splash-core-glow" aria-hidden="true" />
-      <EmberCanvas count={34} intensity={1.2} />
-      <div className="dodex-splash-vignette" aria-hidden="true" />
-
-      <div className="dodex-splash-stage">
-        <div className="font-brand dodex-splash-title">
-          DODE
-          <span
-            style={{
-              background: 'linear-gradient(135deg, var(--kg-accent) 0%, var(--kg-secondary) 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            X
-          </span>
-        </div>
-        <div className="dodex-splash-line" />
-        <span className="dodex-splash-sub">Compagnon Dofus 3 Unity</span>
-      </div>
-
-      <span className="dodex-splash-skip">Cliquer ou Échap pour passer</span>
+    <div className={`dodex-splash ${exiting ? 'exiting' : ''}`} onClick={() => setExiting(true)} role="presentation">
+      <div className="dodex-splash-glow" aria-hidden="true" />
+      <DodexDragonLogo size={210} pose="entier" animated />
+      <div className="font-brand dodex-splash-name">DODE<span>X</span></div>
     </div>
   );
 };

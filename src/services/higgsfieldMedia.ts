@@ -7,7 +7,6 @@
  */
 
 export type CinematicSceneId =
-  | 'splash-dofus'
   | 'hero-eclipse'
   | 'banner-quests'
   | 'banner-dungeons'
