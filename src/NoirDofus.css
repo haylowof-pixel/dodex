@@ -1,4 +1,4 @@
-/* Cadres ouvragés : verre fumé, filets et coins sertis. Actifs avec « Noir Dofus » et les thèmes perso qui les demandent
+/* Cadres ouvragés : verre fumé, filets et coins sertis. Actifs avec les six thèmes de DODEX et les thèmes perso qui les demandent
    (data-cadres, data/themes.ts). Les ornements sont dessinés pour DODEX, aucune image du jeu. Chargé en dernier (main.tsx). */
 html[data-cadres] {
   --or: var(--kg-secondary);

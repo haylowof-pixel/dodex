@@ -1892,7 +1892,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                     {loadingStats ? (
                       <Loader2 size={12} style={{ animation: 'spin 1s linear infinite', color: 'var(--kg-accent)' }} />
                     ) : (
-                      <span className="dofus-badge dofus-badge-green">Jets DofusDB</span>
+                      <span className="dofus-badge dofus-badge-gold">Jets DofusDB</span>
                     )}
                   </div>
                 </div>

@@ -96,11 +96,42 @@ textarea {
   letter-spacing: 0.14em;
 }
 
-.font-dofus {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+/* Titres : la même police que le site, embarquée pour marcher hors ligne.
+   Un seul dessin sert toutes les graisses : le navigateur n'épaissit jamais lui-même. */
+@font-face {
+  font-family: 'Grenze';
+  src: url('./fonts/grenze.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
 }
+
+.font-dofus, h1, h2, h3, .hub-tool-title, .ec-resume strong {
+  font-family: 'Grenze', Georgia, serif;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  /* Grenze est petite à taille égale : on aligne la hauteur de ses minuscules sur Inter. */
+  font-size-adjust: 0.5;
+  letter-spacing: 0 !important;
+}
+
+/* En dessous de 15 px elle devient trop serrée : les petits titres restent en Inter. */
+.font-dofus:is([style*='font-size: 13'], [style*='font-size: 14']) {
+  font-family: inherit;
+  font-weight: 700;
+  font-size-adjust: none;
+}
+.font-dofus:is([style*='font-size: 15'], [style*='font-size: 16']) { font-size: 18px !important; }
+.font-dofus:is([style*='font-size: 17'], [style*='font-size: 18'], [style*='font-size: 19']) { font-size: 21px !important; }
+.font-dofus:is([style*='font-size: 21'], [style*='font-size: 22'], [style*='font-size: 23']) { font-size: 25px !important; }
+.font-dofus { line-height: 1.2; }
+.gl h3, .ts header h3, .ec-inspect h3, .pg article h3 { font-size: 19px !important; }
+h3 em { font-family: 'Inter', 'Segoe UI', sans-serif; font-size-adjust: none; }
+.ec-intro h1 { font-size: clamp(28px, 2.8vw, 46px) !important; }
+.hub-tool-title { font-size: 17px !important; }
+.hub-tool-title > [class] { font-family: 'Inter', sans-serif; font-size-adjust: none; }
+.ec-resume strong { font-size: 21px !important; }
+.font-dofus.tabular-nums { font-variant-numeric: lining-nums tabular-nums !important; }
+.dd-hud:not([data-size='micro']) .hud-head-name strong, .hud-boss-name { font: 600 17px/1.15 'Grenze', Georgia, serif; font-variant-numeric: lining-nums; font-size-adjust: 0.5; }
 
 .font-mono-coord {
   font-family: 'JetBrains Mono', monospace;

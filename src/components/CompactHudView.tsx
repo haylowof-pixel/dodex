@@ -827,7 +827,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                       style={{ width: 34, height: 34, borderRadius: 8, background: 'rgba(0,0,0,0.45)', objectFit: 'contain', flexShrink: 0 }}
                     />
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div className="hud-boss-name" style={{ color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {activeBoss.name}
                       </div>
                       <div style={{ fontSize: 9.5, color: 'var(--kg-text-muted)' }}>{activeBoss.zone}</div>

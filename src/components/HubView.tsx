@@ -402,7 +402,7 @@ export const HubView: React.FC<HubViewProps> = ({
           <span className="hub-glint" aria-hidden="true" />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="dofus-badge dofus-badge-green">
+              <span className="dofus-badge dofus-badge-gold">
                 <Shield size={10} /> {recommendedStuff.levelBracket > profile.level ? 'Prochain palier' : 'Équipement conseillé'}
               </span>
               <span className="dofus-badge">
