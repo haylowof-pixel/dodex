@@ -269,15 +269,13 @@ textarea {
 
 /* Cursor-Reactive Specular Spotlight Layer on Interactive Cards & Modules */
 .card-lift,
-.dodex-surface-quiet,
-.theme-pill-card {
+.dodex-surface-quiet {
   position: relative;
   overflow: hidden;
 }
 
 .card-lift::before,
-.dodex-surface-quiet::before,
-.theme-pill-card::before {
+.dodex-surface-quiet::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -294,14 +292,12 @@ textarea {
 }
 
 .card-lift:hover::before,
-.dodex-surface-quiet:hover::before,
-.theme-pill-card:hover::before {
+.dodex-surface-quiet:hover::before {
   opacity: 1;
 }
 
 .card-lift > *,
-.dodex-surface-quiet > *,
-.theme-pill-card > * {
+.dodex-surface-quiet > * {
   position: relative;
   z-index: 1;
 }
@@ -2777,23 +2773,6 @@ select:focus-visible {
 }
 
 /* Compact Studio Theme Swatch Pills */
-.theme-pill-card {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 10px;
-  cursor: pointer;
-  text-align: left;
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-  min-width: 0;
-}
-
-.theme-pill-card:hover {
-  transform: translateY(-1px);
-  border-color: rgba(255, 255, 255, 0.22);
-}
 
 .theme-mini-chip {
   width: 28px;

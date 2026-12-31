@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronUp, ExternalLink, Eye, Image as ImageIcon, Layers, Lightbulb, List, Maximize2, MessageSquare, X } from 'lucide-react';
+import { ArrowLeft, ChevronUp, ExternalLink, Eye, Image as ImageIcon, Layers, Lightbulb, List, MessageSquare } from 'lucide-react';
 import { AlertTriangle, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Circle, Compass, Navigation, ShoppingBag, Sparkles, Swords } from './DofusGlyphs';
 import { CharacterProfile, DplnHintImage, DplnQuestGuide, LiveQuestDetail, RoadmapQuest } from '../types/dofus';
 import { buildVerifiedGuideLinks, fetchQuestById } from '../services/dofusdb';
@@ -16,6 +16,7 @@ import {
 } from '../services/questGuideEngine';
 import { unmetCriteria } from '../utils/questCriterion';
 import { CoordChip } from './CoordChip';
+import { HudPages } from './HudPages';
 import { HintBubbleOverlay } from './HintBubbleOverlay';
 import { FireFx } from './FireFx';
 import { EnergyField } from './LivingFx';
@@ -400,14 +401,15 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
     const hints = getObjImages(activeObj);
     const finish = allStepsDone && !isQuestDone;
     const count = walkthrough.objectives.length;
-    const nextObj = safeObjIdx + 1 < count ? walkthrough.objectives[safeObjIdx + 1] : undefined;
     return (
       <section className={mode === 'hud' ? 'xs-step xs-step--wide' : 'xs-step'}>
         {burstFx}{doneCardFx}
         <div className="xs-status">
           <img src={activeObj.actionIconUrl} alt=""/>
           <strong>{activeObj.actionLabel}</strong>
-          <span>Étape {safeObjIdx+1}/{count}</span>
+          {mode === 'hud'
+            ? <button type="button" className="xs-route" title="Voir toutes les étapes" onClick={() => setShowRoute(true)}>{safeObjIdx+1}/{count}</button>
+            : <span>{safeObjIdx+1}/{count}</span>}
           <button type="button" aria-expanded={open} onClick={()=>setMicroDetail(open?undefined:activeObj.stepKey)}>
             {open?'Retour':'Détails'}<ChevronDown size={11}/>
           </button>
@@ -415,7 +417,7 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
         <div className="xs-track" role="progressbar" aria-label="Étapes validées" aria-valuenow={stats.done} aria-valuemax={stats.total}>
           <i style={{width:stats.pct+'%'}}/>
         </div>
-        <div className="xs-text" key={activeObj.stepKey+String(open)} tabIndex={0} aria-live="polite">
+        <HudPages resetKey={activeObj.stepKey+String(open)}><div className="xs-text" key={activeObj.stepKey+String(open)} aria-live="polite">
           {open && activeObj.subAreaName && <small>{activeObj.subAreaName}</small>}
           <strong>
             <RichInlineText text={open ? activeObj.title : splitStep(activeObj.title).head} onTravel={onTravel} />
@@ -449,26 +451,12 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
               </button>
             </div>
           )}
-          {!open && mode === 'hud' && nextObj && (
-            <button
-              type="button"
-              className="xs-next-peek"
-              onClick={() => { setMicroDetail(undefined); setFocusedObjIdx(safeObjIdx + 1); }}
-              title="Aperçu de l'étape suivante — cliquer pour y aller"
-            >
-              <span className="xs-next-kicker">À suivre</span>
-              <span className="xs-next-title">{splitStep(nextObj.title).head}</span>
-              {nextObj.coords[0] && (
-                <span className="xs-next-coord font-mono-coord">[{nextObj.coords[0].x},{nextObj.coords[0].y}]</span>
-              )}
-            </button>
-          )}
           {open && <>
             {activeObj.items.map((it,i)=><div key={i}>{it.qty} × {it.name}</div>)}
             {activeObj.guidanceTips.map((tip,i)=><p key={i}>{tip.text}</p>)}
             <small>{stats.done}/{stats.total} étapes validées</small>
           </>}
-        </div>
+        </div></HudPages>
         {!open && <div className="xs-links">
           {activeObj.coords.map((c,i)=><CoordChip key={i} x={c.x} y={c.y} label={c.label} onTravel={onTravel} compact/>)}
           {activeObj.route && !activeObj.route.preferWalkFromPrev && activeObj.route.fromPrevDistance !== 0 && activeObj.route.zaapDistance > 0 && (
@@ -495,17 +483,12 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
             <EnergyField variant="button" />
             <button type="button" className="xs-confirm" title="Valider (Alt+V)" aria-pressed={activeObjDone && !finish}
               onClick={()=>finish?handleValidateWholeQuest():toggleObjective(activeObj,safeObjIdx,true)}>
-              <Check size={14}/>{finish?(hasNextQuestInSeries?'Finir et continuer':'Terminer la quête'):activeObjDone?'Décocher l’étape':'Valider l’étape'}
+              <Check size={14}/>{finish?(hasNextQuestInSeries?'Finir et continuer':'Terminer la quête'):activeObjDone?'Décocher':'Valider'}
             </button>
             <FireFx />
           </span>
           <button type="button" disabled={safeObjIdx>=count-1} title="Étape suivante (Alt+→)" onClick={()=>{setMicroDetail(undefined);setFocusedObjIdx(safeObjIdx+1)}}><ChevronRight size={16}/></button>
         </div>
-        {mode === 'hud' && (
-          <button type="button" className="xs-more" onClick={() => setShowRoute(true)}>
-            Feuille de route · {stats.done}/{stats.total}<ChevronDown size={12}/>
-          </button>
-        )}
         {shortcutNote && <div className="hud-shortcut-note" role="status">{shortcutNote}</div>}
         {renderFloatingBubble()}
       </section>
@@ -522,11 +505,12 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
     const otherCriteria = unmetCriteria(walkthrough.otherCriteria, profile.level);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, position: 'relative' }}>
+      <div className="hud-step">
         {burstFx}{doneCardFx}
-        <button type="button" className="xs-more" onClick={() => setShowRoute(false)}>
-          <ChevronUp size={12}/>Vue simple
+        <button type="button" className="hud-back" onClick={() => setShowRoute(false)}>
+          <ArrowLeft size={11}/> Étape en cours
         </button>
+        <HudPages resetKey={questId}><div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {/* Compact Prep / Prereqs / DPLN Live Status Strip */}
         {(walkthrough.prepItems.length > 0 || missingPrereqs.length > 0 || loading || loadingDpln || dplnGuide) && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 5, flexWrap: 'wrap' }}>
@@ -1037,6 +1021,7 @@ export const QuestStepGuidePanel: React.FC<QuestStepGuidePanelProps> = ({
           )}
         </div>
         {renderFloatingBubble()}
+        </div></HudPages>
       </div>
     );
   }

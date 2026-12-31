@@ -164,7 +164,6 @@ export interface LiveQuestDetail extends LiveQuestSummary {
 
 export type HudSizePreset = 'micro' | 'compact' | 'comfort';
 
-export type GuideProvider = 'ganymede' | 'tougli' | 'dodex';
 
 export type ActiveGuideFocus =
   | { kind: 'roadmap'; roadmapId: string; questId?: number }
@@ -173,46 +172,25 @@ export type ActiveGuideFocus =
   | { kind: 'tougli'; slug: string; title?: string; questId?: number }
   | { kind: 'custom'; customGuideId: string };
 
-export type ThemePresetId =
-  | 'noir-dofus'
-  | 'noir-pur'
-  | 'unity-gold'
-  | 'brakmar-crimson'
-  | 'amakna-emerald'
-  | 'bonta-azure'
-  | 'pandala-jade'
-  | 'eclipse-or-violet'
-  | 'frigost-frost'
-  | 'obsidian-rose'
-  | 'amber-vulbis'
-  | 'jade-pandala'
-  | 'ivory-onyx'
-  | 'sufokia-abyss'
-  | 'xelorium-chrono'
-  | 'saharach-mirage'
-  | 'sram-shadow'
-  | 'enutrosor-gold'
-  | 'ecaflipus-neon'
-  | 'frigost-glacier'
-  | 'midnight-slate'
-  | 'cuivre-forge'
-  | 'velours-bordeaux'
-  | 'minuit-saphir'
-  | 'dofus-ocre'
-  | 'dofus-turquoise'
-  | 'dofus-ivoire'
-  | 'dofus-ebene'
-  | 'bonta-celeste'
-  | 'sufokia-abysses'
-  | 'sram-ombre'
-  | 'cyber-tokyo'
-  | 'foret-matcha'
-  | 'nuit-nordique';
+/** Un thème fourni (data/themes.ts) ou un thème perso (« perso-… ») */
+export type ThemePresetId = string;
+
+export interface CustomTheme {
+  id: string;
+  name: string;
+  accent: string;
+  secondary: string;
+  base: string;
+  /** Coins ouvragés */
+  frames: boolean;
+}
 
 export type OverlayMode = 'expanded' | 'hud';
 
 export interface AppSettings {
   themePreset: ThemePresetId;
+  themeVersion?: number;
+  customThemes?: CustomTheme[];
   accentColor: string;
   secondaryColor: string;
   surfaceOpacity: number;
@@ -432,7 +410,7 @@ export interface KrosmoAPI {
   setOpacity: (val: number) => Promise<number>;
   setZoom: (val: number) => Promise<number>;
   setMode: (mode: OverlayMode) => Promise<OverlayMode>;
-  setHudSizePreset?: (preset: HudSizePreset) => Promise<HudSizePreset>;
+  setHudSizePreset?: (preset: HudSizePreset, reset?: boolean) => Promise<HudSizePreset>;
   snapHudEdge?: (edge: 'left' | 'right') => Promise<void>;
   setClickThrough: (flag: boolean) => Promise<boolean>;
   setRespectReducedMotion?: (flag: boolean) => Promise<boolean>;

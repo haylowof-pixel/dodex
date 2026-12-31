@@ -1,0 +1,155 @@
+/* HUD : une seule chose à la fois, jamais de défilement. Tout est mis à l'échelle de la fenêtre (zoom posé par CompactHudView). */
+.dd-hud .dofus-titlebar {height:32px;min-height:32px;padding:0 6px 0 9px!important;background:none!important;border-bottom:0!important;justify-content:space-between;gap:8px}
+.hud-brand,.hud-actions {display:flex;align-items:center;gap:7px;min-width:0}
+.hud-brand>svg {flex:none}
+.hud-link-dot {display:block;width:5px;height:5px;border-radius:9px;background:#52525b}
+.hud-link-dot[data-on] {background:#22c55e;box-shadow:0 0 6px #22c55e}
+.hud-clock {font-size:10px;font-weight:700;color:var(--kg-text-muted)}
+.hud-actions {gap:2px;flex:none}
+.hud-actions button {display:grid;place-items:center;width:25px;height:23px;padding:0;border:0;border-radius:7px;background:none;color:var(--kg-text-muted);cursor:pointer}
+.dd-hud .hud-actions button:hover {color:#fff;background:#ffffff12;box-shadow:none}
+.dd-hud .hud-actions button[aria-pressed=true] {color:var(--kg-accent);background:color-mix(in srgb,var(--kg-accent) 14%,transparent)}
+.dd-hud .hud-actions button.close:hover {background:#b3303b}
+
+.dd-hud .hud-tab-strip {grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:0 8px 6px;background:none;border:0}
+.dd-hud .hud-tab-btn {padding:4px 0 5px;gap:3px;border:0!important;opacity:.62}
+.dd-hud .hud-tab-btn:hover {opacity:1}
+.dd-hud .hud-tab-btn.active {opacity:1;background:none!important;color:var(--kg-highlight)}
+.dd-hud .hud-tab-btn.active::after {content:"";position:absolute;bottom:0;left:50%;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--kg-accent)}
+.dd-hud .hud-tab-label {display:block;font-size:9.5px;font-weight:600}
+.dd-hud[data-short] .hud-tab-label {display:none}
+.dd-hud[data-short] .hud-tab-strip {padding-bottom:3px}
+
+.dd-hud .dd-hud-body {flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:4px 11px 11px;overflow:hidden;position:relative;z-index:2}
+.dd-hud[data-size=micro] .dd-hud-body {padding:2px 9px 9px!important;gap:6px}
+.dd-hud :is(.dd-guide-layout,.hud-step,.xs-step) {display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+.dd-hud[data-size=micro] :is(.dd-guide-layout,.hud-step,.xs-step) {gap:6px}
+
+/* Pages */
+.hud-pages {flex:1;min-height:0;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.hud-pages-view {overflow:hidden;flex:none}
+.hud-pages-inner {display:flow-root}
+.hud-pages-nav {margin-top:auto;flex:none;height:24px;display:flex;align-items:flex-end;justify-content:center;gap:9px;font-size:9.5px;color:var(--kg-text-dim)}
+.hud-pages-nav button {display:grid;place-items:center;width:24px;height:19px;padding:0;border:0;border-radius:6px;background:#ffffff0d;color:var(--kg-text);cursor:pointer}
+.hud-pages-nav button:disabled {opacity:.25;cursor:default}
+
+/* En-tête de guide */
+.hud-head {flex:none;display:flex;align-items:center;gap:8px}
+.hud-head-name {flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0;border:0;background:none;text-align:left;color:var(--kg-text);font:inherit;cursor:pointer}
+.dd-hud .hud-head-name:hover {box-shadow:none;color:var(--kg-highlight)}
+.hud-head-name img {width:24px;height:24px;object-fit:contain;flex:none}
+.hud-head-name span {min-width:0;display:grid;gap:1px}
+.hud-head-name :is(small,strong) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-head-name small {font-size:9.5px;font-weight:600;color:var(--kg-text-muted)}
+.hud-head-name small svg {margin-left:3px;vertical-align:-1px}
+.hud-head-name strong {font-size:12.5px;font-weight:750}
+.dd-hud[data-size=micro] .hud-head-name img {width:19px;height:19px}
+.dd-hud[data-size=micro] .hud-head-name small {display:none}
+.dd-hud[data-size=micro] .hud-head-name strong {font-size:11.5px}
+.hud-head-count {flex:none;display:flex;align-items:center;gap:3px;padding:3px 7px;border:0;border-radius:7px;background:#ffffff0d;color:var(--kg-text-muted);font-size:10px;font-weight:650;cursor:pointer}
+.hud-head-count[aria-expanded=true] svg {rotate:180deg}
+
+/* Étape */
+.dd-hud .xs-step,.dd-hud .xs-step--wide,.dd-hud[data-size=micro] .xs-step {padding:0!important;border:0;border-radius:0;background:none;box-shadow:none}
+.dd-hud .xs-step--wide .xs-status {padding:0;border:0}
+.dd-hud .xs-status {height:auto;gap:6px}
+.dd-hud .xs-status span {margin-left:auto}
+.dd-hud .xs-step .xs-status button {height:19px;border:0;background:none;box-shadow:none;color:var(--kg-text-muted);padding:0 2px}
+.dd-hud .xs-step .xs-status button.xs-route {margin-left:auto;font-variant-numeric:tabular-nums}
+.dd-hud .xs-track {height:2px;margin:0;border-radius:2px;flex:none;background:#ffffff14}
+.dd-hud .xs-track i {display:block;height:100%;border-radius:2px;background:var(--kg-accent);box-shadow:none}
+.dd-hud .xs-track i:after {display:none}
+.dd-hud .xs-text,.dd-hud[data-size=micro] .xs-text {overflow:visible;padding:0;font-size:13px!important;line-height:1.45!important}
+.dd-hud[data-size=micro] .xs-text {font-size:12px!important;line-height:1.38!important}
+.dd-hud .xs-links {flex:none;max-height:none;overflow:visible;justify-content:flex-start;padding:0;gap:6px}
+.dd-hud .xs-links>button:not(.coord-chip) {flex:0 1 auto}
+.dd-hud .xs-step .xs-links button:not(.coord-chip) {border:0;background:#ffffff0d;color:var(--kg-text);font-weight:600}
+.dd-hud .xs-actions {display:flex;gap:6px;flex:none}
+.dd-hud .xs-actions button {display:grid;place-items:center;width:32px;height:32px!important;padding:0;border:0;border-radius:9px;background:#ffffff0d;color:var(--kg-text);cursor:pointer}
+.dd-hud .xs-actions button:disabled {opacity:.28;cursor:default}
+.dd-hud .xs-actions .xs-confirm {display:flex;align-items:center;justify-content:center;gap:6px;flex:1;width:auto;font-size:12px;font-weight:750;background:var(--kg-fill)!important;color:var(--kg-on-accent)!important;box-shadow:none}
+.dd-hud .xs-actions .xs-confirm[aria-pressed=true] {background:#ffffff12!important;color:var(--kg-accent)!important}
+.dd-hud .fx-fire-host,.dd-hud .fx-fire-host:hover {border:0!important;box-shadow:none!important;transform:none;background:var(--kg-fill)}
+.dd-hud .fx-fire-host[data-done] {background:#ffffff12}
+.dd-hud .fx-fire-host>.fx-energy {display:none}
+.dd-hud .xs-step .xs-actions .fx-fire-host>button.xs-confirm {background:none!important;text-shadow:none;text-transform:none;letter-spacing:0;font-size:12px;font-weight:750}
+.dd-hud[data-size=micro] .xs-actions button {height:28px!important}
+.hud-step-top {flex:none;display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:650;color:var(--kg-text)}
+.hud-step-top>span:first-child {margin-right:auto}
+.hud-step-top i {font-style:normal;color:var(--kg-text-dim)}
+.hud-step-top button:not(.coord-chip) {display:flex;align-items:center;gap:4px;max-width:118px;height:21px;padding:0 7px;border:0;border-radius:7px;background:#ffffff0d;color:var(--kg-text-muted);font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:pointer}
+.hud-step-top button:disabled {opacity:.3}
+.hud-step-top img {width:12px;height:12px}
+.hud-step-quest {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-back {flex:none;align-self:flex-start;display:flex;align-items:center;gap:5px;max-width:100%;padding:2px 0;border:0;background:none;color:var(--kg-text-muted);font-size:10.5px;font-weight:600;cursor:pointer}
+
+/* Mini : une ligne par chose. Le nom de la quête suffit, le guide se change depuis la taille Normal. */
+.dd-hud[data-size=micro] .hud-head:has(~* .hud-step-quest) {display:none}
+.dd-hud[data-size=micro] .xs-links {flex-wrap:nowrap}
+.dd-hud[data-size=micro] .xs-links>:has(>.coord-chip) {flex:none}
+.dd-hud[data-size=micro] .xs-links>button:not(.coord-chip) {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-hud[data-size=micro] .xs-links>button:last-child:not(.coord-chip) {flex:none}
+.dd-hud[data-size=micro] .xs-links>button :is(svg,img) {display:inline-block;vertical-align:-2px;margin-right:4px}
+/* Mini très bas : position, indice et boutons sur une seule ligne. */
+.dd-hud[data-tiny] .xs-step {display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto}
+.dd-hud[data-tiny] :is(.xs-status,.xs-links>button:not(.coord-chip)) {display:none}
+.dd-hud[data-tiny] :is(.xs-track,.hud-pages) {grid-column:1/-1}
+.dd-hud[data-tiny] .xs-actions {grid-column:2;min-width:150px}
+
+/* Listes, recherche */
+.hud-list {display:flex;flex-direction:column;gap:1px}
+.dd-hud .hud-pick {display:flex;align-items:center;gap:9px;width:100%;min-height:32px;padding:4px 7px;border:0;border-radius:8px;background:none;color:var(--kg-text);font:inherit;font-size:11.5px;font-weight:600;text-align:left;cursor:pointer}
+.dd-hud .hud-pick:hover {background:#ffffff0d;box-shadow:none}
+.hud-pick[aria-current] {background:color-mix(in srgb,var(--kg-accent) 11%,transparent)!important}
+.hud-pick img {width:21px;height:21px;object-fit:contain;flex:none}
+.hud-pick span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-pick i {display:block;font-style:normal;font-weight:500;font-size:9.5px;color:var(--kg-text-dim);overflow:hidden;text-overflow:ellipsis}
+.hud-pick :is(small,svg) {flex:none;color:var(--kg-text-dim);font-size:10px}
+.hud-pick b {font-size:9.5px;color:var(--kg-accent)}
+:is(.hud-pick,.hud-line)[data-done] {opacity:.5}
+.hud-line {display:flex;align-items:center;gap:7px;min-height:27px;padding:2px 6px;border-radius:7px;font-size:11.5px}
+.hud-line[aria-current] {background:color-mix(in srgb,var(--kg-accent) 11%,transparent)}
+.hud-line button:not(.coord-chip) {flex:1;min-width:0;display:flex;align-items:flex-start;gap:7px;padding:3px 0;border:0;background:none;color:var(--kg-text);font:inherit;text-align:left;cursor:pointer}
+.dd-hud .hud-line button:hover {box-shadow:none}
+.hud-line .hud-line-check {flex:none!important;color:var(--kg-text-dim)!important}
+.hud-line svg {flex:none;margin-top:1px}
+.hud-line[data-done] svg {color:var(--kg-accent)}
+.hud-line small {color:var(--kg-text-dim);font-size:10px}
+.hud-search {flex:none;display:flex;align-items:center;gap:8px;height:31px;padding:0 10px;border-radius:9px;background:#ffffff0b;color:var(--kg-text-dim)}
+.hud-search:focus-within {box-shadow:0 0 0 1px color-mix(in srgb,var(--kg-accent) 55%,transparent)}
+.hud-search input {flex:1;min-width:0;border:0;outline:0!important;background:none;color:var(--kg-text);font:inherit;font-size:11.5px}
+.hud-search button {display:grid;padding:3px;border:0;background:none;color:inherit;cursor:pointer}
+.hud-chips {flex:none;display:flex;gap:3px}
+.hud-chips button {flex:1 1 auto;padding:4px 0;border:0;border-radius:7px;background:none;color:var(--kg-text-muted);font:inherit;font-size:10px;font-weight:600;white-space:nowrap;cursor:pointer}
+.dd-hud .hud-chips button[aria-pressed=true] {background:color-mix(in srgb,var(--kg-accent) 15%,transparent);color:var(--kg-accent)}
+.hud-empty {display:flex;align-items:center;justify-content:center;gap:7px;padding:16px;font-size:11.5px;color:var(--kg-text-muted)}
+.hud-boss {display:flex;flex-direction:column;gap:9px}
+
+/* Réglages du HUD */
+.hud-menu {display:flex;flex-direction:column;gap:3px}
+.hud-menu-seg {display:flex;gap:3px;padding:3px;margin-bottom:6px;border-radius:10px;background:#ffffff0a}
+.hud-menu-row+.hud-menu-seg {margin:7px 0 0}
+.hud-menu-seg button {flex:1;padding:6px 0;border:0;border-radius:8px;background:none;color:var(--kg-text-muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.dd-hud .hud-menu-seg button:hover {box-shadow:none;color:#fff}
+.dd-hud .hud-menu-seg button[aria-pressed=true] {background:var(--kg-fill);color:var(--kg-on-accent)}
+.hud-menu-row {display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px;border:0;background:none;color:var(--kg-text);font:inherit;font-size:12px;font-weight:600;text-align:left}
+button.hud-menu-row {cursor:pointer}
+.dd-hud button.hud-menu-row:hover {box-shadow:none;color:var(--kg-highlight)}
+.hud-menu-row>span {flex:1;min-width:0}
+.hud-menu-row small {display:block;margin-top:1px;font-size:10px;font-weight:500;color:var(--kg-text-dim)}
+.hud-menu-row b {width:34px;text-align:right;font-size:10.5px}
+.hud-menu-row input {flex:1.3;min-width:0}
+.hud-menu-row i {flex:none;width:28px;height:16px;padding:2px;border-radius:9px;background:#ffffff1f;transition:background .18s}
+.hud-menu-row i:before {content:"";display:block;width:12px;height:12px;border-radius:9px;background:#fff;transition:translate .18s}
+.hud-menu-row[aria-checked=true] i {background:var(--kg-accent)}
+.hud-menu-row[aria-checked=true] i:before {translate:12px 0}
+
+/* Dans le HUD, pas de cadre dans le cadre : le contenu est posé directement sur le fond. */
+.dd-hud.dd-hud .dd-hud-body :is(.dofus-panel,.dofus-panel-accent,.dodex-surface-quiet,.boss-guide) {padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.dd-hud .hud-pages [style*='max-height'] {max-height:none!important;overflow:visible!important}
+.dd-hud :is(.hunt-title,.hunt-radar-title) {display:none!important}
+.dd-hud .hunt-compass-well {padding:6px!important;background:none!important;border:0!important;box-shadow:none!important}
+.dd-hud .dd-hud-body .dd-places {display:flex;gap:6px}
+.dd-hud .dd-hud-body .dd-places>div {flex:1;min-width:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.dd-hud .dd-hud-body .dd-ach {display:block;width:100%;padding:6px 8px!important;border:0!important;background:#ffffff0a!important;box-shadow:none!important}
+.dd-hud .dd-hud-body .dd-ach[aria-pressed=true] {background:color-mix(in srgb,var(--kg-accent) 13%,transparent)!important}

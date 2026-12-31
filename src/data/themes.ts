@@ -1,45 +1,26 @@
-import { AppSettings, ThemePresetId } from '../types/dofus';
-
-export type ThemeCategory = 'luxe' | 'dofus' | 'monde' | 'ambiances';
-
-export const THEME_CATEGORIES: ReadonlyArray<{ id: ThemeCategory; label: string }> = [
-  { id: 'luxe', label: 'Luxe & Éclipse' },
-  { id: 'dofus', label: 'Dofus Primordiaux' },
-  { id: 'monde', label: 'Monde des Douze' },
-  { id: 'ambiances', label: 'Ambiances & Studios' },
-];
+import { AppSettings, CustomTheme, ThemePresetId } from '../types/dofus';
 
 export interface ThemePreset {
   id: ThemePresetId;
-  category: ThemeCategory;
   name: string;
   subtitle: string;
-  /** Primary signature hue */
   accent: string;
-  /** Harmonious companion hue for aurora gradients & rim light */
   secondary: string;
-  /** Crisp luminous specular highlight hue */
   highlight: string;
-  /** Calibrated high-contrast foreground text on solid accent pills/CTAs */
+  /** Couleur du texte posé sur la couleur principale */
   onAccent: '#ffffff' | '#08080c';
   bgBase: string;
   bgPanel: string;
   bgElevated: string;
   borderGlow: string;
+  /** Coins ouvragés et frontons (NoirDofus.css) */
+  frames?: boolean;
 }
 
-/**
- * 25 immersive art directions across 4 distinct moods.
- * Each palette features genuinely distinct colored canvases, tinted glass
- * surfaces, and luminous multi-stop aurora gradients so changing a theme
- * transforms the entire atmosphere of DODEX.
- */
 export const THEME_PRESETS: ThemePreset[] = [
-  // ===================== LUXE & ÉCLIPSE (7) =====================
   {
     // Surfaces dessinées dans NoirDofus.css.
     id: 'noir-dofus',
-    category: 'luxe',
     name: 'Noir Dofus',
     subtitle: 'Noir pur en verre, éclats d’émeraude et cadres dorés',
     accent: '#2FD494',
@@ -49,11 +30,11 @@ export const THEME_PRESETS: ThemePreset[] = [
     bgBase: '#000000',
     bgPanel: '#070708',
     bgElevated: '#0E0E10',
+    frames: true,
     borderGlow: 'rgba(47, 212, 148, 0.42)',
   },
   {
     id: 'pandala-jade',
-    category: 'luxe',
     name: 'Éclipse Dorée',
     subtitle: 'Obsidienne horlogère, halo or 24K brossé, cuivre chaud & champagne',
     accent: '#ECC46A',
@@ -66,64 +47,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     borderGlow: 'rgba(236, 196, 106, 0.48)',
   },
   {
-    id: 'eclipse-or-violet',
-    category: 'luxe',
-    name: 'Éclipse Or Violet',
-    subtitle: 'Nuit améthyste profonde, or brossé & aurore violet royal',
-    accent: '#ECC46A',
-    secondary: '#A855F7',
-    highlight: '#F3E8FF',
-    onAccent: '#08080c',
-    bgBase: '#0D0718',
-    bgPanel: '#160D26',
-    bgElevated: '#22153A',
-    borderGlow: 'rgba(196, 148, 220, 0.50)',
-  },
-  {
-    id: 'cuivre-forge',
-    category: 'luxe',
-    name: 'Cuivre Forgé',
-    subtitle: 'Acajou fumé, cuivre ardent, bronze chaud & reflets or rose',
-    accent: '#F09458',
-    secondary: '#D4572A',
-    highlight: '#FFE0C8',
-    onAccent: '#08080c',
-    bgBase: '#160B06',
-    bgPanel: '#22120A',
-    bgElevated: '#311A0F',
-    borderGlow: 'rgba(240, 148, 88, 0.48)',
-  },
-  {
-    id: 'velours-bordeaux',
-    category: 'luxe',
-    name: 'Velours Bordeaux',
-    subtitle: 'Velours grenat impérial, soie framboise & aurore or rose',
-    accent: '#F43F7E',
-    secondary: '#B81D5B',
-    highlight: '#FFD4E4',
-    onAccent: '#ffffff',
-    bgBase: '#1A0710',
-    bgPanel: '#270B18',
-    bgElevated: '#381023',
-    borderGlow: 'rgba(244, 63, 126, 0.50)',
-  },
-  {
-    id: 'minuit-saphir',
-    category: 'luxe',
-    name: 'Minuit Saphir',
-    subtitle: 'Bleu nuit royal profond, saphir lumineux & aurore argentée',
-    accent: '#5698FF',
-    secondary: '#2E5BFF',
-    highlight: '#D8E8FF',
-    onAccent: '#ffffff',
-    bgBase: '#081024',
-    bgPanel: '#0F1B38',
-    bgElevated: '#172850',
-    borderGlow: 'rgba(86, 152, 255, 0.50)',
-  },
-  {
     id: 'obsidian-rose',
-    category: 'luxe',
     name: 'Carbone Platine',
     subtitle: 'Noir Leica pur #050507, platine chaud brossé & titane satiné',
     accent: '#F0EDE7',
@@ -135,125 +59,8 @@ export const THEME_PRESETS: ThemePreset[] = [
     bgElevated: '#191920',
     borderGlow: 'rgba(240, 237, 231, 0.34)',
   },
-
-  // ===================== DOFUS PRIMORDIAUX (6) =====================
-  {
-    id: 'amakna-emerald',
-    category: 'dofus',
-    name: 'Dofus Émeraude',
-    subtitle: 'Forêt d’émeraude profonde, halo jade & lumière de clairière',
-    accent: '#1FE09E',
-    secondary: '#0EA874',
-    highlight: '#D1FAE5',
-    onAccent: '#08080c',
-    bgBase: '#061A12',
-    bgPanel: '#0B271C',
-    bgElevated: '#12392A',
-    borderGlow: 'rgba(31, 224, 158, 0.48)',
-  },
-  {
-    id: 'dofus-ocre',
-    category: 'dofus',
-    name: 'Dofus Ocre',
-    subtitle: 'Ambre antique chaleureux, or solaire & sable d’Éternelle Moisson',
-    accent: '#FBBF24',
-    secondary: '#EA580C',
-    highlight: '#FEF3C7',
-    onAccent: '#08080c',
-    bgBase: '#181105',
-    bgPanel: '#251B08',
-    bgElevated: '#36270D',
-    borderGlow: 'rgba(251, 191, 36, 0.50)',
-  },
-  {
-    id: 'brakmar-crimson',
-    category: 'dofus',
-    name: 'Dofus Pourpre',
-    subtitle: 'Cramoisi volcanique, rubis ardent, corail incandescent & braise',
-    accent: '#FB3B68',
-    secondary: '#FF7B3B',
-    highlight: '#FFD2DD',
-    onAccent: '#ffffff',
-    bgBase: '#1B070B',
-    bgPanel: '#290B12',
-    bgElevated: '#3B111B',
-    borderGlow: 'rgba(251, 59, 104, 0.50)',
-  },
-  {
-    id: 'dofus-turquoise',
-    category: 'dofus',
-    name: 'Dofus Turquoise',
-    subtitle: 'Lagon profond lumineux, turquoise électrique & écume cyan',
-    accent: '#18EBE2',
-    secondary: '#0284C7',
-    highlight: '#CCFBF9',
-    onAccent: '#08080c',
-    bgBase: '#051A22',
-    bgPanel: '#0A2834',
-    bgElevated: '#113A4B',
-    borderGlow: 'rgba(24, 235, 226, 0.48)',
-  },
-  {
-    id: 'dofus-ivoire',
-    category: 'dofus',
-    name: 'Dofus Ivoire',
-    subtitle: 'Ardoise perle nacrée, ivoire céleste & reflets champagne',
-    accent: '#F5E9D0',
-    secondary: '#C7AE82',
-    highlight: '#FFFDF7',
-    onAccent: '#08080c',
-    bgBase: '#17161C',
-    bgPanel: '#222029',
-    bgElevated: '#302D3A',
-    borderGlow: 'rgba(245, 233, 208, 0.42)',
-  },
-  {
-    id: 'dofus-ebene',
-    category: 'dofus',
-    name: 'Dofus Ébène',
-    subtitle: 'Abysses améthyste, violet venin néon & volutes orchidée',
-    accent: '#C066FF',
-    secondary: '#F056D8',
-    highlight: '#F5E2FF',
-    onAccent: '#ffffff',
-    bgBase: '#120720',
-    bgPanel: '#1C0C31',
-    bgElevated: '#2A1347',
-    borderGlow: 'rgba(192, 102, 255, 0.50)',
-  },
-
-  // ===================== MONDE DES DOUZE (6) =====================
-  {
-    id: 'amber-vulbis',
-    category: 'monde',
-    name: 'Flamme Vulbis',
-    subtitle: 'Basalte incandescent, magma solaire, or liquide & braise',
-    accent: '#FF7038',
-    secondary: '#FFC53D',
-    highlight: '#FFE7BD',
-    onAccent: '#08080c',
-    bgBase: '#1A0A05',
-    bgPanel: '#281008',
-    bgElevated: '#3A180D',
-    borderGlow: 'rgba(255, 112, 56, 0.50)',
-  },
-  {
-    id: 'bonta-celeste',
-    category: 'monde',
-    name: 'Bonta Céleste',
-    subtitle: 'Bleu cité blanche, ciel azur lumineux & liseré or bontarien',
-    accent: '#60B0FF',
-    secondary: '#F5D061',
-    highlight: '#E0F2FE',
-    onAccent: '#08080c',
-    bgBase: '#0C1628',
-    bgPanel: '#13223D',
-    bgElevated: '#1C3257',
-    borderGlow: 'rgba(96, 176, 255, 0.48)',
-  },
   {
     id: 'frigost-glacier',
-    category: 'monde',
     name: 'Glacier Frigost',
     subtitle: 'Bleu glacier polaire, cristal givré & aurore boréale',
     accent: '#38CAFF',
@@ -266,137 +73,57 @@ export const THEME_PRESETS: ThemePreset[] = [
     borderGlow: 'rgba(56, 202, 255, 0.48)',
   },
   {
-    id: 'sufokia-abysses',
-    category: 'monde',
-    name: 'Sufokia Abysses',
-    subtitle: 'Océan bioluminescent, cyan profond & corail fluorescent',
-    accent: '#08D0E8',
-    secondary: '#FF6488',
-    highlight: '#CFFAFE',
+    id: 'amber-vulbis',
+    name: 'Flamme Vulbis',
+    subtitle: 'Basalte incandescent, magma solaire, or liquide & braise',
+    accent: '#FF7038',
+    secondary: '#FFC53D',
+    highlight: '#FFE7BD',
     onAccent: '#08080c',
-    bgBase: '#051624',
-    bgPanel: '#0B2336',
-    bgElevated: '#12344F',
-    borderGlow: 'rgba(8, 208, 232, 0.48)',
+    bgBase: '#1A0A05',
+    bgPanel: '#281008',
+    bgElevated: '#3A180D',
+    borderGlow: 'rgba(255, 112, 56, 0.50)',
   },
   {
-    id: 'xelorium-chrono',
-    category: 'monde',
-    name: 'Xélorium Chrono',
-    subtitle: 'Indigo dimensionnel, menthe temporelle & halo quantique',
-    accent: '#2FF0BE',
-    secondary: '#9370FF',
-    highlight: '#C8FFF2',
+    id: 'eclipse-or-violet',
+    name: 'Éclipse Or Violet',
+    subtitle: 'Nuit améthyste profonde, or brossé & aurore violet royal',
+    accent: '#ECC46A',
+    secondary: '#A855F7',
+    highlight: '#F3E8FF',
     onAccent: '#08080c',
-    bgBase: '#0C0B24',
-    bgPanel: '#141338',
-    bgElevated: '#1E1D52',
-    borderGlow: 'rgba(47, 240, 190, 0.48)',
-  },
-  {
-    id: 'sram-ombre',
-    category: 'monde',
-    name: 'Srambad Ombre',
-    subtitle: 'Brume d’acier sombre, poison néon émeraude & reflets chrome',
-    accent: '#4ADE80',
-    secondary: '#64748B',
-    highlight: '#DCFCE7',
-    onAccent: '#08080c',
-    bgBase: '#0E1217',
-    bgPanel: '#161C24',
-    bgElevated: '#212A36',
-    borderGlow: 'rgba(74, 222, 128, 0.44)',
-  },
-
-  // ===================== AMBIANCES & STUDIOS (6) =====================
-  {
-    id: 'noir-pur',
-    category: 'ambiances',
-    name: 'Aurore Boréale',
-    subtitle: 'Nuit cosmique, saphir électrique, cyan glacé & aurore iris',
-    accent: '#6378FF',
-    secondary: '#3CE8EE',
-    highlight: '#D0DAFF',
-    onAccent: '#ffffff',
-    bgBase: '#070B1A',
-    bgPanel: '#0E142B',
-    bgElevated: '#162040',
-    borderGlow: 'rgba(99, 120, 255, 0.48)',
-  },
-  {
-    id: 'unity-gold',
-    category: 'ambiances',
-    name: 'Nébuleuse',
-    subtitle: 'Galaxie violette profonde, orchidée magenta & poussière d’étoile',
-    accent: '#9A6BFF',
-    secondary: '#E85AFF',
-    highlight: '#EFE0FF',
-    onAccent: '#ffffff',
-    bgBase: '#110924',
-    bgPanel: '#1B0F36',
-    bgElevated: '#28174F',
-    borderGlow: 'rgba(154, 107, 255, 0.50)',
-  },
-  {
-    id: 'jade-pandala',
-    category: 'ambiances',
-    name: 'Sakura Nocturne',
-    subtitle: 'Prune cerisier velouté, rose sakura vibrant & pêche dorée',
-    accent: '#FF66A3',
-    secondary: '#FFB380',
-    highlight: '#FFE0ED',
-    onAccent: '#08080c',
-    bgBase: '#1A0B16',
-    bgPanel: '#271222',
-    bgElevated: '#381B31',
-    borderGlow: 'rgba(255, 102, 163, 0.48)',
-  },
-  {
-    id: 'cyber-tokyo',
-    category: 'ambiances',
-    name: 'Cyber Tokyo',
-    subtitle: 'Nuit synthwave saturée, magenta laser & cyan électrique néon',
-    accent: '#FF2E8E',
-    secondary: '#00F2FF',
-    highlight: '#FFE0F2',
-    onAccent: '#ffffff',
-    bgBase: '#120624',
-    bgPanel: '#1D0B38',
-    bgElevated: '#2B1152',
-    borderGlow: 'rgba(255, 46, 142, 0.54)',
-  },
-  {
-    id: 'foret-matcha',
-    category: 'ambiances',
-    name: 'Forêt Matcha',
-    subtitle: 'Feuillage mousse profond, matcha lumineux & sauge dorée zen',
-    accent: '#A8EB38',
-    secondary: '#38B26C',
-    highlight: '#EFFFD0',
-    onAccent: '#08080c',
-    bgBase: '#0C170D',
-    bgPanel: '#142416',
-    bgElevated: '#1E3621',
-    borderGlow: 'rgba(168, 235, 56, 0.44)',
-  },
-  {
-    id: 'nuit-nordique',
-    category: 'ambiances',
-    name: 'Nuit Nordique',
-    subtitle: 'Ardoise Nord veloutée, bleu givré & aurore lavande ultra douce',
-    accent: '#88C0D0',
-    secondary: '#B48EAD',
-    highlight: '#ECEFF4',
-    onAccent: '#08080c',
-    bgBase: '#1B222E',
-    bgPanel: '#242E3E',
-    bgElevated: '#2F3C50',
-    borderGlow: 'rgba(136, 192, 208, 0.46)',
+    bgBase: '#0D0718',
+    bgPanel: '#160D26',
+    bgElevated: '#22153A',
+    borderGlow: 'rgba(196, 148, 220, 0.50)',
   },
 ];
 
-// Backward-compatible fallback map for previously saved theme IDs
-const LEGACY_THEME_MAP: Partial<Record<ThemePresetId, ThemePresetId>> = {
+/** Thèmes retirés : ceux qui les utilisaient gardent leurs couleurs, dans « Mes thèmes ». Nom, principale, seconde, fond. */
+const OLD_THEMES: Record<string, [string, string, string, string]> = {
+  'cuivre-forge': ['Cuivre Forgé', '#F09458', '#D4572A', '#160B06'],
+  'velours-bordeaux': ['Velours Bordeaux', '#F43F7E', '#B81D5B', '#1A0710'],
+  'minuit-saphir': ['Minuit Saphir', '#5698FF', '#2E5BFF', '#081024'],
+  'amakna-emerald': ['Dofus Émeraude', '#1FE09E', '#0EA874', '#061A12'],
+  'dofus-ocre': ['Dofus Ocre', '#FBBF24', '#EA580C', '#181105'],
+  'brakmar-crimson': ['Dofus Pourpre', '#FB3B68', '#FF7B3B', '#1B070B'],
+  'dofus-turquoise': ['Dofus Turquoise', '#18EBE2', '#0284C7', '#051A22'],
+  'dofus-ivoire': ['Dofus Ivoire', '#F5E9D0', '#C7AE82', '#17161C'],
+  'dofus-ebene': ['Dofus Ébène', '#C066FF', '#F056D8', '#120720'],
+  'bonta-celeste': ['Bonta Céleste', '#60B0FF', '#F5D061', '#0C1628'],
+  'sufokia-abysses': ['Sufokia Abysses', '#08D0E8', '#FF6488', '#051624'],
+  'xelorium-chrono': ['Xélorium Chrono', '#2FF0BE', '#9370FF', '#0C0B24'],
+  'sram-ombre': ['Srambad Ombre', '#4ADE80', '#64748B', '#0E1217'],
+  'noir-pur': ['Aurore Boréale', '#6378FF', '#3CE8EE', '#070B1A'],
+  'unity-gold': ['Nébuleuse', '#9A6BFF', '#E85AFF', '#110924'],
+  'jade-pandala': ['Sakura Nocturne', '#FF66A3', '#FFB380', '#1A0B16'],
+  'cyber-tokyo': ['Cyber Tokyo', '#FF2E8E', '#00F2FF', '#120624'],
+  'foret-matcha': ['Forêt Matcha', '#A8EB38', '#38B26C', '#0C170D'],
+  'nuit-nordique': ['Nuit Nordique', '#88C0D0', '#B48EAD', '#1B222E'],
+};
+
+const OLD_IDS: Record<string, ThemePresetId> = {
   'bonta-azure': 'bonta-celeste',
   'ivory-onyx': 'dofus-ivoire',
   'sufokia-abyss': 'sufokia-abysses',
@@ -408,8 +135,138 @@ const LEGACY_THEME_MAP: Partial<Record<ThemePresetId, ThemePresetId>> = {
   'midnight-slate': 'nuit-nordique',
 };
 
+export const MAX_CUSTOM_THEMES = 12;
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (c: number[]) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+
+export function hslToHex(h: number, s: number, l: number): string {
+  const a = (s * Math.min(l, 100 - l)) / 100;
+  return toHex([0, 8, 4].map((n) => {
+    const k = (n + h / 30) % 12;
+    return ((l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255) / 100;
+  }));
+}
+
+function hexToHsl(hex: string): [number, number, number] {
+  const [r, g, b] = rgb(hex).map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  const h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, d ? (d / (1 - Math.abs(2 * l - 1))) * 100 : 0, l * 100];
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = rgb(hex).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Les textes de DODEX sont clairs : le fond reste sombre, quelle que soit la couleur choisie. */
+export function darkBase(hex: string): string {
+  const [h, s, l] = hexToHsl(hex);
+  return l <= 13 ? hex : hslToHex(h, Math.min(s, 60), 13);
+}
+
+/** Tout le thème découle de trois couleurs. */
+export function buildTheme(c: CustomTheme): ThemePreset {
+  const base = darkBase(c.base);
+  const [h, s, l] = hexToHsl(base);
+  const a = rgb(c.accent);
+  return {
+    id: c.id,
+    name: c.name,
+    subtitle: 'Créé par toi',
+    accent: c.accent,
+    secondary: c.secondary,
+    highlight: toHex(a.map((v) => v * 0.25 + 255 * 0.75)),
+    onAccent: luminance(c.accent) > 0.18 ? '#08080c' : '#ffffff',
+    bgBase: base,
+    bgPanel: hslToHex(h, s, l * 1.3 + 2.7),
+    bgElevated: hslToHex(h, s, l * 1.7 + 5.2),
+    borderGlow: `rgba(${a.join(', ')}, 0.46)`,
+    frames: c.frames,
+  };
+}
+
+export const allThemes = (settings: Pick<AppSettings, 'customThemes'>): ThemePreset[] =>
+  [...THEME_PRESETS, ...(settings.customThemes ?? []).map(buildTheme)];
+
+export const currentTheme = (settings: Pick<AppSettings, 'customThemes' | 'themePreset'>): ThemePreset =>
+  allThemes(settings).find((t) => t.id === settings.themePreset) ?? THEME_PRESETS[0];
+
+/** Ce qu'il faut enregistrer pour passer à un thème. */
+export const pickTheme = (t: ThemePreset) => ({ themePreset: t.id, accentColor: t.accent, secondaryColor: t.secondary });
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const validCustom = (c: Partial<CustomTheme> | null): c is CustomTheme =>
+  !!c && typeof c.id === 'string' && c.id.startsWith('perso-') && typeof c.name === 'string' &&
+  [c.accent, c.secondary, c.base].every((v) => typeof v === 'string' && HEX.test(v));
+
+/** Remet les réglages de thème enregistrés par une ancienne version dans la forme actuelle, sans changer les couleurs choisies. */
+export function readThemeSettings(stored: Partial<AppSettings>) {
+  const custom = (Array.isArray(stored.customThemes) ? stored.customThemes : []).filter(validCustom);
+  const done = (t: ThemePreset, list = custom) => ({ ...pickTheme(t), customThemes: list, themeVersion: 1 });
+  const id = OLD_IDS[stored.themePreset ?? ''] ?? stored.themePreset ?? 'noir-dofus';
+  const known = [...THEME_PRESETS, ...custom.map(buildTheme)].find((t) => t.id === id);
+  if (stored.themeVersion === 1) return done(known ?? THEME_PRESETS[0]);
+  const same = (a: string | undefined, b: string) => !a || a.toLowerCase() === b.toLowerCase();
+  // « Éclipse Dorée » non modifié était le thème d'office : il laisse la place au nouveau.
+  if (known?.id === 'pandala-jade' && same(stored.accentColor, known.accent) && same(stored.secondaryColor, known.secondary)) return done(THEME_PRESETS[0]);
+  if (known && same(stored.accentColor, known.accent) && same(stored.secondaryColor, known.secondary)) return done(known);
+  const old = OLD_THEMES[id] ?? (known && [known.name, known.accent, known.secondary, known.bgBase]);
+  if (!old) return done(THEME_PRESETS[0]);
+  const pick = (v: string | undefined, fallback: string) => (v && HEX.test(v) ? v : fallback);
+  const mine: CustomTheme = {
+    id: 'perso-ancien', name: known ? 'Mon thème' : old[0],
+    accent: pick(stored.accentColor, old[1]), secondary: pick(stored.secondaryColor, old[2]), base: old[3], frames: !!known?.frames,
+  };
+  return done(buildTheme(mine), [mine, ...custom.filter((c) => c.id !== mine.id)]);
+}
+
+export const themeCode = (c: Omit<CustomTheme, 'id'>) =>
+  ['DODEX', c.name.replace(/[|\n]/g, ' ').trim(), ...[c.accent, c.secondary, c.base].map((v) => v.slice(1).toUpperCase()), c.frames ? '1' : '0'].join('|');
+
+export function readThemeCode(text: string): Omit<CustomTheme, 'id'> | null {
+  const m = text.trim().match(/^DODEX\|([^|]{1,24})\|([0-9a-f]{6})\|([0-9a-f]{6})\|([0-9a-f]{6})\|([01])$/i);
+  return m && { name: m[1].trim(), accent: '#' + m[2], secondary: '#' + m[3], base: '#' + m[4], frames: m[5] === '1' };
+}
+
+/** Coins et frontons dessinés pour DODEX, dans les couleurs du thème. */
+function ornaments(gold: string, gem: string): Record<string, string> {
+  const mix = (hex: string, to: number, share: number) => toHex(rgb(hex).map((v) => v * (1 - share) + to * share)).replace('#', '%23');
+  const g = mix(gold, 0, 0), rim = mix(gold, 255, 0.35), dark = mix(gem, 0, 0.58), light = mix(gem, 255, 0.45);
+  const url = (svg: string) => `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+  const corner = (m: string) => url(`<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30' fill='none'><g transform='${m}'><path d='M1 29V11C1 5 5 1 11 1H29' stroke='${g}' stroke-width='1.4' stroke-linecap='round'/><path d='M5 21V13C5 8.500 8.500 5 13 5H21' stroke='${g}' stroke-opacity='.45'/><path d='M5 21c0 3 3.500 3.500 3.500 1M21 5c3 0 3.500 3.500 1 3.500' stroke='${g}' stroke-opacity='.7' stroke-linecap='round'/><path d='M8.500 4.800 12.200 8.500 8.500 12.200 4.800 8.500Z' fill='${dark}' stroke='${rim}' stroke-width='.9'/><path d='M8.500 6.300 10.700 8.500H6.300Z' fill='${light}'/></g></svg>`);
+  return {
+    '--coin-hg': corner(''),
+    '--coin-hd': corner('matrix(-1 0 0 1 30 0)'),
+    '--coin-bg': corner('matrix(1 0 0 -1 0 30)'),
+    '--coin-bd': corner('matrix(-1 0 0 -1 30 30)'),
+    '--fronton': url(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14' fill='none'><path d='M4 7H44M76 7H116' stroke='${g}' stroke-opacity='.75' stroke-linecap='round'/><path d='M44 7c4 0 5-4 9-4M76 7c-4 0-5-4-9-4M44 7c4 0 5 4 9 4M76 7c-4 0-5 4-9 4' stroke='${g}' stroke-linecap='round'/><path d='M60 1 66 7 60 13 54 7Z' fill='${dark}' stroke='${rim}'/><path d='M60 3.500 63.500 7H56.500Z' fill='${light}'/></svg>`),
+  };
+}
+
+/** Pose le thème sur la page. L'éditeur s'en sert aussi pour montrer un thème avant de l'enregistrer. */
+export function applyTheme(t: ThemePreset) {
+  const root = document.documentElement;
+  const set = (k: string, v: string) => root.style.setProperty(k, v);
+  root.dataset.theme = t.id;
+  root.toggleAttribute('data-cadres', !!t.frames);
+  set('--kg-accent', t.accent);
+  set('--kg-secondary', t.secondary);
+  set('--kg-highlight', t.highlight);
+  set('--kg-on-accent', t.onAccent);
+  if (luminance(t.accent) < 0.15) set('--kg-bright', 'color-mix(in srgb,var(--kg-accent) 35%,white)');
+  else root.style.removeProperty('--kg-bright');
+  set('--kg-bg-base', t.bgBase);
+  set('--kg-bg-panel', t.bgPanel);
+  set('--kg-bg-elevated', t.bgElevated);
+  for (const [k, v] of Object.entries(ornaments(t.secondary, t.accent))) t.frames ? set(k, v) : root.style.removeProperty(k);
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   themePreset: 'noir-dofus',
+  themeVersion: 1,
+  customThemes: [],
   accentColor: '#2FD494',
   secondaryColor: '#E2B95F',
   surfaceOpacity: 1,
@@ -427,8 +284,3 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hudOnlyOnDofus: true,
   discordRpcEnabled: false,
 };
-
-export function getThemePreset(id: ThemePresetId): ThemePreset {
-  const mappedId = LEGACY_THEME_MAP[id] || id;
-  return THEME_PRESETS.find((t) => t.id === mappedId) || THEME_PRESETS[0];
-}

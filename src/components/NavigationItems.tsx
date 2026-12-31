@@ -15,13 +15,10 @@ export const workshop: Choice<StudioTab>[] = [
   { id:'poutch', label:'Poutch DPS', detail:'Tester les dégâts', icon:<Crosshair size={18}/> },
 ];
 export const guides: Choice<GuidesSubSection>[] = [
-  {id:'active',label:'Suivi actif',icon:<img src={icons.guidesDofus} alt=""/>},
-  {id:'ganymede',label:'Catalogue GP',icon:<img src={icons.zaapPortal} alt=""/>},
-  {id:'tougli',label:'Catalogue Tougli',icon:<img src={icons.dofusEmeraude} alt=""/>},
+  {id:'active',label:'Mon guide',icon:<img src={icons.guidesDofus} alt=""/>},
+  {id:'library',label:'Choisir un guide',icon:<img src={icons.beginnerManual} alt=""/>},
+  {id:'all-quests',label:'Quêtes',icon:<img src={icons.questsScroll} alt=""/>},
   {id:'ocre',label:'Dofus Ocre',icon:<img src={icons.dofusOcre} alt=""/>},
-  {id:'all-quests',label:'Base de quêtes',icon:<img src={icons.questsScroll} alt=""/>},
-  {id:'beginner',label:'Débutant 1 → 200',icon:<img src={icons.beginnerManual} alt=""/>},
-  {id:'dofus',label:'Fiches Dofus',icon:<img src={icons.dofusEmeraude} alt=""/>},
-  {id:'series',label:'Séries par zone',icon:<img src={icons.dofusGlaces} alt=""/>},
-  {id:'custom',label:'Mes guides',icon:<img src={icons.trophyGold} alt=""/>},
 ];
+/** L'onglet où se range une rubrique : tout ce qui sert à choisir est dans « Choisir un guide ». */
+export const guidesTab = (s: GuidesSubSection) => guides.find((g) => g.id === s) ?? guides[1];

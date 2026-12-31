@@ -23,6 +23,7 @@ import { useLavaGauges } from './hooks/useLavaGauges';
 import { useRewardToasts } from './hooks/useRewardToasts';
 import { useShellShortcuts } from './hooks/useShellShortcuts';
 import { getClassById } from './data/classes';
+import { currentTheme } from './data/themes';
 import { DOFUS_ROADMAPS } from './data/roadmaps';
 import { PROGRESSION_GUIDES } from './data/progressionGuides';
 import { DOFUS_UI_ICONS, getOfficialQuestCategoryIcon } from './data/uiIcons';
@@ -351,7 +352,6 @@ export function App() {
   const hudInitialSubTab = useMemo(() => {
     if (activeTab === 'hunt') return 'hunt' as const;
     if (activeTab === 'dungeons') return 'boss' as const;
-    if (activeTab === 'stuffs') return 'stuff' as const;
     if (activeTab === 'dofus' && guidesSection === 'all-quests') return 'search' as const;
     return 'guide' as const;
   }, [activeTab, guidesSection]);
@@ -394,7 +394,7 @@ export function App() {
   // Teinte ambiante adaptative (classe, guide actif ou rubrique)
   const ambientMood = useMemo(
     // « Noir Dofus » ne prend jamais la couleur de la classe ou de la rubrique.
-    () => getAmbientMood(adaptiveAmbiance && settings.themePreset !== 'noir-dofus', activeTab, activeRoadmap, activeClass, settings),
+    () => getAmbientMood(adaptiveAmbiance && !currentTheme(settings).frames, activeTab, activeRoadmap, activeClass, settings),
     [adaptiveAmbiance, activeTab, activeRoadmap, activeClass, settings.themePreset, settings.accentColor, settings.secondaryColor]
   );
 
@@ -483,7 +483,6 @@ export function App() {
             if(tool==='cart'){setSplitTool('cart');setSplitOpen(true)}
             if(tool==='hunt')setActiveTab('hunt');
             if(tool==='boss'){if(boss)setSelectedBossId(boss);setActiveTab('dungeons')}
-            if(tool==='stuff'){setStudioTab('meta');setActiveTab('stuffs')}
             if(tool==='search'){setGuidesSection('all-quests');setActiveTab('dofus')}
             handleModeChange('expanded');
           }}

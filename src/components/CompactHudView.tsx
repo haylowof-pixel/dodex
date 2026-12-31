@@ -1,9 +1,10 @@
-import { FilterGroup } from './EclipseNav';
-import { NavRailCrest } from './NavRailCrest';
+import { HudPages, HudScale } from './HudPages';
+import { HudMenu } from './HudMenu';
 import './Companion.css';
+import './Hud.css';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, ChevronUp, ExternalLink, Eye, ListChecks, Lock, Maximize2, PanelLeft, Pause, Play, RotateCcw, Search, Timer, Unlock, Volume2, VolumeX, X, Zap } from 'lucide-react';
-import { CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Circle, Loader2, PanelRight, Sparkles } from './DofusGlyphs';
+import { Award, Lock, Maximize2, Pause, Play, RotateCcw, Search, SlidersHorizontal, Timer, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronRight, Circle, Loader2 } from './DofusGlyphs';
 import { isSfxEnabled, toggleSfx } from '../services/uiSound';
 import {
   ActiveGuideFocus,
@@ -19,10 +20,7 @@ import { PROGRESSION_GUIDES } from '../data/progressionGuides';
 import { DUNGEON_BOSSES, findDungeon, searchDungeons } from '../data/dungeons';
 import { useDungeonGuide } from '../services/dungeonGuide';
 import { DungeonTactics } from './DungeonTactics';
-import { useStuffStats } from '../utils/useStuffStats';
-import { META_STUFFS, requiredLevel } from '../data/metaStuffs';
 import { DOFUS_UI_ICONS, getOfficialQuestCategoryIcon } from '../data/uiIcons';
-import { getClassById } from '../data/classes';
 import {
   fetchDungeonLiveDetail,
   fetchQuestCategories,
@@ -32,7 +30,7 @@ import {
 } from '../services/dofusdb';
 import { buildSeriesQuestsFromRoadmap, sortCategoryQuests } from '../services/questGuideEngine';
 import { CoordChip } from './CoordChip';
-import { DofusPicker, PickerOption } from './DofusPicker';
+import { PickerOption } from './DofusPicker';
 import { DofusTooltip } from './DofusTooltip';
 import { DodexDragonLogo } from './DodexDragonLogo';
 import { TreasureHuntView } from './TreasureHuntView';
@@ -42,13 +40,24 @@ import { GanymedeLivePlayer } from './GanymedeLiveGuideView';
 import { TougliLivePlayer } from './TougliGuideView';
 import { fetchGanymedeCatalog, GanymedeGuideSummary } from '../services/ganymede';
 import { fetchTougliCatalog, TougliGuideSummary } from '../services/tougli';
-import { EnergyField } from './LivingFx';
-import { DailiesChip } from './DailiesChip';
 import { useShoppingList } from '../services/shoppingList';
 
 const ALL_HUD_GUIDES = [...DOFUS_ROADMAPS, ...PROGRESSION_GUIDES];
 
-export type HudSubTab = 'guide' | 'search' | 'hunt' | 'boss' | 'cart' | 'stuff';
+/** Taille prévue de chaque format : tout le HUD grandit ou rétrécit avec sa fenêtre. */
+const HUD_REF: Record<HudSizePreset, [number, number]> = { micro: [264, 228], compact: [300, 440], comfort: [376, 575] };
+
+function useWindowSize() {
+  const [size, setSize] = useState<[number, number]>([window.innerWidth, window.innerHeight]);
+  useEffect(() => {
+    const update = () => setSize([window.innerWidth, window.innerHeight]);
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return size;
+}
+
+export type HudSubTab = 'guide' | 'search' | 'hunt' | 'boss' | 'cart';
 
 interface CompactHudViewProps {
   profile: CharacterProfile;
@@ -99,7 +108,6 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
   onToggleLock,
   onClose,
 }) => {
-  const cls = getClassById(profile.classId);
   const [subTab, setSubTab] = useState<HudSubTab>(initialSubTab || 'guide');
   const { pendingCount: cartCount } = useShoppingList(profile.id);
 
@@ -110,7 +118,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
   useEffect(() => {
     window.krosmoAPI?.setHudSizePreset?.(sizePreset);
   }, [sizePreset]);
-  const [showOpacityPopover, setShowOpacityPopover] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [sfxOn, setSfxOn] = useState<boolean>(() => isSfxEnabled());
   useEffect(() => {
     const onSfx = (e: Event) => setSfxOn(Boolean((e as CustomEvent<boolean>).detail));
@@ -118,7 +126,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
     return () => window.removeEventListener('dodex:sfx-changed', onSfx);
   }, []);
   const [seriesDrawerOpen, setSeriesDrawerOpen] = useState(false);
-  const [showSeriesPicker, setShowSeriesPicker] = useState(false);
+  const [bossList, setBossList] = useState(false);
 
   const [autoChainTravel, setAutoChainTravel] = useState<boolean>(
     () => localStorage.getItem('dodex_hud_autochain') === '1'
@@ -140,7 +148,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
 
   // Live quest search tab
   const [hudQuestQuery, setHudQuestQuery] = useState('');
-  const [hudSearchCatId, setHudSearchCatId] = useState<number | null>(null);
+  const [seriesSource, setSeriesSource] = useState('');
   const [hudQuestResults, setHudQuestResults] = useState<LiveQuestSummary[]>([]);
   const [hudSearching, setHudSearching] = useState(false);
 
@@ -190,6 +198,8 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
 
   // Apply persisted size preset when entering HUD
   const applySizePreset = (preset: HudSizePreset) => {
+    // Le format déjà actif revient à sa taille d'origine.
+    if (preset === sizePreset) void window.krosmoAPI?.setHudSizePreset?.(preset, true);
     setSizePreset(preset);
     localStorage.setItem('dodex_hud_size_preset', preset);
 
@@ -220,7 +230,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
   // Live Quest & Series Search
   useEffect(() => {
     if (subTab !== 'search') return;
-    if (!hudSearchCatId && !hudQuestQuery.trim()) {
+    if (hudQuestQuery.trim().length < 2) {
       setHudQuestResults([]);
       setHudSearching(false);
       return;
@@ -228,13 +238,13 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
     let valid=true;
     const timer = setTimeout(() => {
       setHudSearching(true);
-      searchQuests({ query: hudQuestQuery, categoryId: hudSearchCatId, limit: 22 })
+      searchQuests({ query: hudQuestQuery, categoryId: null, limit: 40 })
         .then((res) => {if(valid)setHudQuestResults(res.quests)})
         .catch(() => {if(valid)setHudQuestResults([])})
         .finally(() => {if(valid)setHudSearching(false)});
     }, 220);
     return () => {valid=false; clearTimeout(timer)};
-  }, [hudQuestQuery, hudSearchCatId, subTab]);
+  }, [hudQuestQuery, subTab]);
 
   // Resolve Active Series (Roadmap, DofusDB Category Series, or Custom Guide)
   const activeRoadmap = useMemo(() => {
@@ -344,17 +354,6 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
   const selectQuestAtIndex = (nextIndex: number) => {
     const q = seriesMeta.quests[nextIndex];
     if (!q) return;
-    if (guideFocus.kind === 'tougli') {
-      const matched = tougliGuides.find((g) => g.url === guideFocus.slug);
-      return {
-        pickerValue: `tougli:${guideFocus.slug}`,
-        name: guideFocus.title || matched?.title || guideFocus.slug,
-        iconUrl: matched?.imageUrl || DOFUS_UI_ICONS.dofusEmeraude,
-        accent: 'var(--kg-accent)',
-        quests: [] as Array<{ questId: number; name: string; level: number; zone: string; curatedQuest?: any }>,
-      };
-    }
-
     if (guideFocus.kind === 'category') {
       onChangeGuideFocus({
         kind: 'category',
@@ -453,7 +452,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
       onChangeGuideFocus({ kind: 'custom', customGuideId: val.slice('custom:'.length) });
     }
     setSeriesDrawerOpen(false);
-    setShowSeriesPicker(false);
+    setHudQuestQuery('');
   };
 
   const formatTimer = (sec: number) => {
@@ -469,23 +468,11 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
 
   const hudBoss = liveDungeonDetail?.bosses[0];
   const completedAch = profile.completedAchievements || [];
-  const recommendedStuff =
-    META_STUFFS.filter((s) => s.recommendedClassIds.includes(profile.classId) && requiredLevel(s) <= profile.level)
-      .sort((a, b) => requiredLevel(b) - requiredLevel(a))[0] ||
-    META_STUFFS[0];
-  const recommendedStats = useStuffStats([recommendedStuff]).stats?.get(recommendedStuff.id);
-
   const normalizeText=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-  const localSeries=seriesPickerOptions.filter(o=>!o.value.startsWith('cat:') && normalizeText(o.label).includes(normalizeText(hudQuestQuery)))
-    .sort((a,b)=>Number(b.value===seriesMeta.pickerValue)-Number(a.value===seriesMeta.pickerValue));
-
-  const bossOptions: PickerOption[] = DUNGEON_BOSSES.map((b) => ({
-    value: b.id,
-    label: b.name,
-    subtitle: b.zone,
-    badge: `Niv. ${b.level}`,
-    iconUrl: b.imgUrl,
-  }));
+  const sourceOf = (v: string) => v.startsWith('gany:') ? 'gany' : v.startsWith('tougli:') ? 'tougli' : v.startsWith('cat:') ? 'cat' : v.startsWith('custom:') ? 'custom' : 'dodex';
+  const localSeries = seriesPickerOptions
+    .filter((o) => (!seriesSource || sourceOf(o.value) === seriesSource) && normalizeText(o.label).includes(normalizeText(hudQuestQuery)))
+    .sort((a, b) => Number(b.value === seriesMeta.pickerValue) - Number(a.value === seriesMeta.pickerValue));
 
   const hudTabs = [
               { id: 'guide' as HudSubTab, label: 'Guide', img: DOFUS_UI_ICONS.guidesDofus, fx: 'nav-fx-egg' },
@@ -493,19 +480,37 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
               { id: 'hunt' as HudSubTab, label: 'Chasse', img: DOFUS_UI_ICONS.treasureChest, fx: 'nav-fx-chest' },
               { id: 'boss' as HudSubTab, label: 'Boss', img: DOFUS_UI_ICONS.dungeonKey, fx: 'nav-fx-key' },
               { id: 'cart' as HudSubTab, label: 'HDV', img: DOFUS_UI_ICONS.hdvBourse, badge: cartCount, fx: 'nav-fx-coin' },
-              { id: 'stuff' as HudSubTab, label: 'Stuff', img: DOFUS_UI_ICONS.equipmentShield, fx: 'nav-fx-shield' },
             ] as { id: HudSubTab; label: string; img: string; badge?: number; fx: string }[];
   const isMicro = sizePreset === 'micro';
   const tool=isMicro?'guide':subTab;
-  const fullName={guide:'Guide',search:'Quêtes',cart:'Panier HDV',hunt:'Chasse',stuff:'Atelier 3D',boss:'Donjon'}[tool];
+  const fullName={guide:'Guide',search:'Quêtes',cart:'Panier HDV',hunt:'Chasse',boss:'Donjon'}[tool];
   const expandTool=()=>tool==='guide'?onOpenInGuides(guideFocus):
     onExpand(tool,bossId);
+  const [winW, winH] = useWindowSize();
+  const [refW, refH] = HUD_REF[sizePreset];
+  const scale = Math.max(0.68, Math.min(1.7, winW / refW, Math.sqrt(winH / refH)));
+  const openSeries = () => {
+    if (isMicro) applySizePreset('compact');
+    setSeriesDrawerOpen(false);
+    setSubTab('search');
+  };
+  const hero = (kicker: string, title: string, icon: string, side?: React.ReactNode) => (
+    <div className="hud-head">
+      <button type="button" className="hud-head-name" onClick={openSeries} title={`${kicker} · ${title}\nChanger de guide`}>
+        <img src={icon} alt="" />
+        <span><small>{kicker}<ChevronDown size={9} /></small><strong>{title}</strong></span>
+      </button>
+      {side}
+    </div>
+  );
 
 
   return (
+    <HudScale.Provider value={scale}>
     <div
-      className="hud-game-shell dd-hud" data-size={sizePreset}
+      className="hud-game-shell dd-hud" data-size={sizePreset} data-short={winH / scale < 330 ? '' : undefined} data-tiny={isMicro && winH / scale < 205 ? '' : undefined}
       style={{
+        zoom: scale,
         ['--kg-ambient-1' as string]: 'var(--kg-accent)',
         ['--hud-accent' as string]: 'var(--kg-accent)',
       }}
@@ -513,179 +518,19 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
       <div className="dodex-grain-overlay" aria-hidden="true" />
 
       {/* ULTRA-SLIM GAME-INTEGRATED DRAG HEADER */}
-      <div
-        className="dofus-titlebar"
-        style={{
-          padding: isMicro ? '4px 6px' : '5px 7px',
-          gap: sizePreset === 'compact' ? 3 : 5,
-          background: 'var(--kg-bg-panel)',
-          borderBottom: '1px solid rgba(255,255,255,0.06)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: sizePreset === 'compact' ? 3 : 5, minWidth: 0, flex: 1 }}>
+      <div className="dofus-titlebar">
+        <div className="hud-brand">
           <DodexDragonLogo size={isMicro ? 20 : 23} />
-          <DofusTooltip
-            position="bottom"
-            content={dofusWindows.length > 0 ? `Lié à ${dofusWindows[0].MainWindowTitle}` : 'Dofus hors-ligne'}
-          >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: 999,
-                background: dofusWindows.length > 0 ? '#22c55e' : '#52525b',
-                boxShadow: dofusWindows.length > 0 ? '0 0 6px #22c55e' : 'none',
-                display: 'inline-block',
-                flexShrink: 0,
-              }}
-            />
+          <DofusTooltip position="bottom" content={dofusWindows.length > 0 ? `Lié à ${dofusWindows[0].MainWindowTitle}` : 'Dofus hors-ligne'}>
+            <span className="hud-link-dot" data-on={dofusWindows.length > 0 || undefined} />
           </DofusTooltip>
-
-          {/* 3-Step Compact Size Preset Switcher: Micro / HUD / Large */}
-          <FilterGroup label="Taille du compagnon" mini className="hud-size-pill no-drag" title="Taille de la fenêtre HUD">
-            {(
-              [
-                { id: 'micro' as HudSizePreset, label: 'XS', tip: 'Micro GPS (264×228)' },
-                { id: 'compact' as HudSizePreset, label: 'S', tip: 'Compact HUD (300×440)' },
-                { id: 'comfort' as HudSizePreset, label: 'M', tip: 'Confort HUD (376×575)' },
-              ] as const
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`hud-size-btn ${sizePreset === p.id ? 'active' : ''}`}
-                onClick={() => applySizePreset(p.id)}
-                aria-pressed={sizePreset===p.id} title={p.tip}
-              >
-                {p.label}
-              </button>
-            ))}
-          </FilterGroup>
-          {!isMicro && <DailiesChip profileId={profile.id} />}
+          {isLocked && <Lock size={11} aria-label="Clic traversant actif" />}
+          {farmRunning && !farmOpen && <span className="hud-clock tabular-nums">{formatTimer(farmSeconds)}</span>}
         </div>
-
-        {/* Right Compact Window Controls */}
-        <div className="no-drag" style={{ display: 'flex', alignItems: 'center', gap: 2, position: 'relative', flexShrink: 0 }}>
-          {!isMicro && (
-            <div className="titlebar-pill hud-snap" style={{ padding: 1 }}>
-              <button
-                type="button"
-                className="dofus-btn-icon"
-                style={{ width: 20, height: 20 }}
-                onClick={() => window.krosmoAPI?.snapHudEdge?.('left')}
-                title="Coller à gauche de l'écran"
-              >
-                <PanelLeft size={10} />
-              </button>
-              <button
-                type="button"
-                className="dofus-btn-icon"
-                style={{ width: 20, height: 20 }}
-                onClick={() => window.krosmoAPI?.snapHudEdge?.('right')}
-                title="Coller à droite de l'écran"
-              >
-                <PanelRight size={10} />
-              </button>
-            </div>
-          )}
-
-          <div className="titlebar-pill" style={{ padding: 1 }}>
-            {!isMicro && (
-              <button
-                type="button"
-                className={`dofus-btn-icon ${farmOpen || farmRunning ? 'active' : ''}`}
-                style={{ width: 20, height: 20 }}
-                onClick={() => setFarmOpen((v) => !v)}
-                title={farmOpen ? 'Masquer le chrono farm' : 'Chrono Farm (Kamas/h & Combats/h)'}
-              >
-                <Timer size={10} />
-              </button>
-            )}
-            {!isMicro && (
-              <button
-                type="button"
-                className={`dofus-btn-icon ${sfxOn ? 'active' : ''}`}
-                style={{ width: 20, height: 20 }}
-                onClick={() => setSfxOn(toggleSfx())}
-                title={sfxOn ? 'Couper les micro-sons UI' : 'Activer les micro-sons UI'}
-              >
-                {sfxOn ? <Volume2 size={10} /> : <VolumeX size={10} />}
-              </button>
-            )}
-            <button
-              type="button"
-              className={`dofus-btn-icon ${showOpacityPopover ? 'active' : ''}`}
-              style={{ width: 20, height: 20 }}
-              onClick={() => setShowOpacityPopover((v) => !v)}
-              title={`Opacité : ${Math.round(windowOpacity * 100)}%`}
-            >
-              <Eye size={10} />
-            </button>
-            <button
-              type="button"
-              className={`dofus-btn-icon ${isLocked ? 'active' : ''}`}
-              style={{ width: 20, height: 20 }}
-              onClick={onToggleLock}
-              title={isLocked ? 'Déverrouiller clics (Alt+L)' : 'Clic traversant (Alt+L)'}
-            >
-              {isLocked ? <Lock size={10} /> : <Unlock size={10} />}
-            </button>
-            <button
-              type="button"
-              className="dofus-btn-icon"
-              style={{ width: 20, height: 20 }}
-              onClick={expandTool}
-              title={fullName + ' · Ouvrir en grand'}
-            >
-              <Maximize2 size={10} />
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="win-ctrl-btn close"
-            style={{ width: 21, height: 21 }}
-            onClick={onClose}
-            title="Fermer"
-          >
-            <X size={11} />
-          </button>
-
-          {/* Compact Floating Opacity Slider Popover */}
-          {showOpacityPopover && (
-            <div
-              className="dofus-panel-accent anim-fade-up"
-              style={{
-                position: 'absolute',
-                top: 28,
-                right: 0,
-                zIndex: 60,
-                padding: '7px 10px',
-                width: 175,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 5,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, fontWeight: 700 }}>
-                <span style={{ color: 'var(--kg-text-muted)' }}>Opacité overlay</span>
-                <span className="tabular-nums" style={{ color: '#fff' }}>{Math.round(windowOpacity * 100)}%</span>
-              </div>
-              <input
-                type="range"
-                className="dodex-slider"
-                min={0.3}
-                max={1}
-                step={0.05}
-                value={windowOpacity}
-                onChange={(e) => onChangeOpacity(Number(e.target.value))}
-                style={{
-                  width: '100%',
-                  background: `linear-gradient(90deg, var(--kg-accent) 0%, var(--kg-secondary) ${Math.round(((windowOpacity - 0.3) / 0.7) * 100)}%, rgba(255,255,255,0.14) ${Math.round(((windowOpacity - 0.3) / 0.7) * 100)}%)`,
-                }}
-              />
-            </div>
-          )}
+        <div className="hud-actions no-drag">
+          <button type="button" aria-pressed={menuOpen} onClick={() => setMenuOpen((v) => !v)} title="Taille, opacité et réglages"><SlidersHorizontal size={13} /></button>
+          <button type="button" onClick={expandTool} title={fullName + ' · Ouvrir en grand'}><Maximize2 size={12} /></button>
+          <button type="button" className="close" onClick={onClose} title="Fermer"><X size={13} /></button>
         </div>
       </div>
 
@@ -698,7 +543,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
               <button
                 key={t.id}
                 type="button"
-                onClick={() => {setSubTab(t.id);setShowOpacityPopover(false);setFarmOpen(false)}}
+                onClick={() => {setSubTab(t.id);setMenuOpen(false)}}
                 onKeyDown={e=>{
                   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
                   e.preventDefault();
@@ -738,114 +583,30 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
               </button>
             );
           })}
-          <div className="hud-crest-track" aria-hidden="true">
-            <span style={{width:100/hudTabs.length+'%',transform:'translateX('+hudTabs.findIndex(t=>t.id===subTab)*100+'%)'}}>
-              <NavRailCrest/>
-            </span>
-          </div>
         </div>
       )}
 
-      <div className="dd-hud-body" data-tool={tool} key={isMicro?'micro':subTab}
-        style={{
-          flex: 1,
-          overflowY: 'auto',
-          overflowX: 'hidden', // la lave des jauges dépasse de quelques pixels
-          padding: isMicro ? '6px 7px' : '8px 9px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: isMicro ? 6 : 8,
-          position: 'relative',
-          zIndex: 2,
-        }}
-      >
+      <div className="dd-hud-body" data-tool={menuOpen ? 'menu' : tool} key={menuOpen ? 'menu' : tool}>
+        {menuOpen ? (
+          <HudPages>
+            <HudMenu
+              size={sizePreset} onSize={applySizePreset}
+              opacity={windowOpacity} onOpacity={onChangeOpacity}
+              auto={autoChainTravel} onAuto={() => setAutoChainTravel((v) => !v)}
+              sound={sfxOn} onSound={() => setSfxOn(toggleSfx())}
+              timer={farmOpen} onTimer={() => setFarmOpen((v) => !v)}
+              locked={isLocked} onLock={onToggleLock}
+            />
+          </HudPages>
+        ) : <>
         {/* =============================================================
             TAB 1: ACTIVE GUIDE & SERIES WALKTHROUGH (OR MICRO GPS MODE)
             ============================================================= */}
-        {(subTab === 'guide' || isMicro) && (
-          <div className="anim-fade-up dd-guide-layout" style={{ display: 'flex', flexDirection: 'column', gap: isMicro ? 6 : 8 }}>
-            {/* Optional Inline Series Switcher Popover (Opened on demand from Hero Header — Zero Redundant Bar!) */}
-            {!isMicro && showSeriesPicker && (
-              <div className="anim-fade-up" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <DofusPicker
-                    compact
-                    value={seriesMeta.pickerValue}
-                    options={seriesPickerOptions}
-                    onChange={handleSelectSeriesPicker}
-                    placeholder="Changer de série de quêtes..."
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="dofus-btn-icon"
-                  style={{ width: 24, height: 24 }}
-                  onClick={() => setShowSeriesPicker(false)}
-                  title="Fermer le sélecteur"
-                >
-                  <X size={11} />
-                </button>
-              </div>
-            )}
-
-            {/* LIVE GANYMÈDE OFFICIAL GUIDE DIRECTLY IN HUD */}
+        {tool === 'guide' && (
+          <div className="dd-guide-layout">
             {guideFocus.kind === 'ganymede' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="hud-quest-hero dd-custom-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: isMicro ? '6px 8px' : '8px 10px' }}>
-                  {isMicro && <NavRailCrest/>}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-                    <img src={seriesMeta.iconUrl} alt="" style={{ width: 22, height: 22, objectFit: 'contain', flexShrink: 0 }} />
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <button
-                        type="button"
-                        onClick={() => { if (isMicro) { setSubTab('guide'); applySizePreset('compact'); } setShowSeriesPicker((v) => isMicro || !v); }}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          padding: 0,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 3,
-                          fontSize: 9.5,
-                          color: 'var(--hud-accent)',
-                          fontWeight: 800,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Ganymède Officiel
-                        <ChevronDown size={10} />
-                      </button>
-                      <div style={{ fontSize: 12.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {seriesMeta.name}
-                      </div>
-                    </div>
-                  </div>
-                  {!isMicro && (
-                    <button
-                      type="button"
-                      onClick={() => setAutoChainTravel((v) => !v)}
-                      aria-pressed={autoChainTravel}
-                      title="Auto-travel à l'étape suivante"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 2.5,
-                        padding: '2.5px 6px',
-                        borderRadius: 6,
-                        fontSize: 9,
-                        fontWeight: 800,
-                        cursor: 'pointer',
-                        border: autoChainTravel ? '1px solid rgba(52,211,153,0.5)' : '1px solid rgba(255,255,255,0.08)',
-                        background: autoChainTravel ? 'rgba(16,185,129,0.16)' : 'rgba(255,255,255,0.03)',
-                        color: autoChainTravel ? '#6ee7b7' : 'var(--kg-text-dim)',
-                      }}
-                    >
-                      <Zap size={10} /> Auto
-                    </button>
-                  )}
-                </div>
-
+              <>
+                {hero('Ganymède', seriesMeta.name, seriesMeta.iconUrl)}
                 <GanymedeLivePlayer
                   guideId={guideFocus.guideId}
                   onSetQuestsCompleted={onSetQuestsCompleted}
@@ -855,42 +616,12 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                   onChangeGuideFocus={onChangeGuideFocus}
                   onTravel={onTravel}
                   onOpenExternal={onOpenExternal}
+                  onBrowseCatalog={openSeries}
                 />
-              </div>
+              </>
             ) : guideFocus.kind === 'tougli' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="hud-quest-hero dd-custom-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: isMicro ? '6px 8px' : '8px 10px' }}>
-                  {isMicro && <NavRailCrest/>}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-                    <img src={seriesMeta.iconUrl} alt="" style={{ width: 22, height: 22, objectFit: 'contain', flexShrink: 0 }} />
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <button
-                        type="button"
-                        onClick={() => { if (isMicro) { setSubTab('guide'); applySizePreset('compact'); } setShowSeriesPicker((v) => isMicro || !v); }}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          padding: 0,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 3,
-                          fontSize: 9.5,
-                          color: 'var(--hud-accent)',
-                          fontWeight: 800,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Tougli · Barbofus
-                        <ChevronDown size={10} />
-                      </button>
-                      <div style={{ fontSize: 12.2, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {seriesMeta.name}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
+              <>
+                {hero('Tougli', seriesMeta.name, seriesMeta.iconUrl)}
                 <TougliLivePlayer
                   slug={guideFocus.slug}
                   requestedQuestId={guideFocus.questId}
@@ -905,383 +636,73 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                   onTravel={onTravel}
                   onOpenExternal={onOpenExternal}
                   onAskAi={onAskAi}
+                  onBrowseCatalog={openSeries}
                 />
-              </div>
+              </>
             ) : guideFocus.kind === 'custom' && activeCustomGuide ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div className="hud-quest-hero dd-custom-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  {isMicro && <NavRailCrest/>}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                    <img src={DOFUS_UI_ICONS.questsScroll} alt="" style={{ width: 22, height: 22, objectFit: 'contain' }} />
-                    <div style={{ minWidth: 0 }}>
-                      <button
-                        type="button"
-                        onClick={() => setShowSeriesPicker((v) => !v)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          padding: 0,
-                          cursor: 'pointer',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 3,
-                          fontSize: 9.5,
-                          color: 'var(--hud-accent)',
-                          fontWeight: 800,
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Guide Perso · {activeCustomGuide.author}
-                        <ChevronDown size={10} />
-                      </button>
-                      <div style={{ fontSize: 12.5, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {activeCustomGuide.name}
-                      </div>
-                    </div>
+              <>
+                {hero('Mon guide', activeCustomGuide.name, DOFUS_UI_ICONS.questsScroll)}
+                <HudPages resetKey={activeCustomGuide.id}>
+                  <div className="hud-list">
+                    {activeCustomGuide.steps.map((st, idx) => {
+                      const done = profile.completedStepIds.includes(st.id);
+                      return (
+                        <div key={st.id} className="hud-line" data-done={done || undefined}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onToggleStep(st.id);
+                              if (!done && autoChainTravel) {
+                                const nextCoord = activeCustomGuide.steps[idx + 1]?.coords?.[0];
+                                if (nextCoord) onTravel(nextCoord.x, nextCoord.y, activeCustomGuide.steps[idx + 1].title);
+                              }
+                            }}
+                          >
+                            {done ? <CheckCircle2 size={13} /> : <Circle size={13} />}
+                            <span>{idx + 1}. {st.description}</span>
+                          </button>
+                          {st.coords?.[0] && <CoordChip x={st.coords[0].x} y={st.coords[0].y} onTravel={onTravel} compact />}
+                        </div>
+                      );
+                    })}
                   </div>
-                </div>
-                {activeCustomGuide.steps.map((st, idx) => {
-                  const done = profile.completedStepIds.includes(st.id);
-                  return (
-                    <div
-                      key={st.id}
-                      className="hud-timeline-row"
-                      style={{
-                        opacity: done ? 0.55 : 1,
-                        padding: '6px 8px',
-                        background: 'rgba(255,255,255,0.025)',
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onToggleStep(st.id);
-                          if (!done && autoChainTravel) {
-                            const nextCoord = activeCustomGuide.steps[idx + 1]?.coords?.[0];
-                            if (nextCoord) onTravel(nextCoord.x, nextCoord.y, activeCustomGuide.steps[idx + 1].title);
-                          }
-                        }}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: 6,
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          textAlign: 'left',
-                          color: '#fff',
-                          flex: 1,
-                        }}
-                      >
-                        {done ? (
-                          <CheckCircle2 size={13} style={{ color: '#34d399', flexShrink: 0, marginTop: 1 }} />
-                        ) : (
-                          <Circle size={13} style={{ color: 'var(--kg-text-dim)', flexShrink: 0, marginTop: 1 }} />
-                        )}
-                        <span style={{ fontSize: 10.8, lineHeight: 1.38, textDecoration: done ? 'line-through' : 'none' }}>
-                          {idx + 1}. {st.description}
-                        </span>
-                      </button>
-                      {st.coords?.[0] && (
-                        <CoordChip x={st.coords[0].x} y={st.coords[0].y} onTravel={onTravel} compact />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                </HudPages>
+              </>
             ) : (
               <>
-                {/* UNIFIED HERO QUEST HEADER (Single Clean Block: Series Switcher + Active Quest + Progress Edge) */}
-                <div className="hud-quest-hero dd-series-head" style={{ padding: isMicro ? '6px 8px 7px' : '9px 10px 10px' }}>
-                  <EnergyField variant="header"/>
-                  {isMicro && <NavRailCrest/>}
-                  <div className="dd-quest-heading" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-                      <button
-                        type="button"
-                        className="hud-series-icon-well"
-                        onClick={() => {if(isMicro){setSubTab("guide");applySizePreset("compact")} setShowSeriesPicker(v=>isMicro || !v)}}
-                        title={isMicro ? 'Changer de série en taille S' : 'Cliquer pour changer de série de quêtes'}
-                        style={{
-                          width: isMicro ? 26 : 34,
-                          height: isMicro ? 26 : 34,
-                          borderRadius: 10,
-                          background: 'radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--hud-accent) 28%, transparent), var(--kg-bg-base))',
-                          border: '1px solid color-mix(in srgb, var(--hud-accent) 48%, transparent)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          cursor: isMicro ? 'default' : 'pointer',
-                          boxShadow: '0 4px 14px color-mix(in srgb, var(--hud-accent) 24%, transparent)',
-                        }}
-                      >
-                        <img
-                          src={seriesMeta.iconUrl}
-                          alt=""
-                          style={{ width: isMicro ? 18 : 22, height: isMicro ? 18 : 22, objectFit: 'contain' }}
-                        />
-                      </button>
-
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          <button
-                            type="button"
-                            onClick={() => {if(isMicro){setSubTab("guide");applySizePreset("compact")} setShowSeriesPicker(v=>isMicro || !v)}}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              padding: 0,
-                              cursor: isMicro ? 'default' : 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 3,
-                              fontSize: 9.5,
-                              fontWeight: 800,
-                              color: 'var(--hud-accent)',
-                              textTransform: isMicro ? 'none' : 'uppercase',
-                              letterSpacing: isMicro ? '0' : '0.06em',
-                              maxWidth: '100%',
-                              overflow: 'hidden',
-                            }}
-                            title={seriesMeta.name+' · Changer de série'}
-                          >
-                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              {seriesMeta.name}
-                            </span>
-                            {!isMicro && <ChevronDown size={10} style={{ flexShrink: 0, opacity: 0.85 }} />}
-                          </button>
-                          {seriesMeta.quests.length > 0 && (
-                            <span className="tabular-nums" style={{ fontSize: 9, fontWeight: 700, color: 'var(--kg-text-dim)', flexShrink: 0 }}>
-                              {activeQuestIndex + 1}/{seriesMeta.quests.length}
-                            </span>
-                          )}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: isMicro ? 11.5 : 13,
-                            fontWeight: 800,
-                            color: '#ffffff',
-                            marginTop: 1,
-                            letterSpacing: '-0.015em',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            textDecoration: activeQuestId && profile.completedQuestIds.includes(activeQuestId) ? 'line-through' : 'none',
-                          }}
-                          className="dd-quest-name" title={currentSeriesQuest?.name}
-                        >
-                          {loadingCategorySeries
-                            ? 'Chargement de la série...'
-                            : currentSeriesQuest?.name || 'Quête active'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right Compact Quest Controls */}
-                    <div className="dd-quest-actions" aria-label="Navigation entre les quêtes">
-                      {!isMicro && (
-                        <button
-                          type="button"
-                          onClick={() => setAutoChainTravel((v) => !v)}
-                          aria-pressed={autoChainTravel} title="Envoi automatique du /travel à l’étape suivante"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 2.5,
-                            padding: '2.5px 5.5px',
-                            borderRadius: 6,
-                            fontSize: 9,
-                            fontWeight: 800,
-                            cursor: 'pointer',
-                            marginRight: 2,
-                            border: autoChainTravel
-                              ? '1px solid rgba(52,211,153,0.5)'
-                              : '1px solid rgba(255,255,255,0.08)',
-                            background: autoChainTravel ? 'rgba(16,185,129,0.16)' : 'rgba(255,255,255,0.03)',
-                            color: autoChainTravel ? '#6ee7b7' : 'var(--kg-text-dim)',
-                          }}
-                        >
-                          <Zap size={11} />
-                          Auto
-                        </button>
-                      )}
-                      {seriesMeta.quests.length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            className="dofus-btn-icon"
-                            style={{ width: 20, height: 20 }}
-                            disabled={activeQuestIndex <= 0}
-                            onClick={() => selectQuestAtIndex(activeQuestIndex - 1)}
-                            title="Quête précédente"
-                          >
-                            <ChevronLeft size={11} />
-                          </button>
-                          <button
-                            type="button"
-                            className="dofus-btn-icon"
-                            style={{ width: 20, height: 20 }}
-                            disabled={activeQuestIndex >= seriesMeta.quests.length - 1}
-                            onClick={() => selectQuestAtIndex(activeQuestIndex + 1)}
-                            title="Quête suivante"
-                          >
-                            <ChevronRight size={11} />
-                          </button>
-                        </>
-                      )}
-                      {activeQuestId && (
-                        <button
-                          type="button"
-                          className="dofus-btn-icon"
-                          style={{
-                            width: 21,
-                            height: 21,
-                            color: profile.completedQuestIds.includes(activeQuestId) ? '#34d399' : 'var(--kg-text-muted)',
-                            background: profile.completedQuestIds.includes(activeQuestId)
-                              ? 'rgba(52,211,153,0.16)'
-                              : 'rgba(255,255,255,0.05)',
-                          }}
-                          onClick={() => {
-                            const wasDone = profile.completedQuestIds.includes(activeQuestId);
-                            onToggleQuest(activeQuestId);
-                            if (!wasDone && activeQuestIndex < seriesMeta.quests.length - 1) {
-                              selectQuestAtIndex(activeQuestIndex + 1);
-                            }
-                          }}
-                          title={profile.completedQuestIds.includes(activeQuestId)?'Décocher la quête':'Valider toute la quête'}
-                        >
-                          {profile.completedQuestIds.includes(activeQuestId) ? (
-                            <CheckCircle2 size={12} />
-                          ) : (
-                            <Circle size={12} />
-                          )}
-                        </button>
-                      )}
-                      {!isMicro && seriesMeta.quests.length>0 && (
-                      <button
-                        className="dd-drawer" aria-expanded={seriesDrawerOpen} type="button"
-                        onClick={() => setSeriesDrawerOpen((v) => !v)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 3.5,
-                          background: 'rgba(255,255,255,0.04)',
-                          border: '1px solid rgba(255,255,255,0.07)',
-                          borderRadius: 6,
-                          cursor: 'pointer',
-                          color: '#e2e8f0',
-                          fontSize: 9.5,
-                          fontWeight: 700,
-                          padding: '1.5px 6px',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        <ListChecks size={10} style={{ color: 'var(--hud-accent)' }} />
-                        <span className="tabular-nums">{seriesCompletedCount}/{seriesMeta.quests.length} quêtes</span>
-                        {seriesDrawerOpen ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
-                      </button>
-                      )}
-                    </div>
-                  </div>
-                  {!isMicro && <div className="dd-series-track" title={seriesPct+'% de la série'}>
-                    <span style={{width:seriesPct+'%'}}/>
-                  </div>}
-
-                  {/* Collapsible Series Quest Chain inside Hero */}
-                  {!isMicro && seriesDrawerOpen && seriesMeta.quests.length > 0 && (
-                    <div
-                      className="anim-fade-up"
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 2,
-                        maxHeight: 155,
-                        overflowY: 'auto',
-                        marginTop: 7,
-                        paddingTop: 6,
-                        borderTop: '1px solid rgba(255,255,255,0.07)',
-                      }}
-                    >
+                {hero(
+                  seriesMeta.name,
+                  loadingCategorySeries ? 'Chargement de la série…' : currentSeriesQuest?.name || 'Quête active',
+                  seriesMeta.iconUrl,
+                  seriesMeta.quests.length > 1 && (
+                    <button type="button" className="hud-head-count tabular-nums" aria-expanded={seriesDrawerOpen}
+                      title={`${seriesCompletedCount} quête(s) terminée(s) · ${seriesPct}%\nVoir toutes les quêtes`}
+                      onClick={() => setSeriesDrawerOpen((v) => !v)}>
+                      {activeQuestIndex + 1}/{seriesMeta.quests.length}<ChevronDown size={11} />
+                    </button>
+                  )
+                )}
+                {seriesDrawerOpen && seriesMeta.quests.length > 0 ? (
+                  <HudPages resetKey="quetes">
+                    <div className="hud-list">
                       {seriesMeta.quests.map((q, idx) => {
                         const done = profile.completedQuestIds.includes(q.questId);
-                        const active = idx === activeQuestIndex;
                         return (
-                          <div
-                            key={q.questId}
-                            className={`hud-timeline-row ${active ? 'active' : ''}`}
-                            style={{ opacity: done && !active ? 0.5 : 1, padding: '3.5px 6px' }}
-                            onClick={() => {
-                              selectQuestAtIndex(idx);
-                              setSeriesDrawerOpen(false);
-                            }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0, flex: 1 }}>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onToggleQuest(q.questId);
-                                }}
-                                style={{
-                                  background: 'none',
-                                  border: 'none',
-                                  cursor: 'pointer',
-                                  color: done ? '#34d399' : 'var(--kg-text-dim)',
-                                  display: 'flex',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                {done ? <CheckCircle2 size={11} /> : <Circle size={11} />}
-                              </button>
-                              <span
-                                style={{
-                                  fontSize: 10.2,
-                                  fontWeight: active ? 700 : 500,
-                                  color: active ? '#fff' : 'var(--kg-text)',
-                                  textDecoration: done ? 'line-through' : 'none',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {idx + 1}. {q.name}
-                              </span>
-                            </div>
-                            <span style={{ fontSize: 9, color: 'var(--kg-text-dim)', flexShrink: 0 }}>
-                              N.{q.level}
-                            </span>
+                          <div key={q.questId} className="hud-line" data-done={done || undefined} aria-current={idx === activeQuestIndex ? 'step' : undefined}>
+                            <button type="button" className="hud-line-check" onClick={() => onToggleQuest(q.questId)}
+                              title={done ? 'Décocher la quête' : 'Valider toute la quête'}>
+                              {done ? <CheckCircle2 size={13} /> : <Circle size={13} />}
+                            </button>
+                            <button type="button" onClick={() => { selectQuestAtIndex(idx); setSeriesDrawerOpen(false); }}>
+                              <span>{q.name}</span>
+                            </button>
+                            <small>{q.level}</small>
                           </div>
                         );
                       })}
                     </div>
-                  )}
-
-                  {/* Full-Bleed Razor-Thin Luminous Progress Edge along Hero Bottom */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      height: 2.5,
-                      background: 'rgba(255,255,255,0.05)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        height: '100%',
-                        width: `${Math.max(seriesPct, seriesCompletedCount > 0 ? 4 : 0)}%`,
-                        background: 'var(--hud-accent)',
-                        boxShadow: '0 0 8px var(--hud-accent)',
-                        transition: 'width 0.35s ease',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* REAL ACTIONABLE LIVE STEP-BY-STEP WALKTHROUGH */}
-                {activeQuestId ? (
+                  </HudPages>
+                ) : activeQuestId ? (
                   <QuestStepGuidePanel
                     questId={activeQuestId}
                     profile={profile}
@@ -1311,9 +732,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                     onAskAi={onAskAi}
                   />
                 ) : (
-                  <div style={{ padding: 14, textAlign: 'center', fontSize: 11, color: 'var(--kg-text-muted)' }}>
-                    Aucune quête dans cette série.
-                  </div>
+                  <div className="hud-empty">Aucune quête dans cette série.</div>
                 )}
               </>
             )}
@@ -1323,191 +742,83 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
         {/* =============================================================
             TAB 2: BROWSE ALL 1,998 QUESTS & OFFICIAL SERIES → FOLLOW IN HUD
             ============================================================= */}
-        {!isMicro && subTab === 'search' && (
-          <div className="anim-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <div style={{ position: 'relative' }}>
-              <Search
-                size={12}
-                style={{
-                  position: 'absolute',
-                  left: 9,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--kg-text-muted)',
-                }}
-              />
-              <input
-                type="text"
-                className="dofus-input"
-                style={{ padding: '5.5px 8px 5.5px 27px', fontSize: 11 }}
-                placeholder="Quête ou série…"
-                value={hudQuestQuery}
-                onChange={(e) => setHudQuestQuery(e.target.value)}
-              />
+        {tool === 'search' && (
+          <>
+            <label className="hud-search">
+              <Search size={12} />
+              <input type="text" placeholder="Guide ou quête…" value={hudQuestQuery} onChange={(e) => setHudQuestQuery(e.target.value)} />
+              {hudQuestQuery && <button type="button" aria-label="Effacer" onClick={() => setHudQuestQuery('')}><X size={11} /></button>}
+            </label>
+            <div className="hud-chips" role="group" aria-label="Type de guide">
+              {([['', 'Tous'], ['gany', 'Ganymède'], ['tougli', 'Tougli'], ['dodex', 'Dofus'], ['cat', 'Zones']] as const).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={seriesSource === id} onClick={() => setSeriesSource(id)}>{label}</button>
+              ))}
             </div>
-
-            {/* Category Series Filter + Launch Entire Series Button */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <DofusPicker
-                  compact
-                  value={hudSearchCatId ? String(hudSearchCatId) : ''}
-                  options={[
-                    { value: '', label: `Toutes les séries (${categories.length})`, iconUrl: DOFUS_UI_ICONS.questsScroll },
-                    ...categories.map((c) => ({
-                      value: String(c.id),
-                      label: c.name,
-                      iconUrl: getOfficialQuestCategoryIcon(c.name),
-                    })),
-                  ]}
-                  onChange={(val) => setHudSearchCatId(val ? Number(val) : null)}
-                />
+            <HudPages resetKey={hudQuestQuery + seriesSource}>
+              <div className="hud-list">
+                {localSeries.map((o) => (
+                  <button type="button" className="hud-pick" key={o.value}
+                    aria-current={seriesMeta.pickerValue === o.value ? 'true' : undefined}
+                    onClick={() => { handleSelectSeriesPicker(o.value); setSubTab('guide'); }}>
+                    <img src={o.iconUrl} alt="" /><span>{o.label}</span>
+                    {seriesMeta.pickerValue === o.value ? <b>En cours</b> : <ChevronRight size={12} />}
+                  </button>
+                ))}
+                {hudQuestQuery.trim().length > 1 && <>
+                  <div className="dd-caption">Quêtes</div>
+                  {hudSearching && <div className="hud-empty"><Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} /> Recherche…</div>}
+                  {!hudSearching && !hudQuestResults.length && <div className="hud-empty">Aucune quête trouvée.</div>}
+                  {!hudSearching && hudQuestResults.map((q) => {
+                    const catName = categories.find((c) => c.id === q.categoryId)?.name || 'Quêtes';
+                    return (
+                      <button key={q.id} type="button" className="hud-pick" data-done={profile.completedQuestIds.includes(q.id) || undefined}
+                        onClick={() => {
+                          onChangeGuideFocus({ kind: 'category', categoryId: q.categoryId, categoryName: catName, questId: q.id });
+                          setHudQuestQuery('');
+                          setSubTab('guide');
+                        }}>
+                        <img src={q.isDungeonQuest ? DOFUS_UI_ICONS.dungeonKey : getOfficialQuestCategoryIcon(catName)} alt="" />
+                        <span>{q.name}</span><small>{q.levelMin}</small>
+                      </button>
+                    );
+                  })}
+                </>}
               </div>
-              {hudSearchCatId && (
-                <button
-                  type="button"
-                  className="dofus-btn dofus-btn-primary"
-                  style={{ padding: '4.5px 8px', fontSize: 10, whiteSpace: 'nowrap' }}
-                  onClick={() => {
-                    const cat = categories.find((c) => c.id === hudSearchCatId);
-                    onChangeGuideFocus({
-                      kind: 'category',
-                      categoryId: hudSearchCatId,
-                      categoryName: cat?.name || `Série #${hudSearchCatId}`,
-                    });
-                    setSubTab('guide');
-                  }}
-                >
-                  Suivre série
-                </button>
-              )}
-            </div>
-
-            {!hudSearchCatId && localSeries.length>0 && <>
-              <div className="dd-caption">Parcours et séries <b>{localSeries.length}</b></div>
-              {localSeries.map(o=><button type="button" className="dd-card dd-series" key={o.value}
-                aria-current={seriesMeta.pickerValue===o.value?'true':undefined}
-                onClick={()=>{handleSelectSeriesPicker(o.value);setSubTab('guide')}}>
-                <img src={o.iconUrl} alt=""/><span>{o.label}<small>{o.subtitle}</small></span>
-                {seriesMeta.pickerValue===o.value?<b>En cours</b>:<ChevronRight size={14}/>}
-              </button>)}
-            </>}
-            {!hudSearching && (hudSearchCatId || !localSeries.length) && !hudQuestResults.length &&
-              <div className="dd-caption">Aucune quête trouvée</div>}
-            {hudSearching ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 18, fontSize: 11, color: 'var(--kg-text-muted)' }}>
-                <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />
-                Recherche DofusDB…
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-                {hudQuestResults.map((q) => {
-                  const done = profile.completedQuestIds.includes(q.id);
-                  const catName = categories.find((c) => c.id === q.categoryId)?.name || 'Série DofusDB';
-                  return (
-                    <button
-                      key={q.id}
-                      type="button"
-                      className="dofus-picker-option"
-                      style={{
-                        padding: '5.5px 7px',
-                        background: 'rgba(255,255,255,0.03)',
-                        border: '1px solid rgba(255,255,255,0.06)',
-                        opacity: done ? 0.55 : 1,
-                      }}
-                      onClick={() => {
-                        onChangeGuideFocus({
-                          kind: 'category',
-                          categoryId: q.categoryId,
-                          categoryName: catName,
-                          questId: q.id,
-                        });
-                        setSubTab('guide');
-                      }}
-                    >
-                      <img
-                        src={q.isDungeonQuest ? DOFUS_UI_ICONS.dungeonKey : getOfficialQuestCategoryIcon(catName)}
-                        alt=""
-                        style={{ width: 17, height: 17, objectFit: 'contain', flexShrink: 0 }}
-                      />
-                      <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                        <div
-                          style={{
-                            fontSize: 10.8,
-                            fontWeight: 700,
-                            color: '#fff',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            textDecoration: done ? 'line-through' : 'none',
-                          }}
-                        >
-                          {done ? '✓ ' : ''}{q.name}
-                        </div>
-                        <div style={{ fontSize: 9.2, color: 'var(--kg-text-dim)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {catName}
-                        </div>
-                      </div>
-                      <span className="dofus-badge" style={{ fontSize: 9 }}>N.{q.levelMin}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+            </HudPages>
+          </>
         )}
 
         {/* TAB 3: CHASSE AU TRÉSOR */}
-        {!isMicro && subTab === 'hunt' && <TreasureHuntView compact onTravel={onTravel} />}
+        {tool === 'hunt' && <HudPages><TreasureHuntView compact onTravel={onTravel} /></HudPages>}
 
         {/* TAB 4: PANIER HDV */}
-        {!isMicro && subTab === 'cart' && <ShoppingListPanel profileId={profile.id} compact onTravel={onTravel} />}
+        {tool === 'cart' && <HudPages><ShoppingListPanel profileId={profile.id} compact onTravel={onTravel} /></HudPages>}
 
         {/* TAB 5: BOSS & DÉLOCKS */}
-        {!isMicro && subTab === 'boss' && (
-          <div className="anim-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            <div style={{ position: 'relative' }}>
-              <Search size={12} style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', color: 'var(--kg-text-muted)' }} />
-              <input
-                type="text"
-                className="dofus-input"
-                style={{ padding: '5px 8px 5px 27px', fontSize: 11 }}
-                placeholder={`Rechercher parmi ${DUNGEON_BOSSES.length} donjons…`}
-                value={bossSearch}
-                onChange={(e) => setBossSearch(e.target.value)}
-              />
-            </div>
-
-            {bossSearch.trim().length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 165, overflowY: 'auto' }}>
-                {searchDungeons(bossSearch).slice(0, 14).map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    className="dofus-picker-option"
-                    style={{ padding: '5px 7px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
-                    onClick={() => {
-                      setBossId(d.id);
-                      setBossSearch('');
-                    }}
-                  >
-                    <img src={d.imgUrl || DOFUS_UI_ICONS.dungeonKey} alt="" style={{ width: 15, height: 15, objectFit: 'contain' }} />
-                    <span style={{ flex: 1, textAlign: 'left', fontSize: 11, fontWeight: 600, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {d.name} <small style={{ color: 'var(--kg-text-muted)', fontWeight: 400 }}>{d.dungeonName}</small>
-                    </span>
-                    <span className="dofus-badge" style={{ fontSize: 9 }}>N.{d.level}</span>
-                  </button>
-                ))}
-              </div>
+        {tool === 'boss' && (
+          <>
+            <label className="hud-search">
+              <Search size={12} />
+              <input type="text" placeholder="Boss ou donjon…" value={bossSearch}
+                onFocus={() => setBossList(true)}
+                onChange={(e) => { setBossSearch(e.target.value); setBossList(true); }} />
+              {bossList && <button type="button" aria-label="Revenir au boss" onClick={() => { setBossSearch(''); setBossList(false); }}><X size={11} /></button>}
+            </label>
+            {bossList ? (
+              <HudPages resetKey={bossSearch}>
+                <div className="hud-list">
+                  {(bossSearch.trim() ? searchDungeons(bossSearch) : DUNGEON_BOSSES).map((d) => (
+                    <button key={d.id} type="button" className="hud-pick" aria-current={d.id === activeBoss.id ? 'true' : undefined}
+                      onClick={() => { setBossId(d.id); setBossSearch(''); setBossList(false); }}>
+                      <img src={d.imgUrl || DOFUS_UI_ICONS.dungeonKey} alt="" />
+                      <span>{d.name}<i>{d.dungeonName}</i></span><small>{d.level}</small>
+                    </button>
+                  ))}
+                </div>
+              </HudPages>
             ) : (
-              <DofusPicker
-                compact
-                value={activeBoss.id}
-                options={bossOptions}
-                onChange={setBossId}
-              />
-            )}
-
+            <HudPages resetKey={activeBoss.id}>
+            <div className="hud-boss">
                 <div className="dofus-panel" style={{ padding: 7, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 7 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
                     <img
@@ -1599,134 +910,16 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
                     );
                   })}
                 </div>
-          </div>
-        )}
-
-        {/* TAB 6: QUICK STUFF */}
-        {!isMicro && subTab === 'stuff' && (
-          <div className="anim-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div className="dd-build dofus-panel">
-              <div className="dd-build-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                <div className="dd-caption">{cls.name} · Niv. {recommendedStuff.levelBracket}</div>
-                <span
-                  style={{
-                    fontSize: 9,
-                    fontWeight: 800,
-                    padding: '1.5px 7px',
-                    borderRadius: 99,
-                    color: 'var(--kg-accent)',
-                    background: 'color-mix(in srgb, var(--kg-accent) 14%, transparent)',
-                    border: '1px solid color-mix(in srgb, var(--kg-accent) 34%, transparent)',
-                  }}
-                >
-                  {recommendedStuff.element}
-                </span>
-              </div>
-              <strong>{recommendedStuff.name}</strong>
-              <div className="dd-stats">
-                <b>{recommendedStats?.pa ?? '…'} PA</b>
-                <b>{recommendedStats?.pm ?? '…'} PM</b>
-                <b>{recommendedStats ? recommendedStats.vit.toLocaleString('fr-FR') + ' PV' : '…'}</b>
-              </div>
             </div>
-
-            <div className="dd-gear">
-              {recommendedStuff.items.map((it) => (
-                <div
-                  className="dd-card" title={it.name} key={it.slot}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    padding: '5px 7px',
-                    borderRadius: 8,
-                    background: 'rgba(0,0,0,0.42)',
-                    border: '1px solid rgba(255,255,255,0.075)',
-                  }}
-                >
-                  <img src={it.iconUrl} alt="" style={{ width: 22, height: 22, objectFit: 'contain', flexShrink: 0 }} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 8.2, color: 'var(--kg-accent)', fontWeight: 700 }}>{it.slot}</div>
-                    <div style={{ fontSize: 10, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {it.name}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Dofus & Trophées Strip */}
-            {recommendedStuff.dofusSlots.length > 0 && (
-              <div
-                className="dofus-panel"
-                style={{
-                  padding: '8px 9px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: 9.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.09em', color: 'var(--kg-accent)' }}>
-                    Dofus &amp; Trophées ({recommendedStuff.dofusSlots.length})
-                  </span>
-                  <span style={{ fontSize: 9.5, color: 'var(--kg-text-dim)' }}>{recommendedStuff.budget}</span>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 5 }}>
-                  {recommendedStuff.dofusSlots.map((d) => (
-                    <div
-                      key={d.dofusdbId}
-                      title={d.name}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: 5,
-                        borderRadius: 8,
-                        background: 'radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--kg-accent) 14%, transparent), rgba(0,0,0,0.5))',
-                        border: '1px solid color-mix(in srgb, var(--kg-accent) 26%, rgba(255,255,255,0.08))',
-                      }}
-                    >
-                      <img src={d.iconUrl} alt={d.name} style={{ width: 24, height: 24, objectFit: 'contain' }} />
-                    </div>
-                  ))}
-                </div>
-              </div>
+            </HudPages>
             )}
-
-            {/* Playstyle Summary & Secondary Stats */}
-            <div
-              className="dofus-panel"
-              style={{
-                padding: '8px 10px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
-            >
-              <div style={{ fontSize: 10.5, color: 'var(--kg-text)', lineHeight: 1.42 }}>
-                {recommendedStuff.tagline}
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, fontSize: 9.5, color: 'var(--kg-text-muted)' }}>
-                <span className="dofus-badge" style={{ fontSize: 9.5 }}>{recommendedStuff.statsSummary.primaryStat}</span>
-                <span className="dofus-badge" style={{ fontSize: 9.5 }}>{recommendedStuff.statsSummary.crit}</span>
-                <span className="dofus-badge" style={{ fontSize: 9.5 }}>+{recommendedStuff.statsSummary.po} PO</span>
-              </div>
-              <button
-                type="button"
-                className="dofus-btn dofus-btn-accent"
-                style={{ width: '100%', justifyContent: 'center', marginTop: 2, padding: '6px 10px', fontSize: 11, fontWeight: 800 }}
-                onClick={() => onExpand('stuff')}
-              >
-                <Maximize2 size={12} /> Ouvrir dans l&apos;Atelier 3D
-              </button>
-            </div>
-          </div>
+          </>
         )}
+        </>}
       </div>
 
       {/* COLLAPSIBLE FARM SESSION TRACKER */}
-      {!isMicro && farmOpen && (
+      {!isMicro && farmOpen && !menuOpen && (
         <div
           className="anim-fade-up"
           style={{
@@ -1807,5 +1000,6 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
         </div>
       )}
     </div>
+    </HudScale.Provider>
   );
 };

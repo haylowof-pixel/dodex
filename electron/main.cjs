@@ -393,6 +393,8 @@ const HUD_SIZE_PRESETS = {
   compact: { width: 300, height: 440 },
   comfort: { width: 376, height: 575 },
 };
+const HUD_MIN = { width: 220, height: 150 };
+const HUD_MAX_WIDTH = 800;
 let savedBounds = {
   expanded: { width: 1180, height: 780 },
   hud: { width: 300, height: 440 },
@@ -413,7 +415,7 @@ function hudSizeFor(preset) {
   const base = HUD_SIZE_PRESETS[preset] || HUD_SIZE_PRESETS.compact;
   const mine = hudModeSizes[preset];
   if (!mine) return base;
-  return { width: Math.max(244, Math.min(560, mine.width || base.width)), height: Math.max(150, mine.height || base.height) };
+  return { width: Math.max(HUD_MIN.width, Math.min(HUD_MAX_WIDTH, mine.width || base.width)), height: Math.max(HUD_MIN.height, mine.height || base.height) };
 }
 
 // Persistent pre-compiled Win32 PowerShell helper (zero compilation delay per click!)
@@ -926,8 +928,8 @@ function createHudWindow() {
   const preset = hudSizeFor(currentHudPreset);
   const ref = mainWindow && !mainWindow.isDestroyed() ? mainWindow.getBounds() : null;
   const wa = (ref ? screen.getDisplayMatching(ref) : screen.getPrimaryDisplay()).workArea;
-  const w = Math.max(244, Math.min(520, savedBounds.hud.width || preset.width));
-  const h = Math.max(150, Math.min(wa.height - 24, savedBounds.hud.height || preset.height));
+  const w = Math.max(HUD_MIN.width, Math.min(HUD_MAX_WIDTH, savedBounds.hud.width || preset.width));
+  const h = Math.max(HUD_MIN.height, Math.min(wa.height - 24, savedBounds.hud.height || preset.height));
   const x = lastHudPos ? lastHudPos.x : wa.x + wa.width - w - 12;
   const y = lastHudPos ? lastHudPos.y : wa.y + 12;
 
@@ -938,8 +940,9 @@ function createHudWindow() {
     y,
     width: w,
     height: h,
-    minWidth: 244,
-    minHeight: 150,
+    minWidth: HUD_MIN.width,
+    minHeight: HUD_MIN.height,
+    maxWidth: HUD_MAX_WIDTH,
     frame: false,
     transparent: false,
     roundedCorners: true,
@@ -970,7 +973,7 @@ function createHudWindow() {
   win.on('resize', () => {
     if (win.isDestroyed()) return;
     const [rw, rh] = win.getSize();
-    if (rw >= 244 && rw <= 560 && rh >= 150) {
+    if (rw >= HUD_MIN.width && rw <= HUD_MAX_WIDTH && rh >= HUD_MIN.height) {
       savedBounds.hud = { width: rw, height: rh };
       if (!hudApplyingPreset) rememberHudSize(currentHudPreset, rw, rh);
     }
@@ -1210,9 +1213,10 @@ app.whenReady().then(async () => {
     return currentMode;
   });
 
-  ipcMain.handle('window:set-hud-preset', (_e, preset) => {
+  ipcMain.handle('window:set-hud-preset', (_e, preset, reset) => {
     const safe = ['micro', 'compact', 'comfort'].includes(preset) ? preset : 'compact';
     currentHudPreset = safe;
+    if (reset) { const base = HUD_SIZE_PRESETS[safe]; rememberHudSize(safe, base.width, base.height); }
     const size = hudSizeFor(safe);
     savedBounds.hud = { width: size.width, height: size.height };
     if (hudWindow && !hudWindow.isDestroyed()) {
@@ -1224,7 +1228,7 @@ app.whenReady().then(async () => {
       const desiredX = onRightHalf ? currBounds.x + currBounds.width - targetW : currBounds.x;
       const nextX = Math.max(wa.x + 8, Math.min(desiredX, wa.x + wa.width - targetW - 8));
       const nextY = Math.max(wa.y + 8, Math.min(currBounds.y, wa.y + wa.height - targetH - 8));
-      hudWindow.setMinimumSize(244, 150);
+      hudWindow.setMinimumSize(HUD_MIN.width, HUD_MIN.height);
       hudApplyingPreset = true;
       hudWindow.setBounds({ x: Math.round(nextX), y: Math.round(nextY), width: Math.round(targetW), height: Math.round(targetH) }, false);
       setTimeout(() => { hudApplyingPreset = false; }, 250);

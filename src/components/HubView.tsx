@@ -375,14 +375,14 @@ export const HubView: React.FC<HubViewProps> = ({
                 className="dofus-btn dofus-btn-primary"
                 onClick={() => onFollowInHud(guideFocus)}
               >
-                <PanelRight size={13} /> HUD Compact
+                <PanelRight size={13} /> Suivre dans le HUD
               </button>
               <button
                 type="button"
                 className="dofus-btn"
                 onClick={onResumeActiveGuide}
               >
-                Suivi Actif <ArrowRight size={13} />
+                Ouvrir mon guide <ArrowRight size={13} />
               </button>
             </div>
           </div>
@@ -784,7 +784,7 @@ export const HubView: React.FC<HubViewProps> = ({
         {[
           {
             title: 'Guides & Quêtes',
-            desc: 'Suivi actif, 14 Dofus, séries par zone, 1 998 quêtes & débutant',
+            desc: 'Ton guide en cours, tous les guides et les 1 998 quêtes',
             img: DOFUS_UI_ICONS.guidesDofus,
             accent: 'var(--kg-accent)',
             tab: 'dofus' as const,

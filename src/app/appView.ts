@@ -4,15 +4,16 @@ import type { TabId } from './types';
 
 export function getNavBreadcrumb(activeTab: TabId, guidesSection: GuidesSubSection) {
   const guidesSubLabels: Record<GuidesSubSection, string> = {
-    active: 'Suivi Actif',
-    ganymede: 'Ganymède · Catalogue GP',
-    tougli: 'Tougli · Catalogue',
-    dofus: 'Fiches Dofus',
-    series: 'Séries par Zone',
-    'all-quests': 'Base 1 998 Quêtes',
-    beginner: 'Débutant 1→200',
+    active: 'Mon guide',
+    library: 'Choisir un guide',
+    ganymede: 'Choisir un guide',
+    tougli: 'Choisir un guide',
+    dofus: 'Fiche du guide',
+    series: 'Choisir un guide',
+    'all-quests': 'Quêtes',
+    beginner: 'Apprendre le jeu',
     ocre: 'Dofus Ocre',
-    custom: 'Mes Guides',
+    custom: 'Choisir un guide',
   };
   const map: Record<TabId, { group: string; label: string }> = {
     progress: { group: 'Essentiel',label:'Progression' },

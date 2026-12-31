@@ -1,313 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Lightbulb, Search, Sparkles as LucideSparkles } from 'lucide-react';
+import { ExternalLink, Lightbulb } from 'lucide-react';
 import { CheckCircle2, ChevronLeft, ChevronRight, Circle, Loader2, PanelRight, Swords } from './DofusGlyphs';
 import { ActiveGuideFocus, CharacterProfile, RoadmapQuest } from '../types/dofus';
 import {
   buildTougliFlow,
-  fetchTougliCatalog,
   fetchTougliGuide,
   loadTougliPicks,
   saveTougliPick,
   tougliQuestions,
   TougliFlowNode,
   TougliGuideDetail,
-  TougliGuideSummary,
   tougliWebUrl,
 } from '../services/tougli';
 import { DOFUS_UI_ICONS } from '../data/uiIcons';
 import { QuestStepGuidePanel } from './QuestStepGuidePanel';
+import { HudPages } from './HudPages';
 import './GanymedeGuide.css';
-
-interface TougliCatalogBrowserProps {
-  profile: CharacterProfile;
-  activeSlug?: string;
-  onOpenGuide: (guide: TougliGuideSummary, startInHud?: boolean) => void;
-  onOpenExternal?: (url: string) => void;
-}
-
-export const TougliCatalogBrowser: React.FC<TougliCatalogBrowserProps> = ({
-  profile,
-  activeSlug,
-  onOpenGuide,
-  onOpenExternal,
-}) => {
-  const [guides, setGuides] = useState<TougliGuideSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [category, setCategory] = useState<string>('Tous');
-  const [query, setQuery] = useState('');
-  const [reloadTick, setReloadTick] = useState(0);
-
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    fetchTougliCatalog()
-      .then((list) => {
-        if (alive) setGuides(list);
-      })
-      .catch(() => {
-        if (alive) {
-          setGuides([]);
-          setError('Impossible de joindre api.tougli.barbofus.com pour le moment.');
-        }
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [reloadTick]);
-
-  const categories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const g of guides) {
-      counts.set(g.categoryFr, (counts.get(g.categoryFr) || 0) + 1);
-    }
-    return [['Tous', guides.length] as const, ...Array.from(counts.entries())];
-  }, [guides]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return guides.filter((g) => {
-      if (category !== 'Tous' && g.categoryFr !== category) return false;
-      if (q && !g.title.toLowerCase().includes(q) && !g.categoryFr.toLowerCase().includes(q) && !g.url.includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [guides, category, query]);
-
-  return (
-    <div className="anim-fade-up" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      {/* Hero Banner */}
-      <div
-        className="dofus-panel-accent"
-        style={{
-          padding: '13px 15px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 240, flex: 1 }}>
-          <img
-            src={DOFUS_UI_ICONS.dofusEmeraude}
-            alt=""
-            style={{ width: 34, height: 34, objectFit: 'contain', flexShrink: 0 }}
-          />
-          <div>
-            <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: 'var(--kg-accent)' }}>
-              Guides Live · Tougli / Barbofus Dofus 3.8
-            </div>
-            <div style={{ fontSize: 15, fontWeight: 800, color: '#fff', marginTop: 1 }}>
-              {guides.length || 90} Guides optimisés (dont La Source 3.8, Fusions &amp; 100 % Zones)
-            </div>
-            <div style={{ fontSize: 11.5, color: 'var(--kg-text-muted)', marginTop: 2 }}>
-              Synchronisés depuis <strong style={{ color: '#e2e8f0' }}>tougli.barbofus.com</strong> avec filtres de classe automatiques, gains Kamas et lecteur pas-à-pas Focus.
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          {guides.find((g) => g.url === 'dofus-argente') && (
-            <button
-              type="button"
-              className="dofus-btn dofus-btn-accent"
-              onClick={() => onOpenGuide(guides.find((g) => g.url === 'dofus-argente')!)}
-            >
-              <LucideSparkles size={13} /> Dofus Argenté
-            </button>
-          )}
-          {guides.find((g) => g.url === 'la-source') && (
-            <button
-              type="button"
-              className="dofus-btn"
-              onClick={() => onOpenGuide(guides.find((g) => g.url === 'la-source')!)}
-            >
-              La Source (3.8)
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Category Chips + Search */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-          {categories.map(([catName, count]) => {
-            const active = category === catName;
-            return (
-              <button
-                key={catName}
-                type="button"
-                className={`dofus-btn ${active ? 'dofus-btn-primary' : ''}`}
-                style={{ padding: '4px 9px', fontSize: 11 }}
-                onClick={() => setCategory(catName)}
-              >
-                {catName} <span style={{ opacity: 0.72, fontSize: 10 }}>({count})</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ position: 'relative', minWidth: 200, flex: '0 1 280px' }}>
-          <Search size={13} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--kg-text-muted)' }} />
-          <input
-            type="text"
-            className="dofus-input"
-            style={{ paddingLeft: 30, fontSize: 12 }}
-            placeholder="Rechercher La Source, Glaces, 100%…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-      </div>
-
-      {/* Grid */}
-      {loading ? (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 36, color: 'var(--kg-text-muted)', fontSize: 12 }}>
-          <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} /> Chargement du catalogue Tougli…
-        </div>
-      ) : error ? (
-        <div
-          className="dofus-panel"
-          style={{
-            padding: 24,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 10,
-            textAlign: 'center',
-          }}
-        >
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#fca5a5' }}>{error}</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button
-              type="button"
-              className="dofus-btn dofus-btn-primary"
-              onClick={() => setReloadTick((n) => n + 1)}
-            >
-              Réessayer
-            </button>
-            {onOpenExternal && (
-              <button
-                type="button"
-                className="dofus-btn"
-                onClick={() => onOpenExternal('https://tougli.barbofus.com')}
-              >
-                <ExternalLink size={12} /> Ouvrir Tougli
-              </button>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="gany-catalog-grid">
-          {filtered.map((g) => {
-            const totalQ = g.allQuestIds.length;
-            const doneQ = g.allQuestIds.filter((id) => profile.completedQuestIds.includes(id)).length;
-            const pct = totalQ > 0 ? Math.round((doneQ / totalQ) * 100) : 0;
-            const totalKamas = g.kamasGainQuest + g.kamasGainAch;
-            const isCurrent = activeSlug === g.url;
-            return (
-              <div
-                key={g.id}
-                className="gany-catalog-card"
-                style={{
-                  borderColor: isCurrent ? 'color-mix(in srgb, var(--kg-accent) 58%, transparent)' : undefined,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
-                  <img
-                    src={g.imageUrl || DOFUS_UI_ICONS.guidesDofus}
-                    alt=""
-                    loading="lazy"
-                    style={{
-                      width: 34,
-                      height: 34,
-                      objectFit: 'contain',
-                      borderRadius: 9,
-                      background: 'rgba(0,0,0,0.45)',
-                      padding: 3,
-                      border: '1px solid rgba(255,255,255,0.08)',
-                      flexShrink: 0,
-                    }}
-                  />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: 12.8, fontWeight: 800, color: '#fff', lineHeight: 1.3 }}>
-                      {g.title}
-                    </div>
-                    <div style={{ fontSize: 10.5, color: 'var(--kg-text-dim)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <span>{g.categoryFr}</span>
-                      <span>· Niv. {g.optimalLevel}</span>
-                      {totalKamas > 0 && (
-                        <span style={{ color: '#fde68a', fontWeight: 700 }}>
-                          · ~{Math.round(totalKamas / 1000).toLocaleString('fr-FR')}k K
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {totalQ > 0 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--kg-text-muted)' }}>
-                      <span>{doneQ}/{totalQ} quêtes</span>
-                      <span className="tabular-nums" style={{ color: pct === 100 ? '#34d399' : 'var(--kg-accent)', fontWeight: 700 }}>
-                        {pct}%
-                      </span>
-                    </div>
-                    <div className="dofus-progress-track" style={{ height: 3 }}>
-                      <div className="dofus-progress-fill" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                )}
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 2 }}>
-                  <button
-                    type="button"
-                    className="dofus-btn dofus-btn-primary"
-                    style={{ flex: 1, justifyContent: 'center', padding: '5px 10px', fontSize: 11 }}
-                    onClick={() => onOpenGuide(g, false)}
-                  >
-                    {doneQ > 0 && doneQ < totalQ ? 'Reprendre' : 'Ouvrir le guide'}
-                  </button>
-                  <button
-                    type="button"
-                    className="dofus-btn"
-                    style={{ padding: '5px 8px', fontSize: 11 }}
-                    title="Suivre ce guide Tougli en HUD Compact"
-                    onClick={() => onOpenGuide(g, true)}
-                  >
-                    <PanelRight size={12} /> HUD
-                  </button>
-                  {onOpenExternal && (
-                    <button
-                      type="button"
-                      className="dofus-btn-icon"
-                      style={{ width: 28, height: 28 }}
-                      title="Voir sur tougli.barbofus.com"
-                      onClick={() => onOpenExternal(tougliWebUrl(g.url))}
-                    >
-                      <ExternalLink size={12} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      <div style={{ fontSize: 10.5, color: 'var(--kg-text-dim)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-        <span>{filtered.length} guide{filtered.length > 1 ? 's' : ''} · Choix de classe adaptés automatiquement à ton personnage.</span>
-        <span>Données &amp; routes fournies par tougli.barbofus.com</span>
-      </div>
-    </div>
-  );
-};
 
 /** Alignement, métier, ordre : une réponse vaut pour tous les guides du personnage. */
 const TougliQuestions: React.FC<{
@@ -672,54 +380,19 @@ export const TougliLivePlayer: React.FC<TougliLivePlayerProps> = ({
   // HUD / MICRO MODE
   if (mode === 'hud' || mode === 'micro') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 6,
-            padding: '5px 8px',
-            borderRadius: 9,
-            background: 'rgba(0,0,0,0.42)',
-            border: '1px solid rgba(255,255,255,0.07)',
-          }}
-        >
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 9.5, color: 'var(--kg-accent)', fontWeight: 800 }}>
-              {currentQuestId ? `Quête ${activeQuestIdx + 1}/${orderedQuestIds.length}` : `${doneCount}/${total} succès`} · {pct}%
-            </div>
-            <div style={{ fontSize: 11.8, fontWeight: 800, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {currentQuestId ? currentMeta?.nameFr || `Quête #${currentQuestId}` : detail.title}
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
-            <button
-              type="button"
-              className="dofus-btn-icon"
-              style={{ width: 22, height: 22 }}
-              disabled={activeQuestIdx <= 0}
-              onClick={() => selectQuestId(orderedQuestIds[activeQuestIdx - 1])}
-              title="Quête précédente"
-            >
-              <ChevronLeft size={12} />
-            </button>
-            <button
-              type="button"
-              className="dofus-btn-icon"
-              style={{ width: 22, height: 22 }}
-              disabled={activeQuestIdx >= orderedQuestIds.length - 1}
-              onClick={() => selectQuestId(orderedQuestIds[activeQuestIdx + 1])}
-              title="Quête suivante"
-            >
-              <ChevronRight size={12} />
-            </button>
-          </div>
+      <div className="hud-step">
+        <div className="hud-step-top">
+          <span className="hud-step-quest" title={currentMeta?.nameFr}>{currentQuestId ? currentMeta?.nameFr || `Quête #${currentQuestId}` : `${doneCount}/${total} succès`}</span>
+          {currentQuestId && <>
+            <button type="button" disabled={activeQuestIdx <= 0} onClick={() => selectQuestId(orderedQuestIds[activeQuestIdx - 1])} title="Quête précédente"><ChevronLeft size={12} /></button>
+            <span className="tabular-nums">{activeQuestIdx + 1}<i>/{orderedQuestIds.length}</i></span>
+            <button type="button" disabled={activeQuestIdx >= orderedQuestIds.length - 1} onClick={() => selectQuestId(orderedQuestIds[activeQuestIdx + 1])} title="Quête suivante"><ChevronRight size={12} /></button>
+          </>}
         </div>
 
         <TougliQuestions detail={detail} picks={picks} compact onPick={pick} />
 
-        {!currentQuestId && <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{flow.map(renderNode)}</div>}
+        {!currentQuestId && <HudPages resetKey={slug}><div className="hud-list">{flow.map(renderNode)}</div></HudPages>}
 
         {currentQuestId && (
           <QuestStepGuidePanel
@@ -802,7 +475,7 @@ export const TougliLivePlayer: React.FC<TougliLivePlayerProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
             {onBrowseCatalog && (
               <button type="button" className="dofus-btn" style={{ padding: '4px 9px', fontSize: 11 }} onClick={onBrowseCatalog}>
-                Catalogue Tougli
+                Changer de guide
               </button>
             )}
             <button

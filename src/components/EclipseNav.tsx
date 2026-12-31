@@ -126,7 +126,6 @@ export function ChoicePanel<T extends string | number>({
           {o.icon}<span>{o.label}{o.detail && <small>{o.detail}</small>}</span>
           {o.badge !== undefined && <b>{o.badge}</b>}{o.id === value && <Check size={12}/>}
         </button>)}
-        {value !== undefined && <SlidingCrest pressed/>}
       </div>
     </div>,document.body)}
   </>;
@@ -173,7 +172,7 @@ export function FilterGroup({label,children,mini=false,className='',...props}:
   React.HTMLAttributes<HTMLDivElement> & {label:string;mini?:boolean}) {
   return <div {...props} role="group" aria-label={label} onKeyDown={focusSibling}
     className={`crest-nav filter-rail ${mini?'filter-mini':''} ${className}`}>
-    {children}<SlidingCrest pressed/>
+    {children}{!mini && <SlidingCrest pressed/>}
   </div>;
 }
 

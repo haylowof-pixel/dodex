@@ -163,7 +163,7 @@ export const QuestLiveDrawer: React.FC<QuestLiveDrawerProps> = ({
                 onClick={handleLaunchHud}
                 title="Suivre cette quête et sa série en fenêtre HUD Compacte"
               >
-                <PanelRight size={13} /> HUD Compact
+                <PanelRight size={13} /> Suivre dans le HUD
               </button>
             )}
             <button

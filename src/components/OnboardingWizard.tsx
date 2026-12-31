@@ -5,7 +5,7 @@ import { AppSettings, DofusWindowInfo, ThemePresetId } from '../types/dofus';
 import { DOFUS_CLASSES, DOFUS_SERVERS, getClassById } from '../data/classes';
 import { DOFUS_ROADMAPS } from '../data/roadmaps';
 import { PROGRESSION_GUIDES } from '../data/progressionGuides';
-import { THEME_PRESETS } from '../data/themes';
+import { pickTheme, THEME_PRESETS } from '../data/themes';
 import { CharacterColors } from '../services/characterRenderer';
 import { DofusUnityCanvas, getOfficialUnityColors, UNITY_BREEDS } from './DofusUnityCanvas';
 import { DofusPicker } from './DofusPicker';
@@ -195,11 +195,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   const handleThemeSelect = (presetId: ThemePresetId) => {
     const preset = THEME_PRESETS.find((t) => t.id === presetId);
     if (!preset) return;
-    onUpdateSettings({
-      themePreset: preset.id,
-      accentColor: preset.accent,
-      secondaryColor: preset.secondary,
-    });
+    onUpdateSettings(pickTheme(preset));
   };
 
   return (
@@ -924,7 +920,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
               <div>
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                   <Sparkles size={14} style={{ color: 'var(--kg-accent)' }} />
-                  Ambiance OLED de l'interface
+                  Couleurs de l’app
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 8 }}>
                   {THEME_PRESETS.map((t) => {
@@ -959,7 +955,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                         />
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ fontSize: 11, fontWeight: 700, color: active ? '#fff' : '#d7d5e2' }}>
-                            {t.name.replace('OLED ', '')}
+                            {t.name}
                           </div>
                           <div
                             style={{

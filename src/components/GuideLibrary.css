@@ -1,0 +1,44 @@
+/* Choix d'un guide : une seule liste, rangée par objectif. */
+.gl {display:flex;flex-direction:column;gap:26px;padding-top:6px}
+.gl section {display:flex;flex-direction:column;gap:12px}
+.gl h3 {display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--kg-text)}
+.gl h3 em {font-style:normal;font-size:12px;font-weight:600;color:var(--kg-text-dim)}
+.gl-tools {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gl-search {flex:1 1 280px;max-width:460px;display:flex;align-items:center;gap:10px;height:40px;padding:0 13px;border-radius:11px;background:#ffffff0a;color:var(--kg-text-dim);cursor:text}
+.gl-search:focus-within {box-shadow:0 0 0 1px color-mix(in srgb,var(--kg-accent) 55%,transparent)}
+.gl-search input {flex:1;min-width:0;border:0;outline:0!important;background:none;color:var(--kg-text);font:inherit;font-size:13px}
+.gl-search button {display:grid;border:0;background:none;color:inherit;cursor:pointer}
+.gl-sources {display:flex;gap:3px;flex-wrap:wrap}
+.gl-sources button {padding:7px 11px;border:0;border-radius:9px;background:none;color:var(--kg-text-muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.gl-sources button:hover {color:#fff}
+.gl-sources button[aria-pressed=true] {color:var(--kg-accent);background:color-mix(in srgb,var(--kg-accent) 13%,transparent)}
+.gl-goals {display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.gl-goals button {display:flex;align-items:center;gap:14px;padding:17px 16px;text-align:left;border:1px solid #ffffff12;border-radius:13px;background:#ffffff08;color:var(--kg-text);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.gl-goals button:hover {border-color:color-mix(in srgb,var(--kg-accent) 50%,transparent);background:color-mix(in srgb,var(--kg-accent) 8%,transparent)}
+.gl-goals img {width:34px;height:34px;object-fit:contain}
+.gl-goals span {flex:1;min-width:0}
+.gl-goals svg {color:var(--kg-text-dim)}
+.gl :is(.gl-goals,.gl-open) strong {display:block;font-size:13px;font-weight:700}
+.gl :is(.gl-goals,.gl-open) small {display:block;margin-top:3px;font-size:11.5px;color:var(--kg-text-muted)}
+.gl-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:4px 12px}
+.gl-card {position:relative;display:flex;align-items:center;min-width:0;border-radius:11px;overflow:hidden}
+.gl-card:is(:hover,:focus-within) {background:#ffffff0c}
+.gl-card[data-current] {background:color-mix(in srgb,var(--kg-accent) 10%,transparent)}
+.gl-card[data-current] small {color:var(--kg-accent)!important}
+.gl-open {flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 11px;border:0;background:none;color:var(--kg-text);font:inherit;text-align:left;cursor:pointer}
+.gl-open img {width:30px;height:30px;object-fit:contain;flex:none}
+.gl-open span {min-width:0}
+.gl-open :is(strong,small) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl-side {flex:none;display:grid;place-items:center;width:30px;height:30px;margin-right:6px;border:0;border-radius:8px;background:none;color:var(--kg-text-dim);cursor:pointer;opacity:0;transition:opacity .15s}
+.gl-card:is(:hover,:focus-within) .gl-side {opacity:1}
+.gl-side:hover {color:var(--kg-accent);background:#ffffff10}
+.gl-bar {position:absolute;left:0;bottom:0;height:2px;background:var(--kg-accent);opacity:.75}
+.gl-back {padding:0;border:0;background:none;color:var(--kg-text-muted);font:inherit;cursor:pointer}
+.gl-back:hover {color:var(--kg-accent)}
+.gl-note {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--kg-text-muted)}
+.guide-now {display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.guide-now img {width:28px;height:28px;object-fit:contain}
+.guide-now>div {flex:1;min-width:180px}
+.guide-now strong {display:block;font-size:15px}
+.guide-now small {font-size:12px;color:var(--kg-text-muted)}
+.gl-mine>div {justify-content:flex-start!important}

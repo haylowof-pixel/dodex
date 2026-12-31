@@ -103,7 +103,7 @@ export function ContextBar({
           type="button"
           className="dodex-mission-pill"
           onClick={onOpenActiveGuide}
-          title="Ouvrir le Suivi Actif de ton guide en cours"
+          title="Ouvrir ton guide en cours"
         >
           <span
             style={{

@@ -32,7 +32,7 @@ Auto-Travel 1-clic en ~0.3s · Modèles WebGL Dofus 3 Unity en direct · 14 Guid
 - [Pourquoi DODEX ?](#pourquoi-dodex-)
 - [Installation rapide (Joueurs)](#installation-rapide-joueurs)
 - [Tour complet des fonctionnalités](#tour-complet-des-fonctionnalités)
-  - [1. Mode Overlay HUD Compact en jeu (par-dessus Dofus 3 Unity)](#1-mode-overlay-hud-compact-en-jeu-par-dessus-dofus-3-unity)
+  - [1. Le HUD par-dessus Dofus 3 Unity](#1-le-hud-par-dessus-dofus-3-unity)
   - [2. Créateur de personnage Unity & Profils séparés](#2-créateur-de-personnage-unity--profils-séparés)
   - [3. Hub Monocompte, Almanax 7 jours & Auto-Travel 1-clic](#3-hub-monocompte-almanax-7-jours--auto-travel-1-clic)
   - [4. Guides Dofus, Parcours 1→200 & 1 998 Quêtes Live](#4-guides-dofus-parcours-1200--1-998-quêtes-live)
@@ -62,7 +62,7 @@ Fini les 15 onglets ouverts dans le navigateur entre DofusDB, DofusBook, DPLN, l
 | **Vrais modèles WebGL Dofus 3 Unity** | Les **20 classes officielles** (Forgelance et Bellaphone 3.8 incluses) animées en temps réel, pivotables à 360°, avec tes vraies couleurs et tes cosmétiques. |
 | **Synchronisation DofusDB & Dofusdu Live** | 1 998 quêtes, 142 donjons, jets d'items, sorts officiels, indices de chasse, 286 Archimonstres et Almanax 7 jours à jour en direct. |
 | **Pensé pour le Monocompte & le confort** | Anticipation HDV Almanax sur 7 jours, quêtes liées à chaque donjon avant d'entrer, mode **HUD Overlay** transparent, **Split-View** (`Alt+S`) et recherche globale (`Ctrl+K`). |
-| **Direction Artistique OLED** | 6 thèmes sombres OLED, ambiance lumineuse adaptative par classe/Dofus, 0 surcharge visuelle et progression 100 % séparée par personnage. |
+| **Direction Artistique OLED** | 6 thèmes sombres et un **créateur de thème** (partage par code), ambiance lumineuse adaptative par classe/Dofus, 0 surcharge visuelle et progression 100 % séparée par personnage. |
 | **Mises à jour intelligentes** | DODEX propose le patch avec les portraits et les aperçus si le moteur est compatible, ou l’installeur Windows complet dans les autres cas. |
 | **Sync Cloud avancée (optionnelle)** | Avec ton propre Supabase : synchronise tes profils, quêtes, 286 Archimonstres, Avis de Recherche et Panier HDV entre plusieurs PC avec chiffrement AES-256 sur ton PC avant l'envoi. |
 
@@ -80,18 +80,15 @@ Fini les 15 onglets ouverts dans le navigateur entre DofusDB, DofusBook, DPLN, l
 
 ## Tour complet des fonctionnalités
 
-### 1. Mode Overlay HUD Compact en jeu (par-dessus Dofus 3 Unity)
-Passe en **Mode HUD Compact** (`Alt+H` ou bouton *HUD In-Game*) pour superposer DODEX directement sur ton écran de jeu Dofus 3 Unity sans jamais faire de Alt+Tab :
+### 1. Le HUD par-dessus Dofus 3 Unity
+Ouvre le **HUD** (`Alt+H` ou bouton *HUD*) pour superposer DODEX directement sur ton écran de jeu Dofus 3 Unity sans jamais faire de Alt+Tab :
 - **Opacité réglable en direct** via le slider OLED, **toujours au premier plan** et mode **clic traversant (`Alt+L`)**.
-- **6 onglets rapides intégrés** : `Guide` (avec mode **Enchaînement Auto-Travel `⚡ Auto-Next`**), `Séries`, `Chasse`, `Boss`, `HDV` (Panier Ressources) et `Stuff`, plus **Chrono Session Farm (`Kamas/h` & `Combats/h`)** dépliable dans le footer.
+- **5 onglets** : `Guide` (avec mode **Enchaînement Auto-Travel `⚡ Auto-Next`**), `Séries`, `Chasse`, `Boss` et `HDV` (Panier Ressources), plus un **chrono de farm** dans le menu.
+- **Aucun défilement** : tout rétrécit avec la fenêtre, de la taille Mini à la taille Grand. Ce qui est trop long passe en pages.
 - S'intègre naturellement au-dessus de la minimap sans gêner la lecture de la carte ni le gameplay.
 
 <p align="center">
-  <img src="docs/screenshots/11-hud-ingame-guide.png" alt="DODEX HUD Compact Guides superposé en jeu sur Dofus 3 Unity" width="100%" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/12-hud-ingame-hunt.png" alt="DODEX HUD Compact Chasse au Trésor superposé en jeu sur Dofus 3 Unity" width="100%" />
+  <img src="docs/screenshots/v215-hud.png" alt="Le HUD de DODEX en taille Normal et Mini" width="100%" />
 </p>
 
 ---
@@ -110,10 +107,10 @@ Ton tableau de bord quotidien rassemble l'essentiel au démarrage :
 - **Almanax du jour + Anticipation HDV sur 7 jours** : consulte les 6 prochaines offrandes et coche ce que tu as déjà acheté en HDV.
 - **Reprise rapide** de ton Dofus en cours avec coordonnée Auto-Travel directe.
 - **Routine & Quêtes journalières** (Almanax, Chasse au Trésor, Frigost, Pandala, Sufokia, Kolizéum) avec réinitialisation quotidienne automatique.
-- **Accès direct** au mode **HUD In-Game**, à la Chasse, à l'Ocre et à l'Oracle IA.
+- **Accès direct** au **HUD**, à la Chasse, à l'Ocre et à l'Oracle IA.
 
 <p align="center">
-  <img src="docs/screenshots/02-hub.png" alt="Accueil Hub DODEX et Almanax 7 jours" width="100%" />
+  <img src="docs/screenshots/v215-accueil.png" alt="Accueil Hub DODEX et Almanax 7 jours" width="100%" />
 </p>
 
 ---
@@ -124,7 +121,7 @@ Ton tableau de bord quotidien rassemble l'essentiel au démarrage :
 - **Tiroir Live DofusDB** pour inspecter n'importe laquelle des **1 998 quêtes du jeu** (étapes, PNJ, récompenses Kamas/XP, captures de maps) et créer tes propres guides personnalisés.
 
 <p align="center">
-  <img src="docs/screenshots/03-guides-dofus.png" alt="Guides Dofus et feuille de route Vulbis" width="100%" />
+  <img src="docs/screenshots/v215-guides.png" alt="Choisir un guide" width="100%" />
 </p>
 
 ---
@@ -209,7 +206,7 @@ Compare n'importe quels deux builds (Méta, Créateur, Low-Cost ou builds sauveg
 ### 12. Avis de Recherche & Panier HDV Global
 La boîte à outils Kamas & progression pensée pour le monocompte :
 - **82 Avis de Recherche** : suivi par personnage, récompenses, zone où chercher le monstre et milice où prendre l'avis, avec Auto-Travel 1-clic.
-- **Panier Ressources HDV Global** (accessible via `Alt+S` Split-View et dans le HUD Compact) : envoie les ressources de n'importe quel craft, clé de donjon ou Almanax 7 jours en 1 clic, fusionne les quantités automatiquement et voyage vers les HDV Bonta / Brâkmar / Astrub.
+- **Panier Ressources HDV Global** (accessible via `Alt+S` Split-View et dans le HUD) : envoie les ressources de n'importe quel craft, clé de donjon ou Almanax 7 jours en 1 clic, fusionne les quantités automatiquement et voyage vers les HDV Bonta / Brâkmar / Astrub.
 
 <p align="center">
   <img src="docs/screenshots/13-wanted-cart.png" alt="Avis de Recherche et Panier Ressources HDV Global" width="100%" />

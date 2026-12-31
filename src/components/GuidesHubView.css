@@ -213,3 +213,11 @@
   flex-direction: column;
 }
 .guides-hub .route-summary { margin-bottom: auto; }
+
+/* Suivi d'un guide : un seul cadre, celui de l'étape. La liste et les lignes de quêtes restent à plat. */
+.guides-hub .guides-cockpit-grid {gap:26px}
+.guides-hub .guides-cockpit-grid>.dofus-panel {padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.guides-hub .guides-cockpit-grid .guide-row:not([data-current=true]) {background:none!important;border-color:transparent!important}
+.guides-hub .guides-cockpit-grid .guide-row button:first-child {opacity:.75}
+.guides-hub .library-row.library-row {background:none!important;border:0!important;border-bottom:1px solid #ffffff0f!important;border-radius:0;box-shadow:none!important}
+.guides-hub .library-row.library-row:is(:hover,:focus-within) {background:#ffffff0a!important}

@@ -362,7 +362,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
             gap: 8,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: compact ? 8 : 11 }}>
+          <div className="hunt-title" style={{ display: 'flex', alignItems: 'center', gap: compact ? 8 : 11 }}>
             <img
               src={DOFUS_UI_ICONS.treasureChest}
               alt=""
@@ -477,6 +477,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <span
+              className="hunt-title"
               style={{
                 fontSize: 10,
                 fontWeight: 700,
@@ -558,13 +559,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
               />
             </div>
 
-            <CoordChip
-              x={posX}
-              y={posY}
-              label="Départ Chasse"
-              compact
-              onTravel={onTravel}
-            />
+            {!compact && <CoordChip x={posX} y={posY} label="Départ Chasse" compact onTravel={onTravel} />}
             <button
               type="button"
               className="dofus-btn"
@@ -668,7 +663,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
             </div>
 
             {/* Compass Cross inside Sculpted Obsidian Instrument Housing */}
-            <div className="hunt-compass-well" style={{ maxWidth: compact ? 236 : 246, margin: '0 auto' }}>
+            <div data-bloc="titre" className="hunt-compass-well" style={{ maxWidth: compact ? 236 : 246, margin: '0 auto' }}>
               <div
                 style={{
                   display: 'grid',
@@ -737,7 +732,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
 
             {/* 10-MAP VISUAL RADAR STRIP */}
             <div style={{ marginTop: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9.5, color: 'var(--kg-text-dim)', marginBottom: 4 }}>
+              <div className="hunt-radar-title" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9.5, color: 'var(--kg-text-dim)', marginBottom: 4 }}>
                 <span>Radar 1 → 10 maps ({dirMeta.short} {dirMeta.label})</span>
                 {activeRadarDist && (
                   <span style={{ color: 'var(--kg-accent)', fontWeight: 700 }}>
@@ -1156,6 +1151,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
                     return (
                       <div
                         key={clue.poiId}
+                        data-bloc
                         onMouseEnter={() => setHoveredDistance(clue.distance)}
                         onMouseLeave={() => setHoveredDistance(null)}
                         style={{
@@ -1207,7 +1203,7 @@ export const TreasureHuntView: React.FC<TreasureHuntViewProps> = ({
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                           <span className="tabular-nums" style={{ fontSize: 10, color: 'var(--kg-text-muted)' }}>
                             {dirMeta.short} +{clue.distance} map{clue.distance > 1 ? 's' : ''}
-                            {autoTravel ? ' • clic = /travel' : ' • clic = avancer'}
+                            {compact ? '' : autoTravel ? ' • clic = /travel' : ' • clic = avancer'}
                           </span>
                           {clue.allMatches.length > 1 && (
                             <div style={{ display: 'flex', gap: 4 }}>

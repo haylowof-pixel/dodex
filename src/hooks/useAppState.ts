@@ -1,7 +1,7 @@
 import { currentAchievementId } from '../data/dungeons';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { AppSettings, CharacterProfile, CustomGuide } from '../types/dofus';
-import { DEFAULT_SETTINGS, getThemePreset } from '../data/themes';
+import { applyTheme, currentTheme, DEFAULT_SETTINGS, readThemeSettings } from '../data/themes';
 
 const STORAGE_PROFILES = 'krosmoguide_profiles_v1';
 const STORAGE_ACTIVE_PROFILE = 'krosmoguide_active_profile_v1';
@@ -75,17 +75,7 @@ export function useAppState() {
 
   const [settings, setSettings] = useState<AppSettings>(() => {
     const stored = loadJson<Partial<AppSettings>>(STORAGE_SETTINGS, {});
-    const preset = getThemePreset(stored.themePreset ?? DEFAULT_SETTINGS.themePreset);
-    // Previous installations could pair the default blue with the purple preset.
-    const mismatch = stored.themePreset === 'unity-gold' &&
-      stored.accentColor === DEFAULT_SETTINGS.accentColor && stored.secondaryColor === DEFAULT_SETTINGS.secondaryColor;
-    return {
-      ...DEFAULT_SETTINGS,
-      ...stored,
-      themePreset: preset.id,
-      accentColor: mismatch ? preset.accent : stored.accentColor ?? preset.accent,
-      secondaryColor: mismatch ? preset.secondary : stored.secondaryColor ?? preset.secondary,
-    };
+    return { ...DEFAULT_SETTINGS, ...stored, ...readThemeSettings(stored) };
   });
 
   const [customGuides, setCustomGuides] = useState<CustomGuide[]>(() =>
@@ -104,25 +94,8 @@ export function useAppState() {
   }, [activeProfile.id]);
 
   useLayoutEffect(() => {
-    const preset = getThemePreset(settings.themePreset);
     const root = document.documentElement;
-    root.dataset.theme = preset.id;
-    root.style.setProperty('--kg-accent', settings.accentColor);
-    root.style.setProperty('--kg-secondary', settings.secondaryColor);
-    const custom = settings.accentColor.toLowerCase() !== preset.accent.toLowerCase();
-    const [r,g,b] = [1,3,5].map(i => {
-      const c = parseInt(settings.accentColor.slice(i,i+2),16)/255;
-      return c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4;
-    });
-    const luminance = .2126*r + .7152*g + .0722*b;
-    const foreground = luminance > .18 ? '#08080c' : '#ffffff';
-    root.style.setProperty('--kg-highlight', custom ? 'color-mix(in srgb,var(--kg-accent) 25%,white)' : preset.highlight);
-    root.style.setProperty('--kg-on-accent', custom ? foreground : preset.onAccent);
-    if (custom && luminance < .15) root.style.setProperty('--kg-bright','color-mix(in srgb,var(--kg-accent) 35%,white)');
-    else root.style.removeProperty('--kg-bright');
-    root.style.setProperty('--kg-bg-base', preset.bgBase);
-    root.style.setProperty('--kg-bg-panel', preset.bgPanel);
-    root.style.setProperty('--kg-bg-elevated', preset.bgElevated);
+    applyTheme(currentTheme(settings));
     root.style.setProperty('--kg-surface-alpha', String(settings.surfaceOpacity));
     root.style.setProperty('--kg-scale', String(settings.uiScale));
     const auroraSaved = localStorage.getItem('dodex_aurora_strength') || '1.15';

@@ -29,7 +29,7 @@ contextBridge.exposeInMainWorld('krosmoAPI', {
   setOpacity: (val) => ipcRenderer.invoke('window:set-opacity', val),
   setZoom: (val) => ipcRenderer.invoke('window:set-zoom', val),
   setMode: (mode) => ipcRenderer.invoke('window:set-mode', mode),
-  setHudSizePreset: (preset) => ipcRenderer.invoke('window:set-hud-preset', preset),
+  setHudSizePreset: (preset, reset) => ipcRenderer.invoke('window:set-hud-preset', preset, Boolean(reset)),
   snapHudEdge: (edge) => ipcRenderer.invoke('window:snap-hud-edge', edge),
   setClickThrough: (flag) => ipcRenderer.invoke('window:set-click-through', flag),
   setRespectReducedMotion: (flag) => ipcRenderer.invoke('window:set-respect-motion', flag),

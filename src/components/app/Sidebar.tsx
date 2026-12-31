@@ -5,11 +5,12 @@ import type { AmbientMood } from '../../app/appView';
 import type { AppSettings, CharacterProfile } from '../../types/dofus';
 import { getClassById } from '../../data/classes';
 import { DOFUS_UI_ICONS } from '../../data/uiIcons';
-import { THEME_PRESETS } from '../../data/themes';
+import { allThemes, currentTheme, pickTheme } from '../../data/themes';
+import { askNewTheme } from '../ThemeStudio';
 import './WorkshopRail.css';
 import { NavRailCrest } from '../NavRailCrest';
 import { FilterGroup, ChoicePanel } from '../EclipseNav';
-import { guides, workshop } from '../NavigationItems';
+import { guides, guidesTab, workshop } from '../NavigationItems';
 import { DodexDragonLogo } from '../DodexDragonLogo';
 import { DofusPicker } from '../DofusPicker';
 import type { GuidesSubSection } from '../GuidesHubView';
@@ -147,14 +148,14 @@ export function Sidebar({
                 )}
               </span>
               <span className="sidebar-label">{item.label}
-                {active && item.id === 'dofus' && <small className="ec-current">{guides.find(g => g.id === guidesSection)?.label}</small>}
+                {active && item.id === 'dofus' && <small className="ec-current">{guidesTab(guidesSection).label}</small>}
               </span>
               <span className="sidebar-label sidebar-kbd">{item.kbd.replace('Alt+', 'Alt ')}</span>
             </button>
             {item.id === 'dofus' && (
               <ChoicePanel mode="rail" compact={sidebarCollapsed || narrow} label="Guides & Quêtes" options={guides}
-                value={active ? guidesSection : undefined} onSelect={section => {
-                  if (section === 'dofus') onResetGuideSelection();
+                value={active ? guidesTab(guidesSection).id : undefined} onSelect={section => {
+                  if (section === 'library') onResetGuideSelection();
                   setGuidesSection(section); setActiveTab('dofus'); mainScrollRef.current?.scrollTo(0,0);
                 }} />
             )}
@@ -306,7 +307,7 @@ export function Sidebar({
                   whiteSpace: 'nowrap',
                 }}
               >
-                {hoveredThemeName || (THEME_PRESETS.find((t) => t.id === settings.themePreset)?.name ?? 'Améthyste')}
+                {hoveredThemeName || currentTheme(settings).name}
               </span>
               <button
                 type="button"
@@ -318,13 +319,12 @@ export function Sidebar({
               </button>
             </div>
 
-            {/* Compact 6x4 Cohesive Accent Dots (24 Themes) */}
             <FilterGroup mini label="Thème rapide"
               style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 5, justifyItems: 'center' }}
               onMouseLeave={() => setHoveredThemeName(null)}
             >
-              {THEME_PRESETS.map((th) => {
-                const isCurrent = settings.themePreset === th.id && settings.accentColor.toLowerCase() === th.accent.toLowerCase();
+              {allThemes(settings).map((th) => {
+                const isCurrent = settings.themePreset === th.id;
                 return (
                   <button
                     key={th.id} aria-pressed={isCurrent}
@@ -332,11 +332,7 @@ export function Sidebar({
                     title={`${th.name} — ${th.subtitle}`}
                     onMouseEnter={() => setHoveredThemeName(th.name)}
                     onClick={() => {
-                      updateSettings({
-                        themePreset: th.id,
-                        accentColor: th.accent,
-                        secondaryColor: th.secondary,
-                      });
+                      updateSettings(pickTheme(th));
                       setAdaptiveAmbiance(false);
                     }}
                     style={{
@@ -357,6 +353,10 @@ export function Sidebar({
                 );
               })}
             </FilterGroup>
+            <button type="button" className="dofus-btn" style={{ justifyContent: 'center', padding: '5px 8px', fontSize: 11 }}
+              onClick={() => { setShowAppearanceMenu(false); setActiveTab('settings'); askNewTheme(); }}>
+              Créer un thème
+            </button>
 
             <div style={{ height: 1, background: 'rgba(255,255,255,0.06)' }} />
 

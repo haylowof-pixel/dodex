@@ -283,7 +283,7 @@ export const AllQuestsView: React.FC<AllQuestsViewProps> = ({
                           questId: q.id,
                         });
                       }}
-                      title="Suivre cette quête et sa série en HUD Compact"
+                      title="Suivre cette quête et sa série dans le HUD"
                     >
                       <PanelRight size={12} /> HUD
                     </button>

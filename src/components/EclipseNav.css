@@ -178,7 +178,6 @@ body .dofus-picker-option img {transition:transform .23s var(--ec-ease);}
   background:linear-gradient(90deg,transparent 4%,var(--kg-accent) 32%,var(--kg-highlight),var(--kg-secondary) 68%,transparent 96%);
 }
 .filter-rail>.crest-beam>.nav-rail-crest {width:10px;height:34px}
-.filter-rail.filter-mini>.crest-beam>.nav-rail-crest {width:8px;height:24px}
 .filter-rail>button[aria-pressed]:enabled:hover {
   box-shadow:inset 0 -2px 9px var(--ec-wash),0 0 10px var(--ec-wash);
   border-color:var(--ec-line);
@@ -190,7 +189,8 @@ body .dofus-picker-option img {transition:transform .23s var(--ec-ease);}
  .filter-rail>button[aria-pressed]:enabled:active {scale:.97}
 }
 
-.filter-rail.filter-mini>.crest-beam {height:1px}
+/* Petits choix : le bouton actif s'allume, sans cristal qui déborde. */
+.filter-mini:not(.ec-grid)>button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--kg-accent),0 0 10px color-mix(in srgb,var(--kg-accent) 26%,transparent)}
 .filter-rail>.crest-beam[hidden] {display:none}
 .filter-rail>.crest-beam>.nav-rail-crest {animation:none;filter:drop-shadow(0 0 2px var(--kg-border-accent))}
 .filter-rail:has(>button:hover)>.crest-beam {filter:drop-shadow(0 0 3px var(--kg-accent))}

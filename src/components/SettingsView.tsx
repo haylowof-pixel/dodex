@@ -1,4 +1,4 @@
-import { FilterGroup, SectionNav } from './EclipseNav';
+import { SectionNav } from './EclipseNav';
 import { DofusPicker } from './DofusPicker';
 import './Companion.css';
 import React, { useState } from 'react';
@@ -13,7 +13,7 @@ import { forgetAccountSync } from '../services/accountSync';
 import type { AccountSync } from '../hooks/useAccountSync';
 import { AccountPanel } from './AccountPanel';
 import { OracleSettings } from './OracleSettings';
-import { getThemePreset, THEME_CATEGORIES, THEME_PRESETS, type ThemeCategory } from '../data/themes';
+import { ThemeStudio } from './ThemeStudio';
 import { DEFAULT_KEYBINDS, eventToAccelerator, KEYBIND_ACTIONS, loadKeybinds, pushKeybinds, saveKeybinds, type Keybinds } from '../lib/keybinds';
 
 interface SettingsViewProps {
@@ -49,14 +49,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onStartUpdateDownload,
   onInstallUpdate,
 }) => {
-  const [previewThemeId, setPreviewThemeId] = useState<string | null>(null);
-  const [themeCat, setThemeCat] = useState<ThemeCategory | 'all'>('all');
-  const [auroraStrength, setAuroraStrength] = useState<string>(() => localStorage.getItem('dodex_aurora_strength') || '1.15');
-  const applyAuroraStrength = (val: string) => {
-    setAuroraStrength(val);
-    localStorage.setItem('dodex_aurora_strength', val);
-    document.documentElement.style.setProperty('--kg-aurora-strength', val);
-  };
   const [binds, setBinds] = useState<Keybinds>(() => loadKeybinds());
   const [capturing, setCapturing] = useState<string | null>(null);
   const [refused, setRefused] = useState<string[]>([]);
@@ -230,256 +222,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </SectionNav>
       </header>
       {section==='Interface' && <>
-      {/* Theme & UI Customization — Ultra-Compact Cohesive 5x2 Accent Picker */}
+      <ThemeStudio settings={settings} onUpdateSettings={onUpdateSettings} />
       <div className="dofus-panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 11 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Palette size={15} style={{ color: 'var(--kg-accent)' }} />
-            <span style={{ fontSize: 13.5, fontWeight: 800, color: '#fff' }}>Apparence & Couleur d&apos;accent</span>
-            <span
-              style={{
-                fontSize: 10.5,
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: 99,
-                background: 'color-mix(in srgb, var(--kg-accent) 16%, transparent)',
-                color: '#fff',
-                border: '1px solid color-mix(in srgb, var(--kg-accent) 42%, transparent)',
-              }}
-            >
-              {settings.accentColor.toLowerCase() === getThemePreset(settings.themePreset).accent.toLowerCase() ? getThemePreset(settings.themePreset).name : 'Personnalisé'}
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-                color: 'var(--kg-text-muted)',
-                padding: '3px 8px',
-                borderRadius: 8,
-                background: 'rgba(255,255,255,0.035)',
-                border: '1px solid rgba(255,255,255,0.07)',
-              }}
-              title="Choisir une couleur principale libre"
-            >
-              <input
-                type="color"
-                value={settings.accentColor}
-                onChange={(e) =>
-                  onUpdateSettings({
-                    accentColor: e.target.value,
-                  })
-                }
-                style={{ width: 18, height: 18, border: 'none', background: 'transparent', cursor: 'pointer' }}
-              />
-              Accent
-            </label>
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-                color: 'var(--kg-text-muted)',
-                padding: '3px 8px',
-                borderRadius: 8,
-                background: 'rgba(255,255,255,0.035)',
-                border: '1px solid rgba(255,255,255,0.07)',
-              }}
-              title="Choisir une couleur secondaire libre (dégradés & halos)"
-            >
-              <input
-                type="color"
-                value={settings.secondaryColor || settings.accentColor}
-                onChange={(e) =>
-                  onUpdateSettings({
-                    secondaryColor: e.target.value,
-                  })
-                }
-                style={{ width: 18, height: 18, border: 'none', background: 'transparent', cursor: 'pointer' }}
-              />
-              Secondaire
-            </label>
-          </div>
-        </div>
-
-        {/* Category filter tabs + Ambiance Intensity switch */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className={`dofus-btn ${themeCat === 'all' ? 'dofus-btn-primary' : ''}`}
-              style={{ padding: '4px 10px', fontSize: 11 }}
-              onClick={() => setThemeCat('all')}
-            >
-              Tous ({THEME_PRESETS.length})
-            </button>
-            {THEME_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                className={`dofus-btn ${themeCat === cat.id ? 'dofus-btn-primary' : ''}`}
-                style={{ padding: '4px 10px', fontSize: 11 }}
-                onClick={() => setThemeCat(cat.id)}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 3,
-              padding: 3,
-              borderRadius: 9,
-              background: 'rgba(0,0,0,0.34)',
-              border: '1px solid rgba(255,255,255,0.08)',
-            }}
-            title="Intensité des fonds dégradés et aurores du thème"
-          >
-            <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--kg-text-muted)', padding: '0 6px' }}>Aurore</span>
-            {(
-              [
-                { val: '0.45', label: 'Subtile' },
-                { val: '0.85', label: 'Équilibrée' },
-                { val: '1.15', label: 'Immersive' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.val}
-                type="button"
-                onClick={() => applyAuroraStrength(opt.val)}
-                style={{
-                  fontSize: 10,
-                  fontWeight: 700,
-                  padding: '3px 8px',
-                  borderRadius: 6,
-                  border: 'none',
-                  cursor: 'pointer',
-                  background: auroraStrength === opt.val ? 'var(--kg-accent)' : 'transparent',
-                  color: auroraStrength === opt.val ? 'var(--kg-on-accent, #08080c)' : 'var(--kg-text-muted)',
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Clean Tri-Tone Jewel Swatch Grid */}
-        <FilterGroup label="Thème de l’interface"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(146px, 1fr))',
-            gap: 7,
-          }}
-        >
-          {THEME_PRESETS.filter((p) => themeCat === 'all' || p.category === themeCat).map((preset) => {
-            const active = settings.themePreset === preset.id && settings.accentColor.toLowerCase() === preset.accent.toLowerCase();
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                title={`${preset.name} — ${preset.subtitle}`}
-                onMouseEnter={() => setPreviewThemeId(preset.id)}
-                onMouseLeave={() => setPreviewThemeId(null)}
-                onFocus={() => setPreviewThemeId(preset.id)}
-                onBlur={() => setPreviewThemeId(null)}
-                aria-pressed={active} className="theme-pill-card"
-                onClick={() =>
-                  onUpdateSettings({
-                    themePreset: preset.id,
-                    accentColor: preset.accent,
-                    secondaryColor: preset.secondary,
-                  })
-                }
-                style={{
-                  padding: '7px 10px',
-                  background: active
-                    ? `linear-gradient(135deg, color-mix(in srgb, ${preset.accent} 18%, ${preset.bgElevated}), ${preset.bgPanel})`
-                    : preset.bgPanel,
-                  borderColor: active ? preset.accent : 'rgba(255,255,255,0.075)',
-                  boxShadow: active ? `0 0 16px ${preset.borderGlow}` : 'none',
-                }}
-              >
-                {/* Luminous 3-Stop Jewel Swatch Capsule */}
-                <span
-                  style={{
-                    width: 24,
-                    height: 14,
-                    borderRadius: 99,
-                    background:
-                      preset.id === 'obsidian-rose'
-                        ? 'linear-gradient(115deg, #09090b 0%, #52525b 48%, #f4f1ea 100%)'
-                        : `linear-gradient(115deg, ${preset.accent} 0%, ${preset.secondary} 68%, ${preset.highlight} 100%)`,
-                    border: '1px solid rgba(255,255,255,0.28)',
-                    boxShadow: active ? `0 0 10px ${preset.accent}` : `0 0 6px ${preset.borderGlow}`,
-                    flexShrink: 0,
-                  }}
-                />
-                <span
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    fontSize: 11.4,
-                    fontWeight: active ? 800 : 600,
-                    color: active ? '#fff' : '#d6d8e6',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {preset.name}
-                </span>
-              </button>
-            );
-          })}
-        </FilterGroup>
-
-        {/* Aperçu en direct : survole un thème pour voir le HUD dans ses couleurs, sans rien changer */}
-        {(() => {
-          const shown = THEME_PRESETS.find((p) => p.id === previewThemeId) ?? getThemePreset(settings.themePreset);
-          const cur = shown.id === settings.themePreset ? settings.accentColor : shown.accent;
-          return (
-            <div
-              className="theme-preview"
-              aria-label={`Aperçu du thème ${shown.name}`}
-              style={{
-                ['--p-accent' as string]: cur,
-                ['--p-second' as string]: shown.secondary,
-                ['--p-high' as string]: shown.highlight,
-                ['--p-on' as string]: shown.onAccent,
-                ['--p-base' as string]: shown.bgBase,
-                ['--p-panel' as string]: shown.bgPanel,
-                ['--p-elev' as string]: shown.bgElevated,
-                ['--p-glow' as string]: shown.borderGlow,
-              }}
-            >
-              <div className="tp-hero">
-                <span className="tp-kicker">Route ultime</span>
-                <strong>Le tour du monde</strong>
-                <i className="tp-track"><b /></i>
-              </div>
-              <div className="tp-row">
-                <span className="tp-chip">[-83,-15]</span>
-                <span className="tp-chip tp-chip-dim">À suivre</span>
-                <span className="tp-btn">Valider l’étape</span>
-              </div>
-              <span className="tp-name">{shown.name}<small>{shown.subtitle}</small></span>
-            </div>
-          );
-        })()}
-
         <div className="dodex-surface-quiet" style={{ padding: '10px 12px', display: 'grid', gap: 6 }}>
           <label className="dodex-setting-row">
             <input

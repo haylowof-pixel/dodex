@@ -321,7 +321,7 @@ export function Titlebar({
         </div>
 
         {/* Single Clear HUD Mode Pill */}
-        <DofusTooltip position="bottom" content="Basculer en HUD Compact par-dessus Dofus (Alt+H)">
+        <DofusTooltip position="bottom" content="Afficher le HUD par-dessus Dofus (Alt+H)">
           <button
             type="button"
             className="dofus-btn dofus-btn-primary"

@@ -243,9 +243,3 @@ input[type="checkbox"]:active {
 }
 
 /* Theme pill cards show real rich background color clearly */
-.theme-pill-card {
-  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.2s ease, background 0.2s ease !important;
-}
-.theme-pill-card:hover {
-  transform: translateY(-2px);
-}
