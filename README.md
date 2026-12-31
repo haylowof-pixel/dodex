@@ -18,7 +18,7 @@ Gratuit et open source, pour Windows 10 et 11.
 
 ## Installer
 
-1. Télécharge `DODEX-Setup-2.15.0.exe` depuis la [dernière version](https://github.com/haylowof-pixel/dodex/releases/latest).
+1. Télécharge `DODEX-Setup-2.15.1.exe` depuis la [dernière version](https://github.com/haylowof-pixel/dodex/releases/latest).
 2. Lance-le. Windows affiche un avertissement bleu, parce que l'installeur n'a pas de signature payante : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 3. Crée ton personnage, choisis ton objectif, puis ouvre le HUD avec `Alt+H`.
 

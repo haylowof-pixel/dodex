@@ -40,7 +40,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   dofusWindows,
   onUpdateSettings,
   onRefreshWindows,
-  appVersion = '2.15.0',
+  appVersion = '2.15.1',
   updateInfo,
   updateProgress,
   checkingUpdate,
