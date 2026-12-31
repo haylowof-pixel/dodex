@@ -1,11 +1,11 @@
 // Les six thèmes de l'application (src/data/themes.ts).
 const THEMES = {
   'noir-dofus': ['Noir Dofus', '#2FD494', '#E2B95F', '#FFE9B0', '#000000'],
-  'pandala-jade': ['Éclipse Dorée', '#ECC46A', '#D48244', '#FFF4D4', '#070503'],
-  'obsidian-rose': ['Carbone Platine', '#F0EDE7', '#A6A29A', '#FFFFFF', '#050507'],
-  'frigost-glacier': ['Glacier Frigost', '#38CAFF', '#818CF8', '#E0F6FF', '#050E19'],
-  'amber-vulbis': ['Flamme Vulbis', '#FF6B35', '#FFC145', '#FFE4B5', '#100603'],
-  'eclipse-or-violet': ['Éclipse Or Violet', '#ECC46A', '#A855F7', '#F3E8FF', '#070410'],
+  'pandala-jade': ['Éclipse Dorée', '#ECC46A', '#D48244', '#FFF4D4', '#030200'],
+  'obsidian-rose': ['Carbone Platine', '#F0EDE7', '#A6A29A', '#FFFFFF', '#000000'],
+  'frigost-glacier': ['Glacier Frigost', '#38CAFF', '#818CF8', '#E0F6FF', '#000408'],
+  'amber-vulbis': ['Flamme Vulbis', '#FF7038', '#FFC53D', '#FFE7BD', '#060100'],
+  'eclipse-or-violet': ['Éclipse Or Violet', '#ECC46A', '#A855F7', '#F3E8FF', '#040108'],
 };
 const racine = document.documentElement;
 const $ = (s) => document.querySelector(s);
@@ -48,15 +48,30 @@ addEventListener('scroll', pose, { passive: true }); pose();
 
 // Le HUD de l'ouverture : onglets, déplacement, taille
 const hud = $('.hud'), vue = hud.querySelector('img'), onglets = hud.querySelector('.onglets');
-let onglet = 'guide', x = 0, y = 0, large = hud.offsetWidth;
+let onglet = 'guide', etape = 1, menu = false, x = 0, y = 0, large = hud.offsetWidth;
 const montre = () => {
-  const mini = large < 270;
-  vue.src = mini ? 'img/hud-mini.webp' : `img/hud-${onglet}.webp`;
+  const mini = large < 270 && !menu;
+  const suite = etape > 1 ? `-${etape}` : '';
+  hud.classList.toggle('mini', mini); hud.dataset.vue = menu ? 'menu' : onglet;
+  vue.src = menu ? 'img/hud-menu.webp' : mini ? `img/hud-mini${suite}.webp` : `img/hud-${onglet}${onglet === 'guide' ? suite : ''}.webp`;
   vue.width = mini ? 528 : 600; vue.height = mini ? 456 : 880;
   onglets.hidden = mini;
   onglets.style.display = mini ? 'none' : '';
 };
-onglets.querySelectorAll('button').forEach((b) => { b.onclick = () => { onglet = b.dataset.vue; montre(); }; new Image().src = `img/hud-${b.dataset.vue}.webp`; });
+onglets.querySelectorAll('button').forEach((b) => { b.onclick = () => { onglet = b.dataset.vue; menu = false; montre(); }; });
+const aide = hud.querySelector('.aide');
+const POSITIONS = ['5,-18', '2,1', '5,-18'];
+const faire = {
+  menu() { menu = !menu; if (menu && large < 270) taille(350); montre(); },
+  taille() { menu = false; taille(large < 270 ? 350 : 238); },
+  ferme() { hud.classList.add('ferme'); hud.querySelector('.rouvre').focus({ preventScroll: true }); },
+  ouvre() { hud.classList.remove('ferme'); },
+  avant() { etape = Math.max(1, etape - 1); montre(); },
+  apres() { etape = etape % 3 + 1; montre(); },
+  valide() { faire.apres(); aide.textContent = etape === 1 ? 'Et ainsi de suite, jusqu’au Dofus.' : 'Étape validée, voilà la suivante.'; },
+  position() { aide.textContent = `Dans le jeu, DODEX écrit /travel ${POSITIONS[etape - 1]} dans le chat.`; },
+};
+hud.querySelectorAll('[data-fait]').forEach((b) => { b.onclick = () => faire[b.dataset.fait](); });
 function suit(poignee, bouge) {
   poignee.addEventListener('mousedown', (e) => e.preventDefault());
   poignee.addEventListener('pointerdown', (e) => {
@@ -84,6 +99,102 @@ const taille = (l) => {
 };
 suit(hud.querySelector('.coin'), (d) => { const l0 = hud.offsetWidth; return (e) => taille(l0 + Math.max(e.clientX - d.clientX, (e.clientY - d.clientY) * 0.7)); });
 hud.querySelector('.coin').addEventListener('keydown', (e) => { const s = { ArrowRight: 20, ArrowDown: 20, ArrowLeft: -20, ArrowUp: -20 }[e.key]; if (s) { e.preventDefault(); taille(hud.offsetWidth + s); } });
+
+// Le vortex de l'accueil de l'application (src/components/UiMicroFx.tsx), dégagé au centre pour laisser voir le jeu
+const FRAG = `
+precision mediump float;
+uniform vec2 size;
+uniform float time, boost;
+uniform vec3 c1, c2, c3;
+
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1., 0.)), f.x),
+    mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x),
+    f.y
+  );
+}
+float fbm(vec2 p){
+  float v = 0., a = .5;
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p;
+    a *= .5;
+  }
+  return v;
+}
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy / size) * 2.0 - 1.0;
+  float r = length(uv);
+  if (r > 1.0) { gl_FragColor = vec4(0.0); return; }
+
+  float ang = atan(uv.y, uv.x);
+  float swirl = ang + (1.0 - r) * (2.6 + boost * 0.85) - time * 0.65;
+  vec2 p = vec2(cos(swirl), sin(swirl)) * (r * 2.4);
+
+  float n1 = fbm(p * 1.45 + vec2(time * 0.25, -time * 0.35));
+  float n2 = fbm(p * 2.4 - vec2(time * 0.3, time * 0.2) + n1 * 1.6);
+
+  float corona = exp(-pow((r - 0.84) * 7.5, 2.0)) * (0.72 + boost * 0.45 + 0.55 * sin(ang * 3.0 - time * 1.4 + n1 * 4.0));
+  float innerRing = exp(-pow((r - 0.56) * 11.0, 2.0)) * (0.1 + 0.35 * n2);
+  float nebula = smoothstep(0.42, 0.9, r) * smoothstep(0.28, 0.88, n2) * (0.58 + boost * 0.22);
+  float sparks = pow(max(0.0, noise(vec2(ang * 6.0, r * 9.0 - time * 1.8))), 12.0) * smoothstep(0.45, 0.95, r) * (1.4 + boost * 0.9);
+
+  vec3 col = mix(c2, c1, smoothstep(0.2, 0.82, n1));
+  vec3 rgb = col * (nebula + innerRing * 0.55)
+    + mix(c1, c3, 0.3) * corona * (0.95 + boost * 0.32)
+    + c3 * sparks;
+
+  float edgeFade = 1.0 - smoothstep(0.88, 1.0, r);
+  rgb *= edgeFade;
+  float alpha = clamp(max(rgb.r, max(rgb.g, rgb.b)) * 1.15, 0.0, 0.95);
+  gl_FragColor = vec4(rgb, alpha);
+}
+`;
+(() => {
+  const toile = $('.vortex'), gl = toile.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
+  if (!gl) return;
+  const prog = gl.createProgram();
+  for (const [type, code] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, FRAG]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(prog, s);
+  }
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); gl.useProgram(prog);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = (n) => gl.getUniformLocation(prog, n), temps = u('time'), elan = u('boost'), taille = u('size'), teintes = [u('c1'), u('c2'), u('c3')];
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = true, dernier = 0, t = 6, force = 0, cible = 0;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(toile);
+  document.querySelectorAll('.jeu .bouton').forEach((b) => { b.onmouseenter = () => { cible = 1; }; b.onmouseleave = () => { cible = 0; }; });
+  const dessine = (n) => {
+    requestAnimationFrame(dessine);
+    if (n - dernier < 32 || !visible || document.hidden) return;
+    const pas = Math.min(0.1, (n - dernier) / 1000); dernier = n;
+    const cote = Math.min(720, Math.round(toile.clientWidth * 0.75));
+    if (toile.width !== cote) { toile.width = toile.height = cote; gl.viewport(0, 0, cote, cote); gl.uniform2f(taille, cote, cote); }
+    ['--accent', '--or', '--clair'].forEach((nom, i) => { const h = racine.style.getPropertyValue(nom); gl.uniform3f(teintes[i], ...[1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); });
+    force += (cible - force) * 0.1;
+    if (!calme.matches) t = (t + pas * (0.75 + force * 1.2)) % 3600;
+    gl.uniform1f(temps, t); gl.uniform1f(elan, force);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  requestAnimationFrame(dessine);
+})();
+
+// Une fois la page affichée, le reste des images arrive d'avance : rien n'apparaît en retard.
+addEventListener('load', () => {
+  document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; });
+  const noms = ['guide-2', 'guide-3', 'series', 'chasse', 'boss', 'hdv', 'menu', 'mini', 'mini-2', 'mini-3'].map((n) => `hud-${n}`);
+  for (const n of [...noms, ...Object.keys(THEMES).map((t) => `theme-${t}`)]) new Image().src = `img/${n}.webp`;
+});
 
 // Version et poids de la dernière sortie
 fetch('https://api.github.com/repos/haylowof-pixel/dodex/releases/latest').then((r) => r.ok ? r.json() : null).then((r) => {

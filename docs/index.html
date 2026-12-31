@@ -31,7 +31,10 @@
 
 <main id="haut">
   <section class="jeu">
-    <img class="scene" src="img/jeu.webp" width="2560" height="1340" alt="Le Village des Dragœufs, dans Dofus 3" fetchpriority="high">
+    <div class="portail">
+      <div class="disque"><img class="scene" src="img/jeu.webp" width="2560" height="1340" alt="Le Village des Dragœufs, dans Dofus 3" fetchpriority="high"></div>
+      <canvas class="vortex" aria-hidden="true"></canvas>
+    </div>
     <div class="ouverture">
       <h1>Fini l’Alt+Tab.</h1>
       <p>DODEX pose tes guides, tes indices de chasse et tes fiches de boss par-dessus Dofus 3. Tu lis l’étape, tu cliques la position, tu continues ta quête.</p>
@@ -41,14 +44,18 @@
       </div>
       <p class="menu-prix">Gratuit. <span data-version>Version 2.15.0</span>, pour Windows 10 et 11.</p>
     </div>
-    <div class="hud">
+    <div class="hud" data-vue="guide">
       <img src="img/hud-guide.webp" width="600" height="880" alt="Le HUD de DODEX, ouvert sur le guide du Dofus Vulbis" draggable="false">
       <div class="barre"></div>
       <div class="onglets" role="group" aria-label="Onglets du HUD">
         <button type="button" data-vue="guide">Guide</button><button type="button" data-vue="series">Séries</button><button type="button" data-vue="chasse">Chasse</button><button type="button" data-vue="boss">Boss</button><button type="button" data-vue="hdv">HDV</button>
       </div>
+      <button type="button" data-fait="menu">Réglages du HUD</button><button type="button" data-fait="taille">Changer de taille</button><button type="button" data-fait="ferme">Fermer le HUD</button>
+      <button type="button" data-fait="position">Voyager vers la position</button>
+      <button type="button" data-fait="avant">Étape précédente</button><button type="button" data-fait="valide">Valider l’étape</button><button type="button" data-fait="apres">Étape suivante</button>
+      <button type="button" class="rouvre" data-fait="ouvre">Rouvrir le HUD</button>
       <button type="button" class="coin" aria-label="Changer la taille du HUD, avec les flèches du clavier"></button>
-      <div class="aide">Change d’onglet, déplace-le, tire sur le coin.</div>
+      <div class="aide" role="status">Essaie-le : valide, déplace-le, tire sur le coin.</div>
     </div>
   </section>
 
