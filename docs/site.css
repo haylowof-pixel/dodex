@@ -122,12 +122,12 @@ kbd { font: 600 .86em Inter, sans-serif; padding: 2px 7px; border-radius: 6px; b
 .themes .cadre { max-width: 1240px; margin: 0 auto; }
 /* L'aperçu bouge comme l'accueil : le vortex tourne derrière le personnage. Places mesurées dans l'application. */
 .apercu { position: relative; overflow: hidden; border-radius: 7px; transition: opacity .25s; }
-.portail { position: absolute; left: 19.269%; top: 18.492%; width: 11.667%; aspect-ratio: 1; }
+.portail { position: absolute; left: 19.269%; top: 19.914%; width: 11.667%; aspect-ratio: 1; }
 .vortex { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; mix-blend-mode: screen; opacity: .82; }
 .portail::before, .portail::after { content: ''; position: absolute; border-radius: 50%; }
 .portail::before { inset: -8.3%; border: 1.5px solid transparent; border-top-color: color-mix(in srgb, var(--accent) 85%, transparent); border-right-color: color-mix(in srgb, var(--clair) 55%, transparent); border-bottom-color: color-mix(in srgb, var(--or) 55%, transparent); }
 .portail::after { inset: -13.1%; border: 1px dashed color-mix(in srgb, var(--accent) 32%, transparent); }
-.perso { position: absolute; left: 22.358%; top: 17.603%; width: 5.489%; height: 20.443%; background: url(img/perso.webp) 0 0 / 3200% 100%; filter: drop-shadow(0 .8vw 1.2vw #000000d1); }
+.perso { position: absolute; left: 22.358%; top: 19.026%; width: 5.489%; height: 20.443%; background: url(img/perso.webp) 0 0 / 3200% 100%; filter: drop-shadow(0 .8vw 1.2vw #000000d1); }
 @media (prefers-reduced-motion: no-preference) {
   .portail::before { animation: tourne 16s linear infinite; }
   .portail::after { animation: tourne 28s linear infinite reverse; }
