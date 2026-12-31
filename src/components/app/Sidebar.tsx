@@ -10,7 +10,7 @@ import './WorkshopRail.css';
 import { NavRailCrest } from '../NavRailCrest';
 import { FilterGroup, ChoicePanel } from '../EclipseNav';
 import { guides, workshop } from '../NavigationItems';
-import { DodexEggLogo } from '../DodexEggLogo';
+import { DodexDragonLogo } from '../DodexDragonLogo';
 import { DofusPicker } from '../DofusPicker';
 import type { GuidesSubSection } from '../GuidesHubView';
 import type { StudioTab } from '../StuffsView';
@@ -140,7 +140,7 @@ export function Sidebar({
               <span className="nav-icon-wrap">
                 {item.isEgg ? (
                   <span className={item.fx} style={{ display: 'inline-flex' }}>
-                    <DodexEggLogo size={19} />
+                    <DodexDragonLogo size={24} />
                   </span>
                 ) : (
                   <RailIcon id={item.id} src={item.img} fx={item.fx}/>

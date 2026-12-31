@@ -174,6 +174,7 @@ export type ActiveGuideFocus =
   | { kind: 'custom'; customGuideId: string };
 
 export type ThemePresetId =
+  | 'noir-dofus'
   | 'noir-pur'
   | 'unity-gold'
   | 'brakmar-crimson'

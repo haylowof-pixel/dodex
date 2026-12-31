@@ -1,0 +1,179 @@
+/* Thème « Noir Dofus » : noir pur en verre, éclats d'émeraude, cadres dorés. Chargé en dernier (main.tsx).
+   Les ornements sont dessinés pour DODEX (SVG ci-dessous), aucune image du jeu. */
+html[data-theme='noir-dofus'] {
+  --or: var(--kg-secondary);
+  --kg-fill: linear-gradient(180deg, color-mix(in srgb, var(--kg-accent) 78%, #fff) 0%, var(--kg-accent) 38%, color-mix(in srgb, var(--kg-accent) 62%, #000) 100%);
+  --kg-tint: color-mix(in srgb, var(--kg-accent) 7%, #0b0c0c);
+  --kg-raised: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  --kg-border: rgba(255, 255, 255, 0.08);
+  --kg-border-accent: color-mix(in srgb, var(--or) 38%, transparent);
+  --kg-text: #f6f4ee;
+  --kg-text-muted: #a9a8a2;
+  --kg-text-dim: #7c7b76;
+  --fil: color-mix(in srgb, var(--or) 26%, transparent);
+  --verre: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.018) 46%, rgba(255, 255, 255, 0.01) 100%);
+  --reflet: linear-gradient(112deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.016) 118px, transparent 121px);
+  --coin-hg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30' fill='none'%3E%3Cg transform=''%3E%3Cpath d='M1 29V11C1 5 5 1 11 1H29' stroke='%23e2b95f' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M5 21V13C5 8.500 8.500 5 13 5H21' stroke='%23e2b95f' stroke-opacity='.45'/%3E%3Cpath d='M5 21c0 3 3.500 3.500 3.500 1M21 5c3 0 3.500 3.500 1 3.500' stroke='%23e2b95f' stroke-opacity='.7' stroke-linecap='round'/%3E%3Cpath d='M8.500 4.800 12.200 8.500 8.500 12.200 4.800 8.500Z' fill='%230d5c40' stroke='%23f3d68c' stroke-width='.9'/%3E%3Cpath d='M8.500 6.300 10.700 8.500H6.300Z' fill='%236ff0bd'/%3E%3C/g%3E%3C/svg%3E");
+  --coin-hd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30' fill='none'%3E%3Cg transform='matrix(-1 0 0 1 30 0)'%3E%3Cpath d='M1 29V11C1 5 5 1 11 1H29' stroke='%23e2b95f' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M5 21V13C5 8.500 8.500 5 13 5H21' stroke='%23e2b95f' stroke-opacity='.45'/%3E%3Cpath d='M5 21c0 3 3.500 3.500 3.500 1M21 5c3 0 3.500 3.500 1 3.500' stroke='%23e2b95f' stroke-opacity='.7' stroke-linecap='round'/%3E%3Cpath d='M8.500 4.800 12.200 8.500 8.500 12.200 4.800 8.500Z' fill='%230d5c40' stroke='%23f3d68c' stroke-width='.9'/%3E%3Cpath d='M8.500 6.300 10.700 8.500H6.300Z' fill='%236ff0bd'/%3E%3C/g%3E%3C/svg%3E");
+  --coin-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30' fill='none'%3E%3Cg transform='matrix(1 0 0 -1 0 30)'%3E%3Cpath d='M1 29V11C1 5 5 1 11 1H29' stroke='%23e2b95f' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M5 21V13C5 8.500 8.500 5 13 5H21' stroke='%23e2b95f' stroke-opacity='.45'/%3E%3Cpath d='M5 21c0 3 3.500 3.500 3.500 1M21 5c3 0 3.500 3.500 1 3.500' stroke='%23e2b95f' stroke-opacity='.7' stroke-linecap='round'/%3E%3Cpath d='M8.500 4.800 12.200 8.500 8.500 12.200 4.800 8.500Z' fill='%230d5c40' stroke='%23f3d68c' stroke-width='.9'/%3E%3Cpath d='M8.500 6.300 10.700 8.500H6.300Z' fill='%236ff0bd'/%3E%3C/g%3E%3C/svg%3E");
+  --coin-bd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30' fill='none'%3E%3Cg transform='matrix(-1 0 0 -1 30 30)'%3E%3Cpath d='M1 29V11C1 5 5 1 11 1H29' stroke='%23e2b95f' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M5 21V13C5 8.500 8.500 5 13 5H21' stroke='%23e2b95f' stroke-opacity='.45'/%3E%3Cpath d='M5 21c0 3 3.500 3.500 3.500 1M21 5c3 0 3.500 3.500 1 3.500' stroke='%23e2b95f' stroke-opacity='.7' stroke-linecap='round'/%3E%3Cpath d='M8.500 4.800 12.200 8.500 8.500 12.200 4.800 8.500Z' fill='%230d5c40' stroke='%23f3d68c' stroke-width='.9'/%3E%3Cpath d='M8.500 6.300 10.700 8.500H6.300Z' fill='%236ff0bd'/%3E%3C/g%3E%3C/svg%3E");
+  --fronton: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14' fill='none'%3E%3Cpath d='M4 7H44M76 7H116' stroke='%23e2b95f' stroke-opacity='.75' stroke-linecap='round'/%3E%3Cpath d='M44 7c4 0 5-4 9-4M76 7c-4 0-5-4-9-4M44 7c4 0 5 4 9 4M76 7c-4 0-5 4-9 4' stroke='%23e2b95f' stroke-linecap='round'/%3E%3Cpath d='M60 1 66 7 60 13 54 7Z' fill='%230d5c40' stroke='%23f3d68c'/%3E%3Cpath d='M60 3.500 63.500 7H56.500Z' fill='%237ff5c5'/%3E%3C/svg%3E");
+  --coins:
+    var(--coin-hg) left 3px top 3px / 20px 20px no-repeat,
+    var(--coin-hd) right 3px top 3px / 20px 20px no-repeat,
+    var(--coin-bg) left 3px bottom 3px / 20px 20px no-repeat,
+    var(--coin-bd) right 3px bottom 3px / 20px 20px no-repeat;
+  --coins-mini:
+    var(--coin-hg) left 1px top 1px / 14px 14px no-repeat,
+    var(--coin-hd) right 1px top 1px / 14px 14px no-repeat,
+    var(--coin-bg) left 1px bottom 1px / 14px 14px no-repeat,
+    var(--coin-bd) right 1px bottom 1px / 14px 14px no-repeat;
+}
+
+/* Fond noir, une lueur émeraude en haut et une braise dorée en bas. */
+[data-theme='noir-dofus'] .dofus-shell {
+  background:
+    radial-gradient(ellipse 56% 40% at 18% -8%, color-mix(in srgb, var(--kg-accent) calc(17% * var(--kg-aurora-strength, 1)), transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 34% at 96% 106%, color-mix(in srgb, var(--or) calc(13% * var(--kg-aurora-strength, 1)), transparent) 0%, transparent 72%),
+    #000 !important;
+}
+[data-theme='noir-dofus'] :is(.dodex-ambient-orb-primary, .dodex-ambient-orb-secondary) { display: none !important; }
+[data-theme='noir-dofus'] .dofus-titlebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)) !important;
+  border-bottom-color: var(--fil) !important;
+}
+[data-theme='noir-dofus'] .dodex-sidebar {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.012)) !important;
+  border-right-color: var(--fil) !important;
+}
+
+/* Encadrés : verre fumé, double filet doré, coins sertis d'une émeraude. */
+[data-theme='noir-dofus'] :is(.dofus-panel, .dofus-panel-accent, .dodex-glass-sheet, .pg aside, .gany-card, .cadre-orne) {
+  background: var(--coins), var(--reflet), var(--verre), rgba(3, 4, 4, 0.72) !important;
+  border: 1px solid var(--fil) !important;
+  border-radius: 11px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(0, 0, 0, 0.75), inset 0 0 0 3px color-mix(in srgb, var(--or) 9%, transparent), inset 0 26px 40px -36px color-mix(in srgb, var(--kg-accent) 60%, transparent) !important;
+}
+[data-theme='noir-dofus'] :is(.dodex-glass-sheet, .cadre-orne) { background: var(--fronton) center top 2px / 96px 11px no-repeat, var(--coins), var(--reflet), #060707 !important; }
+[data-theme='noir-dofus'] :is(.dofus-panel.card-lift, .dofus-panel.selectable):hover {
+  border-color: color-mix(in srgb, var(--or) 68%, transparent) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75), 0 0 22px color-mix(in srgb, var(--kg-accent) 18%, transparent), inset 0 0 0 2px rgba(0, 0, 0, 0.75), inset 0 0 0 3px color-mix(in srgb, var(--or) 22%, transparent), inset 0 30px 44px -30px var(--kg-accent) !important;
+}
+[data-theme='noir-dofus'] .dodex-surface-quiet {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.014)) !important;
+  border-color: color-mix(in srgb, var(--or) 15%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Bandeaux illustrés : le décor couvre le fond, les ornements passent donc par-dessus. */
+[data-theme='noir-dofus'] .ec-hero {
+  --ec-base: linear-gradient(115deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01) 60%);
+  border-color: color-mix(in srgb, var(--or) 42%, transparent);
+  border-radius: 14px;
+}
+[data-theme='noir-dofus'] .hub .ec-hero::after { content: none; }
+[data-theme='noir-dofus'] .hub .hub-feature::before { content: none; }
+[data-theme='noir-dofus'] .gany-card::before,
+[data-theme='noir-dofus'] .gany-card::after { content: none; }
+[data-theme='noir-dofus'] .hub .ec-hero::before,
+[data-theme='noir-dofus'] .pg header::after,
+[data-theme='noir-dofus'] .dodex-living-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: inherit;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    var(--fronton) center top 1px / 120px 14px no-repeat,
+    var(--coin-hg) left 4px top 4px / 30px 30px no-repeat,
+    var(--coin-hd) right 4px top 4px / 30px 30px no-repeat,
+    var(--coin-bg) left 4px bottom 4px / 30px 30px no-repeat,
+    var(--coin-bd) right 4px bottom 4px / 30px 30px no-repeat;
+}
+[data-theme='noir-dofus'] :is(.cinema-still-img, .cinema-video-layer) { filter: saturate(0.75) brightness(0.6) contrast(1.1); }
+[data-theme='noir-dofus'] .portal-fx-canvas { opacity: 0.82; }
+[data-theme='noir-dofus'] .fx-energy-hero { opacity: 0.6; }
+
+/* Infobulles et menus déroulants */
+[data-theme='noir-dofus'] .dofus-tooltip-bubble {
+  padding: 13px 15px 11px;
+  border-radius: 8px;
+  color: #f1ecdf;
+  background:
+    var(--fronton) center top 1px / 84px 10px no-repeat,
+    linear-gradient(180deg, color-mix(in srgb, var(--kg-accent) 11%, #070808) 0%, #050606 46%);
+  border: 1px solid color-mix(in srgb, var(--or) 62%, transparent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85), inset 0 0 0 2px #050606, inset 0 0 0 3px color-mix(in srgb, var(--or) 20%, transparent), 0 0 18px color-mix(in srgb, var(--kg-accent) 14%, transparent);
+}
+[data-theme='noir-dofus'] :is(.ec-popup, .dofus-picker-menu) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--kg-accent) 8%, #070808), #050606 90px);
+  border-color: color-mix(in srgb, var(--or) 48%, transparent);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85), inset 0 0 0 2px #050606, inset 0 0 0 3px color-mix(in srgb, var(--or) 14%, transparent);
+}
+
+/* Titres et séparateurs dorés */
+[data-theme='noir-dofus'] .dodex-page-header:not(.dodex-living-banner)::after { background: linear-gradient(90deg, color-mix(in srgb, var(--or) 75%, transparent), var(--kg-accent) 12%, color-mix(in srgb, var(--or) 22%, transparent) 40%, transparent); }
+[data-theme='noir-dofus'] .pg { --gold: var(--or); }
+[data-theme='noir-dofus'] .pg article::before { opacity: 0.4; }
+[data-theme='noir-dofus'] .dodex-living-banner { border-color: color-mix(in srgb, var(--or) 34%, transparent); }
+[data-theme='noir-dofus'] .pg header { border-color: color-mix(in srgb, var(--or) 34%, transparent); }
+[data-theme='noir-dofus'] .font-dofus[style*='color: var(--kg-accent)'] { color: var(--or) !important; }
+[data-theme='noir-dofus'] .dodex-sidebar .ec-main .sidebar-section-title.sidebar-section-title.sidebar-section-title { color: var(--or); }
+[data-theme='noir-dofus'] :is(.ec-head, .dd-caption, .ec-hero small, .ec-filter small) { color: var(--or); }
+[data-theme='noir-dofus'] .ec-main .sidebar-section-title::before,
+[data-theme='noir-dofus'] .dd-caption::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--kg-accent);
+  box-shadow: 0 0 0 1px var(--or), 0 0 8px var(--kg-accent);
+}
+
+/* Boutons : l'action principale est une émeraude sertie d'or. */
+[data-theme='noir-dofus'] :is(.dofus-btn.dofus-btn-primary, .dofus-btn-primary, .dd-hud .dofus-btn-accent) {
+  background: var(--kg-fill) !important;
+  color: #03130c !important;
+  border-color: color-mix(in srgb, var(--or) 86%, #fff) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 18px color-mix(in srgb, var(--kg-accent) 26%, transparent), inset 0 0 0 1px rgba(3, 30, 20, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+}
+[data-theme='noir-dofus'] .dofus-btn:not(.dofus-btn-primary, .dofus-btn-emerald, .dofus-btn-close) { border-color: color-mix(in srgb, var(--or) 24%, transparent); }
+[data-theme='noir-dofus'] .dofus-btn:not(.dofus-btn-primary, .dofus-btn-emerald, .dofus-btn-close):hover { border-color: color-mix(in srgb, var(--or) 70%, transparent); color: var(--kg-highlight); }
+
+/* Emplacements d'objet et jauges */
+[data-theme='noir-dofus'] .jewel-slot {
+  border-color: color-mix(in srgb, var(--or) 34%, transparent);
+  box-shadow: inset 0 0 0 2px #050606, inset 0 0 0 3px color-mix(in srgb, var(--or) 12%, transparent), inset 0 -14px 22px -14px color-mix(in srgb, var(--kg-accent) 34%, transparent);
+}
+[data-theme='noir-dofus'] .jewel-slot:is(:hover, .selected) { border-color: var(--or); box-shadow: 0 0 16px color-mix(in srgb, var(--kg-accent) 30%, transparent), inset 0 0 0 2px #050606, inset 0 0 0 3px color-mix(in srgb, var(--or) 40%, transparent), inset 0 -16px 24px -12px color-mix(in srgb, var(--kg-accent) 55%, transparent); }
+[data-theme='noir-dofus'] .dofus-progress-track:not(.lava-track) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--or) 34%, transparent); }
+
+/* HUD */
+[data-theme='noir-dofus'] :is(.hud-shell, .dd-hud) {
+  --line: color-mix(in srgb, var(--or) 27%, transparent);
+  background:
+    radial-gradient(ellipse 90% 32% at 50% -5%, color-mix(in srgb, var(--kg-accent) 19%, transparent), transparent 72%),
+    radial-gradient(ellipse 80% 26% at 90% 104%, color-mix(in srgb, var(--or) 13%, transparent), transparent 72%),
+    #000 !important;
+}
+[data-theme='noir-dofus'] .dd-hud :is(.hud-quest-hero, .hud-step-focus-card, .gany-card, .dofus-panel, .dofus-panel-accent) {
+  background: var(--coins-mini), var(--verre), #050606 !important;
+  border-color: color-mix(in srgb, var(--or) 34%, transparent) !important;
+}
+
+/* Lueur derrière le personnage : émeraude, sauf si une aura est portée. */
+[data-theme='noir-dofus'] .stage-class-tint { --stage-color: var(--kg-accent) !important; }
+[data-theme='noir-dofus'] .char-pedestal-ring { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--kg-accent) 26%, transparent) 0%, color-mix(in srgb, var(--or) 12%, transparent) 55%, transparent 75%) !important; }
+
+/* Les coins restent aux grands cadres : pas dans les lignes de liste ni dans un cadre déjà orné. */
+[data-theme='noir-dofus'] :is(.boss-choice, .library-row, .guide-zone, :is(.dofus-panel, .dofus-panel-accent) :is(.dofus-panel, .dofus-panel-accent)) {
+  background: var(--reflet), var(--verre), rgba(3, 4, 4, 0.72) !important;
+}
+[data-theme='noir-dofus'] .boss-choice[aria-pressed='true'] { background: var(--coins-mini), var(--reflet), var(--verre), rgba(3, 4, 4, 0.72) !important; }
+/* Le titre d'un bandeau ne touche pas ses coins. */
+[data-theme='noir-dofus'] .dodex-living-banner { padding: 20px 30px !important; }

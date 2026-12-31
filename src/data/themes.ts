@@ -29,13 +29,28 @@ export interface ThemePreset {
 }
 
 /**
- * 24 immersive art directions across 4 distinct moods.
+ * 25 immersive art directions across 4 distinct moods.
  * Each palette features genuinely distinct colored canvases, tinted glass
  * surfaces, and luminous multi-stop aurora gradients so changing a theme
  * transforms the entire atmosphere of DODEX.
  */
 export const THEME_PRESETS: ThemePreset[] = [
-  // ===================== LUXE & ÉCLIPSE (6) =====================
+  // ===================== LUXE & ÉCLIPSE (7) =====================
+  {
+    // Surfaces dessinées dans NoirDofus.css.
+    id: 'noir-dofus',
+    category: 'luxe',
+    name: 'Noir Dofus',
+    subtitle: 'Noir pur en verre, éclats d’émeraude et cadres dorés',
+    accent: '#2FD494',
+    secondary: '#E2B95F',
+    highlight: '#FFE9B0',
+    onAccent: '#08080c',
+    bgBase: '#000000',
+    bgPanel: '#070708',
+    bgElevated: '#0E0E10',
+    borderGlow: 'rgba(47, 212, 148, 0.42)',
+  },
   {
     id: 'pandala-jade',
     category: 'luxe',
@@ -394,9 +409,9 @@ const LEGACY_THEME_MAP: Partial<Record<ThemePresetId, ThemePresetId>> = {
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  themePreset: 'pandala-jade',
-  accentColor: '#ECC46A',
-  secondaryColor: '#D48244',
+  themePreset: 'noir-dofus',
+  accentColor: '#2FD494',
+  secondaryColor: '#E2B95F',
   surfaceOpacity: 1,
   windowOpacity: 0.99,
   uiScale: 1.0,

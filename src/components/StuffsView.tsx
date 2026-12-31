@@ -1653,7 +1653,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                 </div>
 
                 <div
-                  className="char-pedestal"
+                  className="char-pedestal stage-class-tint"
                   style={{
                     cursor: 'grab',
                     userSelect: 'none',
@@ -2068,8 +2068,8 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                         style={{
                           padding: '5px 8px',
                           borderRadius: 7,
-                          background: 'rgba(229,180,84,0.08)',
-                          border: '1px solid rgba(229,180,84,0.24)',
+                          background: 'color-mix(in srgb, var(--kg-accent) 8%, transparent)',
+                          border: '1px solid color-mix(in srgb, var(--kg-accent) 24%, transparent)',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#fff' }}>
@@ -2080,7 +2080,7 @@ export const StuffsView: React.FC<StuffsViewProps> = ({ studioTab, setStudioTab,
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 3 }}>
                           {sb.bonus.stats.map((st, idx) => (
-                            <span key={idx} style={{ fontSize: 9.5, color: '#fde68a', background: 'rgba(0,0,0,0.4)', padding: '1px 5px', borderRadius: 4 }}>
+                            <span key={idx} style={{ fontSize: 9.5, color: 'var(--kg-highlight)', background: 'rgba(0,0,0,0.4)', padding: '1px 5px', borderRadius: 4 }}>
                               {st}
                             </span>
                           ))}

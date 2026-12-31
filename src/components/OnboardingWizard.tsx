@@ -9,7 +9,7 @@ import { THEME_PRESETS } from '../data/themes';
 import { CharacterColors } from '../services/characterRenderer';
 import { DofusUnityCanvas, getOfficialUnityColors, UNITY_BREEDS } from './DofusUnityCanvas';
 import { DofusPicker } from './DofusPicker';
-import { DodexEggLogo } from './DodexEggLogo';
+import { DodexDragonLogo } from './DodexDragonLogo';
 import type { AccountSync } from '../hooks/useAccountSync';
 
 export interface OnboardingResult {
@@ -243,7 +243,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-          <DodexEggLogo size={26} />
+          <DodexDragonLogo size={46} animated />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span

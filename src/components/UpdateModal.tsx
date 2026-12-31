@@ -1,6 +1,7 @@
 import React from 'react';
+import { DodexDragonLogo } from './DodexDragonLogo';
 import { ChevronUp, Download, ExternalLink, RefreshCw, Rocket, X } from 'lucide-react';
-import { CheckCircle2, Loader2, Sparkles } from './DofusGlyphs';
+import { CheckCircle2, Loader2 } from './DofusGlyphs';
 import { UpdateInfo, UpdateProgress } from '../types/dofus';
 
 interface UpdateModalProps {
@@ -44,7 +45,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
 
   return (
     <div
-      className="anim-fade-up"
+      className="anim-fade-up cadre-orne"
       style={{
         position: 'fixed',
         bottom: 18,
@@ -54,7 +55,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
         maxWidth: 'calc(100vw - 28px)',
         borderRadius: 15,
         padding: 16,
-        background: 'rgba(11, 11, 17, 0.96)',
+        background: 'color-mix(in srgb, var(--kg-bg-panel) 90%, transparent)',
         backdropFilter: 'blur(20px)',
         border: '1px solid color-mix(in srgb, var(--kg-accent) 44%, rgba(255,255,255,0.1))',
         boxShadow: '0 20px 55px rgba(0,0,0,0.75)',
@@ -74,13 +75,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: 'color-mix(in srgb, var(--kg-accent) 18%, rgba(255,255,255,0.04))',
-              border: '1px solid color-mix(in srgb, var(--kg-accent) 38%, transparent)',
               color: 'var(--kg-accent)',
               flexShrink: 0,
             }}
           >
-            {isReady ? <CheckCircle2 size={17} style={{ color: '#34d399' }} /> : <Sparkles size={17} />}
+            {isReady ? <CheckCircle2 size={24} style={{ color: '#34d399' }} /> : <DodexDragonLogo size={38} animated />}
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

@@ -524,7 +524,7 @@ export const CosmeticShowroom: React.FC<CosmeticShowroomProps> = ({
 
           {/* Center Live WebGL Unity Stage (Auto-Centered even with Wings!) */}
           <div
-            className="char-pedestal"
+            className={activeAura ? 'char-pedestal' : 'char-pedestal stage-class-tint'}
             style={{
               minHeight: 410,
               height: '100%',

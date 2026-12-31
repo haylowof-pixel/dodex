@@ -5,7 +5,7 @@ import { isSfxEnabled, toggleSfx } from '../../services/uiSound';
 import type { TabId, ToastState } from '../../app/types';
 import type { AppSettings, CharacterProfile, DofusWindowInfo, UpdateInfo, UpdateProgress, OverlayMode } from '../../types/dofus';
 import { DOFUS_UI_ICONS } from '../../data/uiIcons';
-import { DodexEggLogo } from '../DodexEggLogo';
+import { DodexDragonLogo } from '../DodexDragonLogo';
 import { DofusTooltip } from '../DofusTooltip';
 import type { SplitToolTab } from '../SplitSideDrawer';
 
@@ -93,7 +93,7 @@ export function Titlebar({
           flexShrink: 0,
         }}
       >
-        <DodexEggLogo size={31} />
+        <DodexDragonLogo size={42} animated className="titlebar-dragon" />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span

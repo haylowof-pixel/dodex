@@ -34,7 +34,7 @@ import { buildSeriesQuestsFromRoadmap, sortCategoryQuests } from '../services/qu
 import { CoordChip } from './CoordChip';
 import { DofusPicker, PickerOption } from './DofusPicker';
 import { DofusTooltip } from './DofusTooltip';
-import { DodexEggLogo } from './DodexEggLogo';
+import { DodexDragonLogo } from './DodexDragonLogo';
 import { TreasureHuntView } from './TreasureHuntView';
 import { ShoppingListPanel } from './ShoppingListPanel';
 import { QuestStepGuidePanel } from './QuestStepGuidePanel';
@@ -523,7 +523,7 @@ export const CompactHudView: React.FC<CompactHudViewProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: sizePreset === 'compact' ? 3 : 5, minWidth: 0, flex: 1 }}>
-          <DodexEggLogo size={isMicro ? 17 : 19} />
+          <DodexDragonLogo size={isMicro ? 20 : 23} />
           <DofusTooltip
             position="bottom"
             content={dofusWindows.length > 0 ? `Lié à ${dofusWindows[0].MainWindowTitle}` : 'Dofus hors-ligne'}

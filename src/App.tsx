@@ -393,8 +393,9 @@ export function App() {
 
   // Teinte ambiante adaptative (classe, guide actif ou rubrique)
   const ambientMood = useMemo(
-    () => getAmbientMood(adaptiveAmbiance, activeTab, activeRoadmap, activeClass, settings),
-    [adaptiveAmbiance, activeTab, activeRoadmap, activeClass, settings.accentColor, settings.secondaryColor]
+    // « Noir Dofus » ne prend jamais la couleur de la classe ou de la rubrique.
+    () => getAmbientMood(adaptiveAmbiance && settings.themePreset !== 'noir-dofus', activeTab, activeRoadmap, activeClass, settings),
+    [adaptiveAmbiance, activeTab, activeRoadmap, activeClass, settings.themePreset, settings.accentColor, settings.secondaryColor]
   );
 
   // Discord Rich Presence (opt-in) : synchronise l'activité en cours dans DODEX

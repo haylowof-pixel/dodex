@@ -106,6 +106,7 @@ export function useAppState() {
   useLayoutEffect(() => {
     const preset = getThemePreset(settings.themePreset);
     const root = document.documentElement;
+    root.dataset.theme = preset.id;
     root.style.setProperty('--kg-accent', settings.accentColor);
     root.style.setProperty('--kg-secondary', settings.secondaryColor);
     const custom = settings.accentColor.toLowerCase() !== preset.accent.toLowerCase();
