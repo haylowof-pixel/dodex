@@ -1,21 +1,20 @@
-MIT License
+DODEX
+Copyright (c) 2026 haylowof-pixel. Tous droits réservés.
 
-Copyright (c) 2026 DODEX Contributors
+À partir du 31 décembre 2026, et sauf pour les parties citées plus bas, le code
+de DODEX, son interface et ses éléments graphiques originaux ne peuvent pas être
+copiés, modifiés, redistribués ou réutilisés sans accord écrit.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Tu peux télécharger DODEX depuis sa page officielle et l'utiliser gratuitement.
+Merci de partager le lien officiel plutôt que l'installeur :
+https://haylowof-pixel.github.io/dodex/
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Ce qui reste sous licence MIT (texte complet dans LICENSE-MIT) :
+- les versions publiées jusqu'à la 2.15.1 comprise ;
+- les contributions proposées sous cette licence, dont celles de MoonEyes.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Ce qui appartient à d'autres garde ses propres conditions : Dofus, ses noms, ses
+images et ses marques (Ankama Games), les données de DofusDB, les guides de leurs
+auteurs et les bibliothèques utilisées par l'application.
+
+DODEX est fourni tel quel, sans garantie.

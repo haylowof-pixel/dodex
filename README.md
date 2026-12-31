@@ -5,12 +5,11 @@
 # DODEX
 
 **Tes guides, ta chasse au trésor et tes fiches de boss, par-dessus Dofus 3.**<br />
-Gratuit et open source, pour Windows 10 et 11.
+Gratuit, pour Windows 10 et 11.
 
 [**Télécharger**](https://github.com/haylowof-pixel/dodex/releases/latest) · [**Voir le site**](https://haylowof-pixel.github.io/dodex/) · [**Signaler un problème**](https://github.com/haylowof-pixel/dodex/issues)
 
 [![Version](https://img.shields.io/github/v/release/haylowof-pixel/dodex?style=flat-square&label=version&labelColor=0b0c0c&color=2fd494)](https://github.com/haylowof-pixel/dodex/releases/latest)
-[![Licence MIT](https://img.shields.io/badge/licence-MIT-e2b95f?style=flat-square&labelColor=0b0c0c)](LICENSE)
 
 </div>
 
@@ -103,31 +102,10 @@ Six thèmes, et un créateur : trois couleurs, une ambiance, et un code à parta
 | `Alt+F` | Plein écran, sans menu |
 | `Alt+B` | Replier le menu |
 
-## Développer
-
-Il faut Windows et Node.js 20 ou plus.
-
-```bash
-git clone https://github.com/haylowof-pixel/dodex.git
-cd dodex
-npm install
-npm run dev
-```
-
-| Commande | Effet |
-| :--- | :--- |
-| `npm test` | Lance les tests |
-| `npm run check:data` | Vérifie les positions, les quêtes, les donjons et les objets |
-| `npm run dist:win` | Fabrique l'installeur dans `release/` |
-
-Les modèles 3D (`public/d3-assets/`, 1,9 Go) ne sont pas dans le dépôt. Ils sont dans l'installeur. Pour publier, joins l'installeur et le fichier `dodex-web-<empreinte>.zip` de la même compilation, sans les renommer.
-
-React 18, TypeScript, Vite 6, Electron 33. Rendu 3D par `d3-ts-renderer`. La connexion Discord est décrite dans [docs/COMPTES-DISCORD.md](docs/COMPTES-DISCORD.md).
-
 ## Crédits
 
 DODEX est un projet de joueurs, sans lien avec Ankama. Dofus, ses noms, ses images et ses marques appartiennent à Ankama Games.
 
 Données issues de DofusDB, utilisation soumise à la [LPNC-IA 1.0](https://api.dofusdb.fr/). Almanax : [Dofusdu](https://dofusdu.de). Guides : Dofus pour les Noobs, Ganymède et Tougli. Merci à [MoonEyes](https://github.com/haylowof-pixel/dodex/pulls?q=is%3Apr+is%3Amerged) pour ses contributions.
 
-Le code est sous licence [MIT](LICENSE).
+© 2026 haylowof-pixel, tous droits réservés : voir la [licence](LICENSE). Les versions jusqu'à la 2.15.1 et les contributions de MoonEyes restent sous licence [MIT](LICENSE-MIT).
