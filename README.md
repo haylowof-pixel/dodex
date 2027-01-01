@@ -7,13 +7,13 @@
 **Tes guides, ta chasse au trésor et tes fiches de boss, par-dessus Dofus 3.**<br />
 Gratuit, pour Windows 10 et 11.
 
-[**Télécharger**](https://github.com/haylowof-pixel/dodex/releases/latest) · [**Voir le site**](https://haylowof-pixel.github.io/dodex/) · [**Signaler un problème**](https://github.com/haylowof-pixel/dodex/issues)
+[**Télécharger**](https://github.com/haylowof-pixel/dodex/releases/latest) · [**Voir le site**](https://dodex.vercel.app/) · [**Signaler un problème**](https://github.com/haylowof-pixel/dodex/issues)
 
 [![Version](https://img.shields.io/github/v/release/haylowof-pixel/dodex?style=flat-square&label=version&labelColor=0b0c0c&color=2fd494)](https://github.com/haylowof-pixel/dodex/releases/latest)
 
 </div>
 
-<a href="https://haylowof-pixel.github.io/dodex/"><img src="docs/img/en-jeu.jpg" alt="Le HUD de DODEX par-dessus Dofus 3, en taille Normal et Mini" width="100%" /></a>
+<a href="https://dodex.vercel.app/"><img src="docs/img/en-jeu.jpg" alt="Le HUD de DODEX par-dessus Dofus 3, en taille Normal et Mini" width="100%" /></a>
 
 ## Installer
 
@@ -88,7 +88,7 @@ Six thèmes, et un créateur : trois couleurs, une ambiance, et un code à parta
 | **Almanax** | L'offrande du jour et les six suivantes. |
 | **Panier HDV** | Les ressources d'un craft, d'une clé ou de l'Almanax, réunies. |
 | **Oracle** | Une IA gratuite qui tourne sur ton PC (2,9 Go, une seule fois) et cherche dans les guides avant de répondre. Tu peux aussi brancher ChatGPT, Gemini ou Ollama. |
-| **Compte Discord** | Facultatif, pour retrouver ta progression sur un autre PC. [Ce qui est enregistré](https://haylowof-pixel.github.io/dodex/confidentialite.html). |
+| **Compte Discord** | Facultatif, pour retrouver ta progression sur un autre PC. [Ce qui est enregistré](https://dodex.vercel.app/confidentialite.html). |
 
 ## Raccourcis
 
