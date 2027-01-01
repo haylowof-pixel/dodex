@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="dodex-icon.png">
 <link rel="preload" href="fonts/grenze.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DODEX","url":"https://dodex.vercel.app/","description":"Overlay gratuit pour Dofus 3 Unity sur Windows : guides de quêtes, chasse au trésor, fiches de boss et stuffs par-dessus le jeu, sans Alt+Tab.","applicationCategory":"GameApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"2.15.1","downloadUrl":"https://github.com/haylowof-pixel/dodex/releases/latest","screenshot":"https://dodex.vercel.app/img/en-jeu.jpg","image":"https://dodex.vercel.app/img/partage.jpg","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DODEX","url":"https://dodex.vercel.app/","description":"Overlay gratuit pour Dofus 3 Unity sur Windows : guides de quêtes, chasse au trésor, fiches de boss et stuffs par-dessus le jeu, sans Alt+Tab.","applicationCategory":"GameApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"2.15.2","downloadUrl":"https://github.com/haylowof-pixel/dodex/releases/latest","screenshot":"https://dodex.vercel.app/img/en-jeu.jpg","image":"https://dodex.vercel.app/img/partage.jpg","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ça marche avec Dofus 3 Unity ?","acceptedAnswer":{"@type":"Answer","text":"Oui, DODEX est fait pour lui, sur Windows 10 et 11. Il n’est pas prévu pour Dofus Rétro ni Dofus Touch."}},{"@type":"Question","name":"Les guides viennent d’où ?","acceptedAnswer":{"@type":"Answer","text":"De Dofus pour les Noobs, de Ganymède et de Tougli, réunis au même endroit et suivis étape par étape. Tu peux aussi importer ou écrire les tiens."}},{"@type":"Question","name":"Windows affiche un avertissement bleu, c’est normal ?","acceptedAnswer":{"@type":"Answer","text":"Oui. L’installeur n’a pas de signature payante, donc Windows prévient. Clique sur « Informations complémentaires », puis « Exécuter quand même ». Télécharge-le seulement depuis ce site ou sa page GitHub."}},{"@type":"Question","name":"DODEX joue à ma place ?","acceptedAnswer":{"@type":"Answer","text":"Non. Il affiche des informations. Quand tu cliques une position, il écrit la commande /travel dans le chat, et tu peux couper cet envoi dans les paramètres. DODEX n’est ni fait ni approuvé par Ankama."}},{"@type":"Question","name":"Il me faut un compte ?","acceptedAnswer":{"@type":"Answer","text":"Non. Ta progression reste sur ton PC. La connexion Discord sert seulement à la retrouver ailleurs. Ce qui est enregistré est écrit sur cette page."}},{"@type":"Question","name":"Et les mises à jour ?","acceptedAnswer":{"@type":"Answer","text":"DODEX te prévient quand une version sort et la télécharge si tu acceptes."}}]}</script>
 </head>
 <body>
@@ -46,7 +46,7 @@
         <a class="bouton" href="https://github.com/haylowof-pixel/dodex/releases/latest" data-telecharger>Télécharger pour Windows</a>
         <a class="lien" href="https://github.com/haylowof-pixel/dodex/releases">Voir les nouveautés</a>
       </div>
-      <p class="menu-prix">Gratuit. <span data-version>Version 2.15.1</span>, pour Windows 10 et 11.</p>
+      <p class="menu-prix">Gratuit. <span data-version>Version 2.15.2</span>, pour Windows 10 et 11.</p>
     </div>
     <div class="hud" data-vue="guide">
       <img src="img/hud-guide.webp" width="600" height="880" alt="Le HUD de DODEX, ouvert sur le guide du Dofus Vulbis" draggable="false">
@@ -81,14 +81,22 @@
   <section class="bloc duo" id="guides">
     <div class="texte">
       <h2>Une quête, une étape, une position.</h2>
-      <p>Dis ce que tu veux faire : obtenir un Dofus, finir une zone, monter de niveau. DODEX ouvre le bon guide et te montre la suite, avec l’indice en image.</p>
+      <p>Dis ce que tu veux faire : obtenir un Dofus, finir une zone, monter de niveau. Tu choisis qui te guide : DODEX, Ganymède ou Tougli. Tu vois l’étape en cours et le lieu en image, un clic et tu y vas.</p>
       <ul class="chiffres">
         <li><b>1 998</b> quêtes du jeu</li>
-        <li><b>14</b> Dofus à obtenir, pas à pas</li>
+        <li><b>24</b> Dofus, dans le bon ordre</li>
         <li><b>187</b> guides Ganymède et Tougli</li>
       </ul>
     </div>
     <div class="cadre"><img src="img/mon-guide.webp" width="2160" height="1350" alt="Le guide du Dofus Vulbis dans DODEX, première quête ouverte" loading="lazy"></div>
+  </section>
+
+  <section class="bloc duo inverse" id="dofus">
+    <div class="cadre"><img src="img/tous-les-dofus.webp" width="2160" height="1350" alt="L’écran Tous les Dofus : l’ordre où les faire et les prérequis du Dofus Tacheté" loading="lazy"></div>
+    <div class="texte">
+      <h2>Par quel Dofus commencer ?</h2>
+      <p>DODEX te donne le prochain à faire, selon ton niveau et ceux que tu as déjà. Et pour chacun, ce qu’il te faut avant : niveau, alignement, quêtes, autres Dofus.</p>
+    </div>
   </section>
 
   <section class="jeu chasse">
@@ -154,7 +162,7 @@
     <svg class="dragon" viewBox="-5 -10 122 122" role="img" aria-label="Le dragon de DODEX"><g class="queue"><path class="p" d="M76 102C90 106 99 99 99 88C99 82 97 78 93 74C105 78 111 88 109 98C106 110 92 114 76 110Z"/><path class="c" d="M106 40L88 68L95 83Z"/><path class="s" d="M106 40L95 83L105 71Z"/></g><g class="corps"><path class="p" d="M46 60L43 73L34 82L28 97L33 110H79L84 97L78 82L69 73L66 60Z"/><path class="l" d="M43 73L56 92L69 73M56 92V110M34 82L42 110M78 82L70 110"/></g><g class="crane"><g><path class="c" d="M99 -8C93 8 81 18 65 23L73 28C87 20 96 8 99 -8Z"/><path class="s" d="M99 -8C96 8 87 20 73 28L81 33C95 24 101 8 99 -8Z"/><path class="c" d="M101 30L82 34L80 40Z"/><path class="s" d="M101 30L80 40L77 46Z"/><path class="c" d="M90 52L75 47L72.5 51Z"/><path class="s" d="M90 52L72.5 51L69 56Z"/></g><g transform="matrix(-1 0 0 1 112 0)"><path class="c" d="M99 -8C93 8 81 18 65 23L73 28C87 20 96 8 99 -8Z"/><path class="s" d="M99 -8C96 8 87 20 73 28L81 33C95 24 101 8 99 -8Z"/><path class="c" d="M101 30L82 34L80 40Z"/><path class="s" d="M101 30L80 40L77 46Z"/><path class="c" d="M90 52L75 47L72.5 51Z"/><path class="s" d="M90 52L72.5 51L69 56Z"/></g><path class="p" d="M56 21L68 23L83 32L77 46L69 54L63 69L56 77L49 69L43 54L35 46L29 32L44 23Z"/><path d="M56 34L62 47L60 66L56 72L52 66L50 47Z" fill="#fff" fill-opacity=".05"/><g><path class="l" d="M81 33L61 47L59.5 62M58.5 69L61 66.5"/><path class="o" d="M61.5 49.5L79 38L74.5 45.5L65 50.5Z"/></g><g transform="matrix(-1 0 0 1 112 0)"><path class="l" d="M81 33L61 47L59.5 62M58.5 69L61 66.5"/><path class="o" d="M61.5 49.5L79 38L74.5 45.5L65 50.5Z"/></g><path class="c" d="M56 9L51 24L56 34Z"/><path class="s" d="M56 9L56 34L61 24Z"/></g></svg>
     <h2>Bon jeu.</h2>
     <a class="bouton" href="https://github.com/haylowof-pixel/dodex/releases/latest" data-telecharger>Télécharger pour Windows</a>
-    <p class="menu-prix">Gratuit. <span data-version>Version 2.15.1</span>, pour Windows 10 et 11.</p>
+    <p class="menu-prix">Gratuit. <span data-version>Version 2.15.2</span>, pour Windows 10 et 11.</p>
   </section>
 </main>
 

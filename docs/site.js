@@ -60,7 +60,7 @@ const montre = () => {
 };
 onglets.querySelectorAll('button').forEach((b) => { b.onclick = () => { onglet = b.dataset.vue; menu = false; montre(); }; });
 const aide = hud.querySelector('.aide');
-const POSITIONS = ['5,-18', '2,1', '5,-18'];
+const POSITIONS = ['10,-12', '-22,-24', '-22,-24'];
 const faire = {
   menu() { menu = !menu; if (menu && large < 270) taille(350); montre(); },
   taille() { menu = false; taille(large < 270 ? 350 : 238); },

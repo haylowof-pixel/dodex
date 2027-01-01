@@ -17,7 +17,7 @@ Gratuit, pour Windows 10 et 11.
 
 ## Installer
 
-1. Télécharge `DODEX-Setup-2.15.1.exe` depuis la [dernière version](https://github.com/haylowof-pixel/dodex/releases/latest).
+1. Télécharge `DODEX-Setup-2.15.2.exe` depuis la [dernière version](https://github.com/haylowof-pixel/dodex/releases/latest).
 2. Lance-le. Windows affiche un avertissement bleu, parce que l'installeur n'a pas de signature payante : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
 3. Crée ton personnage, choisis ton objectif, puis ouvre le HUD avec `Alt+H`.
 
@@ -44,7 +44,7 @@ DODEX te prévient ensuite quand une mise à jour sort.
 
 Dis ce que tu veux faire, DODEX ouvre le bon guide et te montre la suite.
 
-- Les 14 Dofus, la route du niveau 1 à 200, Frigost, Pandala et les alignements.
+- Les 24 Dofus dans l’ordre où les faire, avec leurs prérequis, la route du niveau 1 à 200, Frigost, Pandala et les alignements.
 - 1 998 quêtes, avec leurs étapes, leurs positions et leurs captures.
 - 187 guides Ganymède et Tougli, et les tiens.
 - La progression est gardée à part pour chaque personnage.
